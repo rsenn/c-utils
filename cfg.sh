@@ -355,7 +355,23 @@ cfg-termux()
 #!/bin/sh
 PKG_CONFIG_PATH=$TERMUX_SYSROOT/lib/pkgconfig:$TERMUX_SYSROOT/share/pkgconfig
 export PKG_CONFIG_PATH
-out=\$(pkgcfg --path-map $termux_prefix=$TERMUX_SYSROOT "\$@") || exit
+# pkgcfg knows only --cflags and --libs: map cmake's --cflags-only-I/-other and --libs-only-L/-l/-other onto them and filter
+mode=; args=
+for a in "\$@"; do
+  case \$a in
+    --cflags-only-I|--cflags-only-other) mode=\$a; args="\$args --cflags" ;;
+    --libs-only-L|--libs-only-l|--libs-only-other) mode=\$a; args="\$args --libs" ;;
+    *) args="\$args \$a" ;;
+  esac
+done
+out=\$(pkgcfg --path-map $termux_prefix=$TERMUX_SYSROOT \$args) || exit
+case \$mode in
+  --cflags-only-I) out=\$(printf '%s\\n' "\$out" | tr ' ' '\\n' | grep '^-I' | tr '\\n' ' ') ;;
+  --cflags-only-other) out=\$(printf '%s\\n' "\$out" | tr ' ' '\\n' | grep -v '^-I' | tr '\\n' ' ') ;;
+  --libs-only-L) out=\$(printf '%s\\n' "\$out" | tr ' ' '\\n' | grep '^-L' | tr '\\n' ' ') ;;
+  --libs-only-l) out=\$(printf '%s\\n' "\$out" | tr ' ' '\\n' | grep '^-l' | tr '\\n' ' ') ;;
+  --libs-only-other) out=\$(printf '%s\\n' "\$out" | tr ' ' '\\n' | grep -v '^-[Ll]' | tr '\\n' ' ') ;;
+esac
 # the sysroot include dir is not reported: cmake's pkg_check_modules would take "-idirafter" for an include dir, and -I would
 # shadow bionic's headers; the dir is on the compile line as -idirafter through CMAKE_C_FLAGS/CMAKE_CXX_FLAGS (cfg-termux)
 printf '%s\\n' "\$out" | sed -E 's# ?-I$TERMUX_SYSROOT/include( |\$)#\\1#g'

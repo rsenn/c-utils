@@ -1106,14 +1106,14 @@ pkg_conf(strarray* modules, id code, int mode) {
             if((libs_mode == LIBS_ONLY_LIBPATH) && !str_start(s, "-L"))
               continue;
 
-            if((libs_mode == LIBS_ONLY_OTHER) && str_case_start(s, "-l"))
+            if((libs_mode == LIBS_ONLY_OTHER) && (str_start(s, "-l") || str_start(s, "-L")))
               continue;
           }
 
-          if((code == PRINT_CFLAGS) && libs_mode) {
-            int flag = !!(str_start(s, "-I"));
+          if((code == PRINT_CFLAGS) && cflags_mode) {
+            int is_i = !!str_start(s, "-I");
 
-            if((libs_mode == CFLAGS_ONLY_I) ^ (flag != 0))
+            if((cflags_mode == CFLAGS_ONLY_I && !is_i) || (cflags_mode == CFLAGS_ONLY_OTHER && is_i))
               continue;
           }
 
