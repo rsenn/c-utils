@@ -355,7 +355,6 @@ io_waituntil2(int64 milliseconds) {
         e->bytes_written = numberofbytes;
         e->next_write = first_writeable;
         first_writeable = x;
-        A
       }
       return 1;
     } else {

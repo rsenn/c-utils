@@ -1,4 +1,5 @@
 #include "unit_test.h"
+#include "../lib/unix.h"
 #include "../lib/buffer.h"
 #include "../lib/byte.h"
 #include "../lib/path.h"

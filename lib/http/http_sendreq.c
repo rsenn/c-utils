@@ -37,8 +37,8 @@ http_sendreq(http* h) {
 
   if(!h->request->queued) {
     http_request* req = h->request;
-    int v11 = h->version == 11 || req->chunked || req->type != GET;
-    int hasbody = req->chunked || req->body.len || req->body_done || req->type == POST || req->type == PUT || req->type == PATCH;
+    int v11 = h->version == 11 || req->chunked || req->type != HTTP_GET;
+    int hasbody = req->chunked || req->body.len || req->body_done || req->type == HTTP_POST || req->type == HTTP_PUT || req->type == HTTP_PATCH;
     size_t n;
     char num[FMT_ULONG];
 

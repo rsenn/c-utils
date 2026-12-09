@@ -6,6 +6,7 @@
 #ifndef UNIX_H
 #define UNIX_H 1
 
+#include <stddef.h>
 #include "typedefs.h"
 #include "windoze.h"
 #include "getopt.h"
@@ -48,6 +49,10 @@ int pipe(int fd[2]);
 int pipe2(int fd[2], int flags);
 int link(const char* oldpath, const char* newpath);
 int symlink(const char* oldpath, const char* newpath);
+#if WINDOWS_NATIVE
+int wide_from_utf8(const char*, wchar_t*, int);
+int errno_from_win(unsigned long);
+#endif
 char* mkdtemp(char* tmpl);
 int setenv(const char* name, const char* value, int overwrite);
 

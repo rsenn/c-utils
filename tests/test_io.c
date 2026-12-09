@@ -1,4 +1,5 @@
 #include "unit_test.h"
+#include "../lib/unix.h"
 #include "../lib/io.h"
 #include "../lib/io_internal.h"
 #include "../lib/taia.h"

@@ -10,7 +10,6 @@
 #include "config.h"
 #endif
 #ifdef __MINGW32__
-#include "../windows.h"
 #else
 #include <sys/mman.h>
 #endif

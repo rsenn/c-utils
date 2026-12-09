@@ -3,7 +3,7 @@
 #include "../lib/stralloc.h"
 #include "../lib/str.h"
 
-#define MINGW "/usr/x86_64-w64-mingw32/sys-root/mingw"
+#define MINGW_ROOT "/usr/x86_64-w64-mingw32/sys-root/mingw"
 
 /* applies m to s and compares with want, returns the pathmap_apply result */
 static int
@@ -24,10 +24,10 @@ TEST(test_pathmap_foreign_prefix) {
   pathmap m = {{0}};
   int ok;
 
-  ASSERT_EQ(1, pathmap_addb(&m, "/mingw64=" MINGW, str_len("/mingw64=" MINGW), 0));
-  ASSERT_EQ(1, pathmap_check(&m, "/mingw64", MINGW, &ok));
+  ASSERT_EQ(1, pathmap_addb(&m, "/mingw64=" MINGW_ROOT, str_len("/mingw64=" MINGW_ROOT), 0));
+  ASSERT_EQ(1, pathmap_check(&m, "/mingw64", MINGW_ROOT, &ok));
   ASSERT_EQ(1, ok);
-  ASSERT_EQ(1, pathmap_check(&m, "/mingw64/lib", MINGW "/lib", &ok));
+  ASSERT_EQ(1, pathmap_check(&m, "/mingw64/lib", MINGW_ROOT "/lib", &ok));
   ASSERT_EQ(1, ok);
   ASSERT_EQ(0, pathmap_check(&m, "/mingw64x/lib", "/mingw64x/lib", &ok));
   ASSERT_EQ(1, ok);
@@ -42,9 +42,9 @@ TEST(test_pathmap_fix_typo) {
   int ok;
 
   ASSERT_EQ(1, pathmap_addb(&m, spec, str_len(spec), 0));
-  ASSERT_EQ(1, pathmap_check(&m, "/usr/x86_64-w64-mingw32/sysroot/mingw", MINGW, &ok));
+  ASSERT_EQ(1, pathmap_check(&m, "/usr/x86_64-w64-mingw32/sysroot/mingw", MINGW_ROOT, &ok));
   ASSERT_EQ(1, ok);
-  ASSERT_EQ(0, pathmap_check(&m, MINGW, MINGW, &ok));
+  ASSERT_EQ(0, pathmap_check(&m, MINGW_ROOT, MINGW_ROOT, &ok));
   ASSERT_EQ(1, ok);
 }
 

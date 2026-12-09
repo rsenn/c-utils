@@ -1,6 +1,8 @@
 #include "project.h"
 #include <unistd.h>
+#ifndef _WIN32
 #include <sys/wait.h>
+#endif
 #include "genmakefile.h"
 #include "compiler.h"
 #include "generate.h"

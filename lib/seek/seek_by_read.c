@@ -14,7 +14,11 @@
 #include <sys/types.h>
 #endif
 #if defined(HAVE_ALLOCA) && !defined(__BORLANDC__)
+#if WINDOWS_NATIVE
+#include <malloc.h>
+#else
 #include <alloca.h>
+#endif
 #endif
 
 /*  If we are reading through a pipe, or from stdin then we can't io_seek,

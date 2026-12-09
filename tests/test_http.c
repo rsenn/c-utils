@@ -11,7 +11,10 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <signal.h>
+#if defined(__linux__) && !defined(__COSMOPOLITAN__)
 #include <sys/prctl.h>
+#define HAVE_PRCTL 1
+#endif
 #include <sys/wait.h>
 #include <sys/socket.h>
 
@@ -107,7 +110,7 @@ TEST(test_http_request_body) {
 
   http_init(&h, "example.com", 80);
   req = http_request_new(&h);
-  req->type = POST;
+  req->type = HTTP_POST;
 
   ASSERT_NE(0, http_header(&h, "Authorization", "Bearer x"));
   ASSERT_EQ(sizeof("Authorization: Bearer x\r\n") - 1, req->headers.len);
@@ -122,7 +125,7 @@ TEST(test_http_request_body) {
 
   /* chunks, which exclude a body */
   req = http_request_new(&h);
-  req->type = POST;
+  req->type = HTTP_POST;
   ASSERT_NE(0, http_chunked(&h));
   ASSERT_EQ(0, http_body(&h, "abc", 3));
   ASSERT_NE(0, http_chunk(&h, "hello", 5));
@@ -251,12 +254,12 @@ TEST(test_http_helpers) {
   size_t n = 0, hl;
   char* v;
 
-  ASSERT_STR_EQUAL("GET", http_method(GET));
-  ASSERT_STR_EQUAL("POST", http_method(POST));
-  ASSERT_STR_EQUAL("PUT", http_method(PUT));
-  ASSERT_STR_EQUAL("DELETE", http_method(DELETE));
-  ASSERT_STR_EQUAL("PATCH", http_method(PATCH));
-  ASSERT_STR_EQUAL("HEAD", http_method(HEAD));
+  ASSERT_STR_EQUAL("GET", http_method(HTTP_GET));
+  ASSERT_STR_EQUAL("POST", http_method(HTTP_POST));
+  ASSERT_STR_EQUAL("PUT", http_method(HTTP_PUT));
+  ASSERT_STR_EQUAL("DELETE", http_method(HTTP_DELETE));
+  ASSERT_STR_EQUAL("PATCH", http_method(HTTP_PATCH));
+  ASSERT_STR_EQUAL("HEAD", http_method(HTTP_HEAD));
 
   hl = http_skip_header(head, sizeof(head) - 1);
   ASSERT_EQ(sizeof(head) - 1 - 5, hl);                     /* the body is "hello" */
@@ -293,7 +296,9 @@ serve_once(const char* reply, size_t replylen, int* pid_out, const char* reqfile
   socket_local4(s, ip, &port);
   pid = fork();
   if(pid == 0) {
+#ifdef HAVE_PRCTL
     prctl(PR_SET_PDEATHSIG, SIGKILL); /* never outlive the test */
+#endif
     alarm(60);
     char peer[4];
     uint16 pp;

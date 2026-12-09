@@ -22,7 +22,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
-#if !WINDOWS
+#if !WINDOWS && !defined(__COSMOPOLITAN__) && !defined(HAVE_INOTIFY)
+#define HAVE_INOTIFY 1
+#endif
+#if HAVE_INOTIFY
 #include <sys/inotify.h>
 #endif
 
@@ -1075,7 +1078,7 @@ main(int argc, char* argv[]) {
   scroll_to(0);
 
   if(input.fd != STDIN_FILENO) {
-#if !WINDOWS
+#if HAVE_INOTIFY
     watchfd = inotify_init();
     inotify_add_watch(watchfd, filename, IN_MODIFY);
 #endif
@@ -1122,7 +1125,7 @@ main(int argc, char* argv[]) {
         on_terminal = 1;
 
       if(fd == watchfd) {
-#if !WINDOWS
+#if HAVE_INOTIFY
         struct inotify_event event;
 
         if(watchfd != input.fd) {

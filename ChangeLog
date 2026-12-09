@@ -1,3 +1,50 @@
+2026-12-09:
+
+- pkgcfg: a variable that refers to itself (prefix=${prefix} after an
+  earlier prefix line, as in the MSYS2 openssl.pc) is resolved against its
+  previous value instead of looping forever; reference cycles stop after 64
+  rounds and undefined variables expand to nothing.
+- unix: readlink.c includes byte.h again (POSIX is_junction).
+- process_executable: fixed the swapped arguments of wcs_to_u8sa (Windows).
+- tls: loads the private key with SSL_CTX_use_PrivateKey_file (the RSA
+  variant is deprecated since OpenSSL 3.0).
+- tests: test_utf8 skips the cases that need a 32-bit wchar_t on Windows;
+  test_pathmap no longer redefines MINGW.
+- pkgcfg, dnsutils: fixed pointer type warnings under mingw.
+- unix: symlink() and link() on native Windows return 0 or -1 with errno set
+  (they returned the Win32 BOOL); symlink uses CreateSymbolicLinkW with
+  UTF-8 paths, link makes a hard link; readlink handles symlinks and
+  junctions and returns the byte count without a NUL; added
+  wide_from_utf8 and errno_from_win.
+- ssl: a system OpenSSL is now found when BUILD_SSL is AUTO, its include
+  directory is set correctly and the Windows system libraries are linked.
+- genmakefile, tests: fixed implicit declarations of _mkdir, pipe, symlink
+  and setenv under mingw.
+- tests: the tests that need POSIX-only headers or calls (buffer, dns, env,
+  gaps, http, mmap, sig, terminal, tls, wait, walk) are left out of
+  all_tests on native Windows targets.
+- genmakefile: project.c builds under mingw (sys/wait.h only on POSIX).
+- http: the request method enumerators are now HTTP_GET, HTTP_POST, HTTP_PUT,
+  HTTP_DELETE, HTTP_PATCH and HTTP_HEAD (DELETE clashed with a Windows
+  macro); the chunk parser states no longer clash with SIZE from windef.h.
+- io: removed a stray token that broke io_waituntil2 under mingw.
+- parse, cmake-run: get_prog_name declares its length variable (mingw).
+- pipeinfo: renamed a variable that clashed with the Windows far macro.
+- montty: built on Unix only (needs poll.h and termios).
+- cmake: static builds look for libz, liblzma and OpenSSL archives (.a)
+  first, fixing "attempted static link of dynamic object".
+- walk: symlinks and junctions are detected on native Windows (walk_lstat
+  reports reparse points as S_IFLNK, S_ISLNK is defined); fixes the
+  implicit S_ISLNK warning under mingw.
+- seek: seek_by_read builds with mingw (alloca comes from malloc.h there).
+- unix: readlink no longer reads an uninitialized length and rejects
+  failed GetFileAttributes results.
+- serial: logserial builds with cosmopolitan, which lacks the B460800 and
+  B921600 baud constants (those rates are skipped when undefined).
+- least: builds with cosmopolitan, which has no sys/inotify.h (file following
+  is disabled there, enabled via HAVE_INOTIFY elsewhere).
+- tests: test_dns, test_http and test_tls build with cosmopolitan (prctl is only used on Linux).
+
 2026-11-25:
 
 - cmake: zlib is fetched at v1.3.2 and built static only (ZLIB_BUILD_SHARED=OFF);

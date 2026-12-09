@@ -1,128 +1,120 @@
 #include "../windoze.h"
-#include "../typedefs.h"
 #include "../byte.h"
+#include "../typedefs.h"
 
-#if WINDOWS
+#if WINDOWS_NATIVE
 #include "../ioctlcmd.h"
-#include "../utf8.h"
-#include "../stralloc.h"
-#include <stdio.h>
+#include <errno.h>
 #include <windows.h>
 #include <winioctl.h>
+#include "../unix.h"
 
-#ifndef FILE_ATTRIBUTE_REPARSE_POINT
-#define FILE_ATTRIBUTE_REPARSE_POINT 0x400
-#endif
 #ifndef FILE_FLAG_OPEN_REPARSE_POINT
 #define FILE_FLAG_OPEN_REPARSE_POINT 0x200000
 #endif
 
-#ifndef Newx
-#define Newx(v, n, t) v = (t*)malloc((n));
-#endif
+/* reads the reparse point of a path, without following it.
+ * returns its tag, or 0 when the path is no reparse point. */
+static DWORD
+get_reparse_data(const char* path, union REPARSE_DATA_BUFFER_UNION* u) {
+  wchar_t w[MAX_PATH * 2];
+  HANDLE h;
+  DWORD len, attr, tag = 0;
 
-static BOOL
-get_reparse_data(const char* LinkPath, REPARSE_DATA_BUFFER* rdb) {
-  HANDLE hFile;
-  DWORD returnedLength;
+  if(wide_from_utf8(path, w, MAX_PATH * 2) < 0)
+    return 0;
 
-  int attr = GetFileAttributes(LinkPath);
+  attr = GetFileAttributesW(w);
 
-  if(!(attr & FILE_ATTRIBUTE_REPARSE_POINT)) {
-    return FALSE;
-  }
+  if(attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_REPARSE_POINT))
+    return 0;
 
-  hFile = CreateFile(LinkPath, 0, 0, 0, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, 0);
+  h = CreateFileW(w, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0, OPEN_EXISTING,
+                  FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, 0);
 
-  if(hFile == INVALID_HANDLE_VALUE) {
-    return FALSE;
-  }
+  if(h == INVALID_HANDLE_VALUE)
+    return 0;
 
-  /* Get the link */
+  if(DeviceIoControl(h, FSCTL_GET_REPARSE_POINT, 0, 0, &u->iobuf, sizeof(*u), &len, 0))
+    tag = u->iobuf.ReparseTag;
 
-  if(!DeviceIoControl(hFile, FSCTL_GET_REPARSE_POINT, 0, 0, &rdb->u, 1024, &returnedLength, 0)) {
-    CloseHandle(hFile);
-    return FALSE;
-  }
-
-  CloseHandle(hFile);
-
-  if(rdb->ReparseTag != IO_REPARSE_TAG_MOUNT_POINT && rdb->ReparseTag != IO_REPARSE_TAG_SYMLINK) {
-    return FALSE;
-  }
-
-  return TRUE;
+  CloseHandle(h);
+  return tag == IO_REPARSE_TAG_MOUNT_POINT || tag == IO_REPARSE_TAG_SYMLINK ? tag : 0;
 }
 
-#if WINDOWS_NATIVE
+/* readlink(2) for symlinks and junctions.
+ *
+ *   const char*  path  the link
+ *   char*        buf   receives the target as UTF-8, not NUL-terminated
+ *   size_t       max   size of buf
+ * returns the byte count stored, or -1 with errno set (EINVAL: not a link).
+ *
+ * The NT namespace prefix is dropped: "\??\C:\x" -> "C:\x",
+ * "\??\UNC\h\s" -> "\\h\s".
+ * ----------------------------------------------------------------------- */
 ssize_t
-readlink(const char* LinkPath, char* buf, size_t maxlen) {
-  REPARSE_DATA_BUFFER rdb;
-  wchar_t* wbuf = 0;
-  unsigned int u8_len, len, wlen;
+readlink(const char* path, char* buf, size_t max) {
+  union REPARSE_DATA_BUFFER_UNION u;
+  wchar_t* w;
+  int wlen, n;
+  DWORD tag = get_reparse_data(path, &u);
 
-  if(!get_reparse_data(LinkPath, &rdb)) {
+  if(tag == IO_REPARSE_TAG_SYMLINK) {
+    w = u.iobuf.u.SymbolicLinkReparseBuffer.PathBuffer + u.iobuf.u.SymbolicLinkReparseBuffer.SubstituteNameOffset / sizeof(wchar_t);
+    wlen = u.iobuf.u.SymbolicLinkReparseBuffer.SubstituteNameLength / sizeof(wchar_t);
+  } else if(tag == IO_REPARSE_TAG_MOUNT_POINT) {
+    w = u.iobuf.u.MountPointReparseBuffer.PathBuffer + u.iobuf.u.MountPointReparseBuffer.SubstituteNameOffset / sizeof(wchar_t);
+    wlen = u.iobuf.u.MountPointReparseBuffer.SubstituteNameLength / sizeof(wchar_t);
+  } else {
+    errno = EINVAL;
     return -1;
   }
 
-  switch(rdb.ReparseTag) {
-    case IO_REPARSE_TAG_MOUNT_POINT: { /* Junction */
-      wbuf = rdb.u.MountPointReparseBuffer.PathBuffer +
-             rdb.u.MountPointReparseBuffer.SubstituteNameOffset / sizeof(wchar_t);
-      wlen = rdb.u.MountPointReparseBuffer.SubstituteNameLength / sizeof(WCHAR);
-      break;
-    }
-    case IO_REPARSE_TAG_SYMLINK: { /* Symlink */
-      wbuf = rdb.u.SymbolicLinkReparseBuffer.PathBuffer +
-             rdb.u.SymbolicLinkReparseBuffer.SubstituteNameOffset / sizeof(WCHAR);
-      wlen = rdb.u.SymbolicLinkReparseBuffer.SubstituteNameLength / sizeof(WCHAR);
-      break;
-    }
+  if(wlen >= 8 && !wcsncmp(w, L"\\??\\UNC\\", 8)) {
+    w += 6;
+    wlen -= 6;
+    *w = L'\\'; /* "\??\UNC\h" -> "\\h" */
+  } else if(wlen >= 4 && !wcsncmp(w, L"\\??\\", 4)) {
+    w += 4;
+    wlen -= 4;
   }
 
-  if(!wbuf)
+  if(max == 0 || wlen == 0)
     return 0;
 
-  for(len = 0; len < wlen; ++len) {
-    u8_len += wc_u8len(wbuf[len]);
+  /* WC_ERR_INVALID_CHARS is not wanted: a lone surrogate must not fail the call */
+  n = WideCharToMultiByte(CP_UTF8, 0, w, wlen, buf, (int)max, 0, 0);
 
-    if(u8_len >= maxlen)
-      break;
+  if(n == 0) {
+    /* output too small: convert into a scratch buffer and truncate */
+    char tmp[MAX_PATH * 4];
+
+    n = WideCharToMultiByte(CP_UTF8, 0, w, wlen, tmp, sizeof(tmp), 0, 0);
+
+    if(n == 0) {
+      errno = ENAMETOOLONG;
+      return -1;
+    }
+
+    n = (int)max < n ? (int)max : n;
+    CopyMemory(buf, tmp, n);
   }
 
-  if(u8_len > maxlen) {
-    len--;
-  }
-
-  u8_len = wcs_to_u8s(buf, wbuf, len);
-
-  if(u8_len >= maxlen)
-    u8_len = maxlen - 1;
-
-  buf[u8_len] = '\0';
-  return u8_len;
-}
-#endif
-
-static DWORD
-reparse_tag(const char* LinkPath) {
-  REPARSE_DATA_BUFFER rdb;
-
-  if(!get_reparse_data(LinkPath, &rdb)) {
-    return 0;
-  }
-
-  return rdb.ReparseTag;
+  return n;
 }
 
 int
-is_symlink(const char* LinkPath) {
-  return reparse_tag(LinkPath) == IO_REPARSE_TAG_SYMLINK;
+is_symlink(const char* path) {
+  union REPARSE_DATA_BUFFER_UNION u;
+
+  return get_reparse_data(path, &u) == IO_REPARSE_TAG_SYMLINK;
 }
 
 char
-is_junction(const char* LinkPath) {
-  return reparse_tag(LinkPath) == IO_REPARSE_TAG_MOUNT_POINT;
+is_junction(const char* path) {
+  union REPARSE_DATA_BUFFER_UNION u;
+
+  return get_reparse_data(path, &u) == IO_REPARSE_TAG_MOUNT_POINT;
 }
 
 #else

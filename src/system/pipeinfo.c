@@ -237,7 +237,7 @@ proc_fd_str(const procfd_t* pfd, stralloc* out) {
 
 void
 read_proc() {
-  arena ar, far;
+  arena ar, fdar;
   struct dirlist pdl, fdl;
   char *prec, *frec;
   uint32 pid, fd, pipeId;
@@ -257,7 +257,7 @@ read_proc() {
   stralloc_init(&current);
 
   arena_init(&ar, &arena_heap, 0);
-  arena_init(&far, &arena_heap, 0);
+  arena_init(&fdar, &arena_heap, 0);
   pdl = dirlist_read(&ar, "/proc", 0);
 
   if(!pdl.s) {
@@ -276,8 +276,8 @@ read_proc() {
       stralloc_copys(&current, fdPath);
       stralloc_nul(&current);
 
-      arena_reset(&far);
-      fdl = dirlist_read(&far, fdPath, 0);
+      arena_reset(&fdar);
+      fdl = dirlist_read(&fdar, fdPath, 0);
 
       if(!fdl.s)
         continue;
@@ -356,7 +356,7 @@ read_proc() {
     }
   }
 
-  arena_free(&far);
+  arena_free(&fdar);
   arena_free(&ar);
   stralloc_free(&procfd);
   stralloc_free(&real);

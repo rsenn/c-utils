@@ -43,7 +43,7 @@ tls_context(tls_method_t const* method) {
   }
 
   if(tls_key) {
-    if(!SSL_CTX_use_RSAPrivateKey_file(ctx, tls_key, SSL_FILETYPE_PEM)) {
+    if(!SSL_CTX_use_PrivateKey_file(ctx, tls_key, SSL_FILETYPE_PEM)) {
       buffer_putm_internal(buffer_2, "ERROR loading key: ", ERR_lib_error_string(ERR_get_error()), NULL);
       buffer_putnlflush(buffer_2);
     }

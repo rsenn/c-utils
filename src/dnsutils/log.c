@@ -115,7 +115,7 @@ log_fd(int fd) {
   int type = 0;
   socklen_t length = sizeof(type);
 
-  getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &length);
+  getsockopt(fd, SOL_SOCKET, SO_TYPE, (void*)&type, &length);
   log_string(type == SOCK_STREAM ? "tcp" : type == SOCK_DGRAM ? "udp" : "sock");
   log_string("/");
   log_number(fd);

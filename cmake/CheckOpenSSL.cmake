@@ -1,7 +1,7 @@
 # ##############################################################################################################################################################################################################################################################################################################################################################################################################
 # Check OpenSSL
 # ##############################################################################################################################################################################################################################################################################################################################################################################################################
-if(USE_SSL AND NOT BUILD_SSL)
+if(USE_SSL AND NOT "${BUILD_SSL}" STREQUAL "ON")
   message(CHECK_START "Checking for openssl library")
   if(NOT OPENSSL_ROOT_DIR)
     if("$ENV{OPENSSL_ROOT}")
@@ -34,8 +34,16 @@ if(USE_SSL AND NOT BUILD_SSL)
     pkg_check_modules(OPENSSL REQUIRED openssl libssl)
     #message(STATUS "pkg_check_modules(OPENSSL openssl libssl): ${OPENSSL_FOUND}")
 
+  if(NOT BUILD_SHARED_LIBS)
+    # a static link cannot take a .so, look for the archive first
+    set(_saved_find_suffixes "${CMAKE_FIND_LIBRARY_SUFFIXES}")
+    set(CMAKE_FIND_LIBRARY_SUFFIXES .a ${CMAKE_FIND_LIBRARY_SUFFIXES})
+  endif(NOT BUILD_SHARED_LIBS)
     find_library(pkgcfg_lib_OPENSSL_crypto crypto ${OPENSSL_LIBRARY_DIRS})
     find_library(pkgcfg_lib_OPENSSL_ssl ssl ${OPENSSL_LIBRARY_DIRS})
+  if(NOT BUILD_SHARED_LIBS)
+    set(CMAKE_FIND_LIBRARY_SUFFIXES "${_saved_find_suffixes}")
+  endif(NOT BUILD_SHARED_LIBS)
 
     if(pkgcfg_lib_OPENSSL_crypto)
       set(OPENSSL_CRYPTO_LIBRARY "${pkgcfg_lib_OPENSSL_crypto}"
@@ -65,8 +73,12 @@ if(USE_SSL AND NOT BUILD_SSL)
     # message(STATUS "Found openssl at ${OPENSSL_LIBRARY_DIRS} ${OPENSSL_INCLUDE_DIRS} ...")
 
     if(OPENSSL_CRYPTO_LIBRARY AND OPENSSL_SSL_LIBRARY)
-      set(TLS_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}"
-          CACHE STRING "TLS libraries")
+      set(TLS_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
+      if(WIN32)
+        # the static archives need the Windows system libraries
+        list(APPEND TLS_LIBRARIES ws2_32 crypt32 bcrypt)
+      endif(WIN32)
+      set(TLS_LIBRARIES "${TLS_LIBRARIES}" CACHE STRING "TLS libraries" FORCE)
     endif(OPENSSL_CRYPTO_LIBRARY AND OPENSSL_SSL_LIBRARY)
 
     list(APPEND CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIRS}")
@@ -85,9 +97,14 @@ if(USE_SSL AND NOT BUILD_SSL)
   endif(OPENSSL_FOUND)
 
   if(OPENSSL_FOUND)
-    if(NOT OPENSSL_INCLUDE_DIR)
-      set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include"
-          CACHE PATH "OpenSSL include dir")
+    if(NOT OPENSSL_INCLUDE_DIR OR NOT EXISTS "${OPENSSL_INCLUDE_DIR}/openssl")
+      unset(OPENSSL_INCLUDE_DIR CACHE)
+      if(OPENSSL_ROOT_DIR)
+        set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include"
+            CACHE PATH "OpenSSL include dir")
+      else(OPENSSL_ROOT_DIR)
+        find_path(OPENSSL_INCLUDE_DIR openssl/ssl.h)
+      endif(OPENSSL_ROOT_DIR)
     endif()
     if(NOT OPENSSL_LIB_DIR)
       set(OPENSSL_LIB_DIR "${OPENSSL_ROOT_DIR}/lib")
@@ -110,6 +127,10 @@ if(USE_SSL AND NOT BUILD_SSL)
   if(OPENSSL_CRYPTO_LIBRARY)
     list(APPEND OPENSSL_LIBRARIES ${OPENSSL_CRYPTO_LIBRARY})
   endif(OPENSSL_CRYPTO_LIBRARY)
+  if(WIN32 AND OPENSSL_LIBRARIES)
+    # the static archives need the Windows system libraries
+    list(APPEND OPENSSL_LIBRARIES ws2_32 crypt32 bcrypt)
+  endif(WIN32 AND OPENSSL_LIBRARIES)
   set(OPENSSL_LIBRARIES "${OPENSSL_LIBRARIES}" CACHE STRING "OpenSSL libraries")
 
   if(OPENSSL_FOUND)

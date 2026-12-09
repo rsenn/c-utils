@@ -21,7 +21,7 @@ process_executable(void) {
 
   if((len = GetModuleFileNameW(0, w, PATH_MAX)) > 0) {
     w[len] = '\0';
-    wcs_to_u8sa(w, &prog);
+    wcs_to_u8sa(&prog, w);
     return prog.s;
   }
 #else

@@ -6,7 +6,10 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
+#if defined(__linux__) && !defined(__COSMOPOLITAN__)
 #include <sys/prctl.h>
+#define HAVE_PRCTL 1
+#endif
 #include <sys/socket.h>
 #include <sys/wait.h>
 
@@ -42,7 +45,9 @@ TEST(test_tls_loopback) {
     char buf[64];
     int fd = sv[1], rc = 1;
 
+#ifdef HAVE_PRCTL
     prctl(PR_SET_PDEATHSIG, SIGKILL);
+#endif
     alarm(60);
     close(sv[0]);
     tls_init(KEYFILE, CERTFILE);

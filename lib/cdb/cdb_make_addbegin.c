@@ -6,7 +6,6 @@
 #include "../cdb.h"
 #include "../cdb_make.h"
 #ifdef __MINGW32__
-#include "../windows.h"
 #endif
 
 int cdb_make_addbegin(struct cdb_make *c,unsigned long int keylen,unsigned long int datalen) {

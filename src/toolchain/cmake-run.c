@@ -207,6 +207,7 @@ read_env(const char* x, size_t n) {
  */
 const char*
 get_prog_name(stralloc* prog) {
+  ssize_t len;
   stralloc_ready(prog, PATH_MAX);
 
 #ifndef WINDOWS_NATIVE

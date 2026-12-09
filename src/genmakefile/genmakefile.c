@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <errno.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 #include "../../lib/uint32.h"
 #include "project.h"
 #include "matrix.h"
@@ -34,6 +37,9 @@
 
 #ifndef _WIN32
 #define _mkdir mkdir
+#else
+/* the Windows _mkdir() has no mode argument */
+#define genmakefile_mkdir(p, m) _mkdir(p)
 #endif
 
 extern buffer* unix_optbuf;
@@ -122,7 +128,11 @@ mkdir_sa(const stralloc* dir, int mode) {
     stralloc_replacec(&sa, pathsep_make, PATHSEP_C);
 
   stralloc_nul(&sa);
+#ifdef _WIN32
+  ret = genmakefile_mkdir(sa.s, mode);
+#else
   ret = _mkdir(sa.s, mode);
+#endif
   stralloc_free(&sa);
   return ret;
 }

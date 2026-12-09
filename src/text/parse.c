@@ -21,6 +21,7 @@ static stralloc prog;
 
 const char*
 get_prog_name(void) {
+  ssize_t len;
   stralloc_ready(&prog, PATH_MAX);
 
 #ifndef WINDOWS_NATIVE

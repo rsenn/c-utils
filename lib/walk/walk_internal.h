@@ -5,7 +5,15 @@
 #include "../windoze.h"
 
 #if WINDOWS_NATIVE
-#define walk_lstat(p, s) stat((p), (s))
+#include <sys/stat.h>
+#ifndef S_IFLNK
+#define S_IFLNK 0120000
+#endif
+#ifndef S_ISLNK
+#define S_ISLNK(m) (((m)&S_IFMT) == S_IFLNK)
+#endif
+/* stat() that reports a reparse point (symlink, junction) as S_IFLNK */
+int walk_lstat(const char* path, struct stat* st);
 #else
 #define walk_lstat(p, s) lstat((p), (s))
 #endif

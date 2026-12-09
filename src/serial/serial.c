@@ -264,10 +264,12 @@ serial_open(const char* port, int baud) {
       cfsetispeed(&options, B230400);
       cfsetospeed(&options, B230400);
       break;
+#ifdef B460800
     case 460800:
       cfsetispeed(&options, B460800);
       cfsetospeed(&options, B460800);
       break;
+#endif
     case 500000:
       cfsetispeed(&options, B500000);
       cfsetospeed(&options, B500000);
@@ -276,10 +278,12 @@ serial_open(const char* port, int baud) {
       cfsetispeed(&options, B576000);
       cfsetospeed(&options, B576000);
       break;
+#ifdef B921600
     case 921600:
       cfsetispeed(&options, B921600);
       cfsetospeed(&options, B921600);
       break;
+#endif
     case 1000000:
       cfsetispeed(&options, B1000000);
       cfsetospeed(&options, B1000000);
@@ -586,10 +590,14 @@ serial_baud_rate(int fd) {
     case B57600: rate = 57600; break;
     case B115200: rate = 115200; break;
     case B230400: rate = 230400; break;
+#ifdef B460800
     case B460800: rate = 460800; break;
+#endif
     case B500000: rate = 500000; break;
     case B576000: rate = 576000; break;
+#ifdef B921600
     case B921600: rate = 921600; break;
+#endif
     case B1000000: rate = 1000000; break;
     case B1152000: rate = 1152000; break;
     case B1500000: rate = 1500000; break;

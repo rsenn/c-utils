@@ -1,3 +1,4 @@
+#include "../lib/unix.h"
 #include "../lib/stralloc.h"
 #include "unit_test.h"
 #include "../lib/stralloc.h"

@@ -1,4 +1,5 @@
 #include "unit_test.h"
+#include <wchar.h>
 #include "../lib/utf8.h"
 #include "../lib/stralloc.h"
 #include "../lib/str.h"
@@ -35,10 +36,12 @@ TEST(test_wc_u8len) {
   ASSERT_EQ(2, wc_u8len(0x7ff));
   ASSERT_EQ(3, wc_u8len(0x800));
   ASSERT_EQ(3, wc_u8len(0xffff));
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   ASSERT_EQ(4, wc_u8len(0x10000));
   ASSERT_EQ(4, wc_u8len(0x10ffff));
   ASSERT_EQ(0, wc_u8len(0x110000));
   ASSERT_EQ(0, wc_u8len(0x200000));
+#endif
   ASSERT_EQ(0, wc_u8len((wchar_t)-1));
 }
 
@@ -57,13 +60,17 @@ TEST(test_wc_to_u8) {
   ASSERT_EQ(3, wc_to_u8(buf, 0x20ac));
   ASSERT_STR_EQUAL(EURO, buf);
 
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   ASSERT_EQ(4, wc_to_u8(buf, 0x1f600));
   ASSERT_STR_EQUAL(FACE, buf);
+#endif
 
   /* it stores nothing for a value that has no encoding */
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   ASSERT_EQ(4, wc_to_u8(buf, 0x10ffff));
   ASSERT_EQ(0, wc_to_u8(buf, 0x110000));
   ASSERT_EQ(0, wc_to_u8(buf, 0x200000));
+#endif
 }
 
 /*
@@ -146,6 +153,7 @@ TEST(test_u8b_len_cut_off) {
  * size_t wcs_u8slen(const wchar_t*);
  */
 TEST(test_wcs_u8slen) {
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   static const wchar_t ok[] = {'a', 0xe4, 0x20ac, 0x1f600, 0};
   static const wchar_t bad[] = {'a', 0x200000, 0};
 
@@ -153,12 +161,14 @@ TEST(test_wcs_u8slen) {
   ASSERT_EQ(1 + 2 + 3 + 4, wcs_u8slen(ok));
   /* a value that has no encoding is written as "&#x00;" */
   ASSERT_EQ(1 + 6, wcs_u8slen(bad));
+#endif
 }
 
 /*
  * size_t wcs_to_u8s(char*, const wchar_t*, size_t);
  */
 TEST(test_wcs_to_u8s) {
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   static const wchar_t in[] = {'a', 0xe4, 0x20ac, 0x1f600, 0};
   static const wchar_t bad[] = {'a', 0x200000, 'b', 0};
   char out[32];
@@ -182,12 +192,14 @@ TEST(test_wcs_to_u8s) {
   byte_fill(out, sizeof(out), 'X');
   ASSERT_EQ(0, wcs_to_u8s(out, in, 0));
   ASSERT_EQ('X', out[0]);
+#endif
 }
 
 /*
  * size_t wcs_to_u8sa(stralloc*, const wchar_t*);
  */
 TEST(test_wcs_to_u8sa) {
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   static const wchar_t in[] = {'a', 0xe4, 0x20ac, 0x1f600, 0};
   static const wchar_t bad[] = {0x200000, 0};
   stralloc sa;
@@ -205,6 +217,7 @@ TEST(test_wcs_to_u8sa) {
   ASSERT_EQ(0, byte_diff(sa.s + 10, 6, "&#x00;"));
 
   stralloc_free(&sa);
+#endif
 }
 
 /*
@@ -383,7 +396,9 @@ TEST(test_wc_charwidth) {
   ASSERT_EQ(2, wc_charwidth(0x4e2d));  /* CJK */
   ASSERT_EQ(2, wc_charwidth(0xac00));  /* Hangul */
   ASSERT_EQ(2, wc_charwidth(0xff21));  /* fullwidth A */
+#if WCHAR_MAX > 0xffff /* 16-bit wchar_t (Windows) cannot hold these */
   ASSERT_EQ(2, wc_charwidth(0x1f600)); /* emoji */
+#endif
 }
 
 /* a round trip through both directions gives the text back */

@@ -22,12 +22,12 @@ struct http_s;
 struct http_request_s;
 
 typedef enum {
-  GET = 0,
-  POST,
-  PUT,
-  DELETE,
-  PATCH,
-  HEAD,
+  HTTP_GET = 0,
+  HTTP_POST,
+  HTTP_PUT,
+  HTTP_DELETE,
+  HTTP_PATCH,
+  HTTP_HEAD,
 } http_req_t;
 
 typedef struct http_request_s {

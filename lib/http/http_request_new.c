@@ -10,7 +10,7 @@ http_request_new(http* h) {
     stralloc_init(&req->headers);
     stralloc_init(&req->body);
 
-    req->type = GET;
+    req->type = HTTP_GET;
     req->serial = 0;
     req->next = h->request;
   }

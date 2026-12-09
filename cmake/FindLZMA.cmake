@@ -4,8 +4,16 @@
 # LIBLZMA_INCLUDE_DIR and LIBLZMA_LIBRARY_DIR.
 macro(find_lzma)
   message(CHECK_START "Checking for liblzma")
+  if(NOT BUILD_SHARED_LIBS)
+    # a static link cannot take a .so, look for the archive first
+    set(_saved_find_suffixes "${CMAKE_FIND_LIBRARY_SUFFIXES}")
+    set(CMAKE_FIND_LIBRARY_SUFFIXES .a ${CMAKE_FIND_LIBRARY_SUFFIXES})
+  endif(NOT BUILD_SHARED_LIBS)
   find_path(LIBLZMA_INCLUDE_DIR lzma.h)
   find_library(LIBLZMA_LIBRARY NAMES lzma)
+  if(NOT BUILD_SHARED_LIBS)
+    set(CMAKE_FIND_LIBRARY_SUFFIXES "${_saved_find_suffixes}")
+  endif(NOT BUILD_SHARED_LIBS)
 
   if(LIBLZMA_INCLUDE_DIR AND LIBLZMA_LIBRARY)
     set(LIBLZMA_FOUND TRUE)

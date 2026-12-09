@@ -91,7 +91,9 @@ START() {
   EXEC(iarray);
   EXEC(alloc);
   EXEC(array);
+#if !WINDOWS_NATIVE
   EXEC(buffer);
+#endif
   EXEC(byte);
   EXEC(case);
   EXEC(errmsg);
@@ -103,13 +105,19 @@ START() {
   EXEC(scan);
   EXEC(unix);
   EXEC(socket);
+#if !WINDOWS_NATIVE
   EXEC(mmap);
+#endif
+#if !WINDOWS_NATIVE
   EXEC(env);
+#endif
   EXEC(pathmap);
   EXEC(safemult);
   EXEC(open);
   EXEC(taia);
+#if !WINDOWS_NATIVE
   EXEC(wait);
+#endif
   EXEC(uint32);
   EXEC(uint64);
   EXEC(uint16);
@@ -120,7 +128,9 @@ START() {
   EXEC(uri);
   EXEC(textcode);
   EXEC(strarray);
+#if !WINDOWS_NATIVE
   EXEC(walk);
+#endif
   EXEC(binfmt);
   EXEC(xml);
   EXEC(tokenizer);
@@ -134,7 +144,9 @@ START() {
   EXEC(bmap);
   EXEC(debug);
   EXEC(playlist);
+#if !WINDOWS_NATIVE
   EXEC(sig);
+#endif
   EXEC(ucs);
   EXEC(textbuf);
   EXEC(charbuf);
@@ -149,11 +161,21 @@ START() {
   EXEC(range);
   EXEC(json);
   EXEC(ihex);
+#if !WINDOWS_NATIVE
   EXEC(gaps);
+#endif
+#if !WINDOWS_NATIVE
   EXEC(terminal);
+#endif
+#if !WINDOWS_NATIVE
   EXEC(dns);
+#endif
   EXEC(gpio);
+#if !WINDOWS_NATIVE
   EXEC(tls);
+#endif
+#if !WINDOWS_NATIVE
   EXEC(http);
+#endif
   EXEC(sse);
 }

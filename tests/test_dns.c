@@ -11,7 +11,10 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
+#if defined(__linux__) && !defined(__COSMOPOLITAN__)
 #include <sys/prctl.h>
+#define HAVE_PRCTL 1
+#endif
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -191,7 +194,9 @@ dns_server(int* pid_out) {
     return 0;
   pid = fork();
   if(pid == 0) {
+#ifdef HAVE_PRCTL
     prctl(PR_SET_PDEATHSIG, SIGKILL); /* never outlive the test */
+#endif
     alarm(60);
     for(;;) {
       unsigned char q[512], r[512];

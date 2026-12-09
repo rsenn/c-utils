@@ -226,7 +226,8 @@ exec_program(const char* compiler, const char* arg, stralloc* out) {
   posix_spawn_file_actions_t actions;
   posix_spawnattr_t attr;
 #endif
-  int p[2], stdio[3];
+  int p[2];
+  fd_type stdio[3];
   char *argv[3], *envp[1];
   const char* bin;
   stralloc dir;
@@ -380,7 +381,8 @@ wordexp_sa(const char* s, stralloc* sa, MAP_T vars) {
 
       v = MAP_GET(vars, var.s, var.len + 1);
 
-      stralloc_cats(sa, v);
+      if(v)
+        stralloc_cats(sa, v);
       // wordexp_sa(v, sa, vars);
 
       n += 1;
@@ -403,6 +405,7 @@ int
 pkg_expand(pkg* pf, const char* key, stralloc* out) {
   stralloc k, v;
   const char* s;
+  int depth;
 
   stralloc_init(&k);
   stralloc_init(&v);
@@ -416,8 +419,11 @@ pkg_expand(pkg* pf, const char* key, stralloc* out) {
 
   stralloc_copys(&v, s);
 
-  for(;;) {
+  for(depth = 0;; ++depth) {
     stralloc_nul(&v);
+
+    if(depth > 64) /* a reference cycle */
+      return 0;
 
     if(!wordexp_sa(v.s, out, pf->vars))
       return 0;
@@ -576,6 +582,39 @@ pkg_read(buffer* b, pkg* p) {
 
       if(stralloc_equals(&name, "Version"))
         pkg_parse_version(&p->version, value.s, value.len);
+
+      /* a variable that refers to itself ("prefix=${prefix}", as left by
+         a package installer that rewrote the first prefix line) is
+         resolved against its previous value now: expanding it later would
+         never terminate */
+      if(sep == '=') {
+        stralloc ref, res;
+        const char* old;
+        size_t pos, at;
+
+        stralloc_init(&ref);
+        stralloc_init(&res);
+        stralloc_copys(&ref, "${");
+        stralloc_catb(&ref, name.s, name.len);
+        stralloc_cats(&ref, "}");
+        stralloc_nul(&ref);
+
+        if(str_find(value.s, ref.s) < value.len) {
+          old = MAP_GET(p->vars, name.s, name.len + 1);
+
+          for(pos = 0; (at = str_find(value.s + pos, ref.s)) < value.len - pos; pos += at + ref.len) {
+            stralloc_catb(&res, value.s + pos, at);
+            stralloc_cats(&res, old ? old : "");
+          }
+          stralloc_cats(&res, value.s + pos);
+          stralloc_nul(&res);
+          stralloc_copy(&value, &res);
+          stralloc_nul(&value);
+        }
+
+        stralloc_free(&ref);
+        stralloc_free(&res);
+      }
 
       {
         MAP_T map = sep == '=' ? p->vars : p->fields;

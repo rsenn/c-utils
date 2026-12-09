@@ -1,3 +1,4 @@
+#include "../lib/unix.h"
 #include "../lib/stralloc.h"
 #include "../lib/alloc.h"
 #include "../lib/strarray.h"

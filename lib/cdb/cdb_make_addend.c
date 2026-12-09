@@ -6,7 +6,6 @@
 #include "../cdb.h"
 #include "../cdb_make.h"
 #ifdef __MINGW32__
-#include "../windows.h"
 #endif
 
 static int posplus(struct cdb_make *c,uint32 len) {

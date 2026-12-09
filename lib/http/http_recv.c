@@ -8,7 +8,7 @@
 #define EPROTO EINVAL
 #endif
 
-enum { SIZE = 0, DATA, EOL, TRAILER, END };
+enum { CHUNK_SIZE = 0, CHUNK_DATA, CHUNK_EOL, CHUNK_TRAILER, CHUNK_END };
 
 /* the end of the next line in the input, 0 if it is not complete yet */
 static size_t
@@ -36,7 +36,7 @@ http_recv(http* h, char* buf, size_t len) {
     size_t avail = buffer_LEN(in), n;
 
     if(r->transfer == HTTP_TRANSFER_CHUNKED) {
-      if(r->chunk_state == SIZE) {
+      if(r->chunk_state == CHUNK_SIZE) {
         uint64 size = 0;
 
         if(!(n = line_end(in)))
@@ -50,8 +50,8 @@ http_recv(http* h, char* buf, size_t len) {
 
         /* the last chunk is followed by trailers and an empty line */
         r->chunk_length = size;
-        r->chunk_state = size ? DATA : TRAILER;
-      } else if(r->chunk_state == DATA) {
+        r->chunk_state = size ? CHUNK_DATA : CHUNK_TRAILER;
+      } else if(r->chunk_state == CHUNK_DATA) {
         if(!avail)
           break;
 
@@ -68,18 +68,18 @@ http_recv(http* h, char* buf, size_t len) {
         r->chunk_length -= n;
 
         if(r->chunk_length == 0)
-          r->chunk_state = EOL;
-      } else if(r->chunk_state == EOL) {
+          r->chunk_state = CHUNK_EOL;
+      } else if(r->chunk_state == CHUNK_EOL) {
         if(!(n = line_end(in)))
           break;
         buffer_SKIP(in, n);
-        r->chunk_state = SIZE;
-      } else if(r->chunk_state == TRAILER) {
+        r->chunk_state = CHUNK_SIZE;
+      } else if(r->chunk_state == CHUNK_TRAILER) {
         if(!(n = line_end(in)))
           break;
         /* an empty line has only the line end */
         if(n <= 2 && (n == 1 || buffer_PEEK(in)[0] == '\r')) {
-          r->chunk_state = END;
+          r->chunk_state = CHUNK_END;
           r->status = HTTP_STATUS_FINISH;
         }
         buffer_SKIP(in, n);
