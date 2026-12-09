@@ -1,5 +1,8 @@
 2026-12-09:
 
+- buffer: buffer_deflate, buffer_inflate and buffer_gzip no longer force
+  ZLIB_DLL on Windows, so they link against a static libz.a (mingw)
+  as well as the import library.
 - pkgcfg: a variable that refers to itself (prefix=${prefix} after an
   earlier prefix line, as in the MSYS2 openssl.pc) is resolved against its
   previous value instead of looping forever; reference cycles stop after 64
