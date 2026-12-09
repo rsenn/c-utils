@@ -57,7 +57,12 @@ char* mkdtemp(char* tmpl);
 int setenv(const char* name, const char* value, int overwrite);
 
 #if WINDOWS_NATIVE
+#ifdef __MINGW32__
+/* mingw-w64 provides ftruncate (and ftruncate64) */
+#include <unistd.h>
+#else
 int ftruncate(int, long);
+#endif
 #endif
 
 int unix_getopt(int, char* const[], const char*);

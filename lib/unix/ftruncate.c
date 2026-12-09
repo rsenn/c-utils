@@ -1,7 +1,7 @@
 #include "../windoze.h"
 #include "../unix.h"
 
-#if WINDOWS_NATIVE
+#if WINDOWS_NATIVE && !defined(__MINGW32__)
 #include <windows.h>
 #include <io.h>
 int

@@ -1,5 +1,8 @@
 2026-12-09:
 
+- unix: under mingw ftruncate comes from the system unistd.h (fixes the
+  conflicting ftruncate64 declaration); the own version is for other Windows
+  compilers only.
 - buffer: buffer_deflate, buffer_inflate and buffer_gzip no longer force
   ZLIB_DLL on Windows, so they link against a static libz.a (mingw)
   as well as the import library.
