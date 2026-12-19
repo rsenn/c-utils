@@ -140,51 +140,115 @@ consume_output(stralloc* sa, buffer* out) {
 int
 strip_comments(charbuf* in, buffer* out) {
   int c;
-  const char* x;
-  char buf[2], prev_c = 0;
   stralloc line;
 
   stralloc_init(&line);
 
+  enum { STATE_CODE, STATE_SINGLE_QUOTE, STATE_DOUBLE_QUOTE, STATE_TEMPLATE,
+         STATE_LINE_COMMENT, STATE_BLOCK_COMMENT, STATE_BLOCK_STAR } state = STATE_CODE;
+
   while((c = charbuf_get(in)) > 0) {
-    if(c == '/') {
-      int c2 = charbuf_peek(in);
-
-      if(c2 == '/') {
-        if(prev_c != '\\') {
-          charbuf_skip_until(in, '\n');
-          continue;
-        }
-      } else if(c2 == '*') {
-        charbuf_skip(in);
-
-        do {
-          if(charbuf_skip_until(in, '*') <= 0)
-            break;
-
+    switch(state) {
+    case STATE_CODE:
+      if(c == '\'') {
+        state = STATE_SINGLE_QUOTE;
+        stralloc_catc(&line, c);
+      } else if(c == '"') {
+        state = STATE_DOUBLE_QUOTE;
+        stralloc_catc(&line, c);
+      } else if(c == '`') {
+        state = STATE_TEMPLATE;
+        stralloc_catc(&line, c);
+      } else if(c == '/') {
+        int c2 = charbuf_peek(in);
+        if(c2 == '/') {
+          state = STATE_LINE_COMMENT;
           charbuf_skip(in);
-          c2 = charbuf_peek(in);
-        } while(c2 != '/');
-
-        charbuf_skip(in);
-        continue;
+        } else if(c2 == '*') {
+          state = STATE_BLOCK_COMMENT;
+          charbuf_skip(in);
+        } else {
+          stralloc_catc(&line, c);
+        }
+      } else if(c == '\n') {
+        put_line(&queue, line.s, line.len);
+        stralloc_zero(&line);
+      } else {
+        stralloc_catc(&line, c);
       }
+      break;
+
+    case STATE_SINGLE_QUOTE:
+      if(c == '\\') {
+        stralloc_catc(&line, c);
+      } else if(c == '\'') {
+        state = STATE_CODE;
+      } else if(c == '\n') {
+        put_line(&queue, line.s, line.len);
+        stralloc_zero(&line);
+        state = STATE_CODE;
+      } else {
+        stralloc_catc(&line, c);
+      }
+      break;
+
+    case STATE_DOUBLE_QUOTE:
+      if(c == '\\') {
+        stralloc_catc(&line, c);
+      } else if(c == '"') {
+        state = STATE_CODE;
+      } else if(c == '\n') {
+        put_line(&queue, line.s, line.len);
+        stralloc_zero(&line);
+        state = STATE_CODE;
+      } else {
+        stralloc_catc(&line, c);
+      }
+      break;
+
+    case STATE_TEMPLATE:
+      if(c == '\\') {
+        stralloc_catc(&line, c);
+      } else if(c == '`') {
+        state = STATE_CODE;
+      } else if(c == '\n') {
+        put_line(&queue, line.s, line.len);
+        stralloc_zero(&line);
+        state = STATE_CODE;
+      } else {
+        stralloc_catc(&line, c);
+      }
+      break;
+
+    case STATE_LINE_COMMENT:
+      if(c == '\n') {
+        put_line(&queue, line.s, line.len);
+        stralloc_zero(&line);
+        state = STATE_CODE;
+      }
+      break;
+
+    case STATE_BLOCK_COMMENT:
+      if(c == '*') {
+        state = STATE_BLOCK_STAR;
+      }
+      break;
+
+    case STATE_BLOCK_STAR:
+      if(c == '/') {
+        state = STATE_CODE;
+      } else if(c == '*') {
+        /* stay in STATE_BLOCK_STAR */
+      } else {
+        state = STATE_BLOCK_COMMENT;
+      }
+      break;
     }
-
-    buf[0] = c;
-    prev_c = c;
-
-    if(c == '\n') {
-      put_line(&queue, line.s, line.len);
-      stralloc_zero(&line);
-      continue;
-    }
-
-    stralloc_catb(&line, buf, 1);
   }
 
-end:
-  put_line(&queue, line.s, line.len);
+  /* At EOF: only flush if line has content */
+  if(line.len > 0)
+    put_line(&queue, line.s, line.len);
 
   if(queue.len > 0)
     consume_output(&queue, out);
@@ -201,7 +265,7 @@ main(int argc, char* argv[]) {
   stralloc tmp;
   const char *x, *in_path = 0, *out_path = 0;
   charbuf input;
-  char* tmpl = "/tmp/strip-comments.XXXXXX";
+  char* tmpl = NULL;
   struct unix_longopt opts[] = {
       {"help", 0, NULL, 'h'},
       {"in-place", 0, NULL, 'i'},
@@ -275,11 +339,15 @@ again:
     buffer_putnlflush(buffer_1);
   }
 
+  #ifdef DEBUG_OUTPUT
   if(out_path) {
     buffer_puts(buffer_1, "out_path: ");
     buffer_puts(buffer_1, out_path);
     buffer_putnlflush(buffer_1);
   }
+#else
+  (void)out_path;
+#endif
 
   charbuf_close(&input);
 
