@@ -124,6 +124,21 @@ size_t scan_pb_type0_sint(const char* in, size_t len, signed long long* l);
 size_t scan_pb_type0_int(const char* in, size_t len, unsigned long long* l);
 size_t scan_varint(const char* in, size_t len, unsigned long long* n);
 size_t scan_8longlong(const char* src, unsigned long long* dest);
+
+/* ULEB128/SLEB128 is at most 10 bytes for the full uint64 range. */
+#define SCAN_ULEB128_MAX 10
+#define SCAN_SLEB128_MAX 10
+
+/* decode a ULEB128 or SLEB128 value from src into *dest.
+   returns bytes consumed, or 0 on truncated/overflow input.
+   dest may be NULL to skip storing. */
+size_t scan_uleb128(const char* src, uint64* dest);
+size_t scan_sleb128(const char* src, int64* dest);
+
+/* same, but bounded: never reads past src[n).
+   returns bytes consumed, or 0 if no complete value fits in n bytes. */
+size_t scan_sleb128n(const char* src, size_t len, int64* dest);
+size_t scan_uleb128n(const char* src, size_t len, uint64* dest);
 size_t scan_iso8601(const char* in, struct timespec* t);
 size_t scan_pb_type1_double(const char* in, size_t len, double* d);
 size_t scan_pb_type1_fixed64(const char* in, size_t len, uint64* b);

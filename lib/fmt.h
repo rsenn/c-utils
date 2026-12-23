@@ -114,6 +114,23 @@ size_t fmt_fill(char* dest, size_t srclen, size_t padlen, size_t maxlen);
 /* 1 -> "1", 4900 -> "4.9k", 2300000 -> "2.3M" */
 size_t fmt_human(char* dest, uint64 l);
 
+/* write a 64-bit float */
+size_t fmt_f64(char* dest, size_t cap, double d, int prec, char mode);
+
+#define FMT_ULEB128 10 /* max encoded length of a uint64 (ceil(64 / 7)) */
+#define FMT_SLEB128 10 /* max encoded length of a int64 (ceil(64 / 7)) */
+
+/* encode src as ULEB128 or SLEB128; write to dest if non-NULL.
+   returns the number of bytes that were (or would be) written. */
+size_t fmt_uleb128(char* dest, uint64 src);
+size_t fmt_sleb128(char* dest, int64 src);
+
+/* Bounded variants: never write past dest[n) when dest != NULL.
+   Returns the full encoded length that would be written (so caller can
+   detect truncation/overflow via ret > n). */
+size_t fmt_uleb128n(char* dest, size_t len, uint64 src);
+size_t fmt_sleb128n(char* dest, size_t len, int64 src);
+
 /* 1 -> "1", 4900 -> "4.8k", 2300000 -> "2.2M" */
 size_t fmt_humank(char* dest, uint64 l);
 

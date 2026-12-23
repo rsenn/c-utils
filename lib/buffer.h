@@ -332,6 +332,10 @@ int buffer_write_fd(buffer*, fd_type fd);
 int buffer_putlonglong(buffer*, int64 l);
 int buffer_putulonglong(buffer*, uint64 l);
 int buffer_putxlonglong(buffer*, uint64 l);
+
+/* write SLEB128/ULEB128-encoded integers; 0 on success, -1 on error */
+int buffer_putsleb128(buffer*, int64 l);
+int buffer_putuleb128(buffer*, uint64 l);
 int buffer_putulonglong(buffer*, uint64 i);
 int buffer_putlonglong(buffer*, int64 i);
 int buffer_putxlonglong0(buffer*, uint64 l, int pad);
