@@ -781,6 +781,59 @@ search_update(int (*predicate)(const char*, const char*)) {
   terminal_flush(&term);
 }
 
+/* search history: NUL-terminated entries, oldest first */
+static stralloc history;
+
+/* newest entry, or NULL when the history is empty */
+static const char*
+history_last(void) {
+  size_t start;
+
+  if(!history.len)
+    return 0;
+
+  start = history.len - 1;
+
+  while(start > 0 && history.s[start - 1])
+    start--;
+
+  return &history.s[start];
+}
+
+/* remember a search pattern unless it repeats the newest entry */
+static void
+history_add(const char* pat, size_t len) {
+  const char* last = history_last();
+
+  if(last && str_equal(last, pat))
+    return;
+
+  stralloc_catb(&history, pat, len);
+  stralloc_catc(&history, '\0');
+}
+
+/* Search backwards from *pos for an entry containing q. Returns the entry
+   and moves *pos to its start, or returns NULL when there is none. */
+static const char*
+history_find(size_t* pos, const char* q) {
+  size_t e = *pos;
+
+  while(e > 0) {
+    size_t s = e - 1;
+
+    while(s > 0 && history.s[s - 1])
+      s--;
+
+    e = s;
+
+    if(str_contains(&history.s[s], q)) {
+      *pos = s;
+      return &history.s[s];
+    }
+  }
+  return 0;
+}
+
 static const char* command_prefixes[4] = {":", " :", "/", "\\"};
 
 static void
@@ -797,6 +850,10 @@ static void
 read_command(void) {
   int mode = command_mode;
   struct terminal_key k;
+  stralloc rquery = {0, 0, 0};
+  size_t rpos = 0;
+  int rsearch = 0;
+
   stralloc_zero(&command_buf);
   draw_prompt();
 
@@ -808,6 +865,31 @@ read_command(void) {
       command_mode = 0;
       break;
     }
+
+    if(k.code == 18) {
+      /* control-R: next older history entry containing the text typed so far */
+      const char* h;
+
+      if(mode < 2)
+        continue;
+
+      if(!rsearch) {
+        stralloc_copyb(&rquery, command_buf.s, command_buf.len);
+        stralloc_nul(&rquery);
+        rpos = history.len;
+        rsearch = 1;
+      }
+
+      if(!(h = history_find(&rpos, rquery.s)))
+        continue;
+
+      stralloc_copyb(&command_buf, h, str_len(h));
+      draw_prompt();
+      search_update(mode == 2 ? &match_pattern : &nomatch_pattern);
+      continue;
+    }
+
+    rsearch = 0;
 
     if(k.code == 0x7f || k.code == 8) {
       /* remove a whole UTF-8 character */
@@ -831,7 +913,20 @@ read_command(void) {
       search_update(mode == 2 ? &match_pattern : &nomatch_pattern);
   }
 
+  stralloc_free(&rquery);
+
   if(command_mode == mode) {
+    /* an empty search repeats the previous pattern */
+    if(mode >= 2) {
+      const char* last;
+
+      if(!command_buf.len && (last = history_last()))
+        stralloc_copyb(&command_buf, last, str_len(last));
+      else if(command_buf.len) {
+        stralloc_nul(&command_buf);
+        history_add(command_buf.s, command_buf.len);
+      }
+    }
     stralloc_nul(&command_buf);
 
     switch(mode) {
