@@ -1,3 +1,9 @@
+2026-12-24:
+
+- least: following a growing file or pipe no longer redraws or scrolls the
+  screen, only the status line shows the added lines; control-R on an empty
+  search prompt now steps through the history.
+
 2026-12-23:
 
 - least: searches (/ and \) keep a history; control-R steps back through

@@ -826,7 +826,7 @@ history_find(size_t* pos, const char* q) {
 
     e = s;
 
-    if(str_contains(&history.s[s], q)) {
+    if(!*q || str_contains(&history.s[s], q)) {
       *pos = s;
       return &history.s[s];
     }
@@ -880,7 +880,7 @@ read_command(void) {
         rsearch = 1;
       }
 
-      if(!(h = history_find(&rpos, rquery.s)))
+      if(!(h = history_find(&rpos, rquery.s ? rquery.s : "")))
         continue;
 
       stralloc_copyb(&command_buf, h, str_len(h));
@@ -1246,7 +1246,6 @@ main(int argc, char* argv[]) {
       uint64 newsize = 0;
       size_t prev_lines = line_count();
       ssize_t ret = 1;
-      int do_scroll = first_line >= max_first();
 
       if(is_pipe) {
         /* never block on a partial line */
@@ -1265,12 +1264,10 @@ main(int argc, char* argv[]) {
         io_dontwantread(watchfd);
       }
 
-      if(line_count() > prev_lines) {
-        if(do_scroll)
-          scroll_to(max_first());
-        else
-          print_added(line_count() - prev_lines);
-      }
+      /* following the tail never redraws or scrolls the screen, only the
+         status line tells about the new lines */
+      if(line_count() > prev_lines)
+        print_added(line_count() - prev_lines);
     }
   }
   terminate(0);
