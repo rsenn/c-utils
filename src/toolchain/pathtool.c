@@ -597,6 +597,10 @@ pathtool(const char* arg, stralloc* sa) {
     buffer_putnlflush(buffer_2);
 #endif
     strlist_join(&path, sa, separator[0]);
+
+    /* the join drops the last separator, which is all there is of the root */
+    if(!sa->len && path.sa.len)
+      stralloc_catc(sa, separator[0]);
   }
 
   stralloc_nul(sa);

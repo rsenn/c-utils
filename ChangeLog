@@ -1,5 +1,6 @@
 2026-12-24:
 
+- pathtool: the root directory is printed instead of an empty line.
 - cmake: fixed configuring with -DBUILD_SHARED=ON (or BUILD_STATIC), which
   builds the combined library and the LD_PRELOAD shims again.
 - socket-intercept: SOCKET_INTERCEPT_QUIET=1 loads the shim without its log.
