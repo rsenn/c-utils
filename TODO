@@ -276,12 +276,6 @@ them with -v when porting a foreign project. Details in
   handshake each time. http_recv knows where a response ends, so a reuse
   of the connection for the next request is possible when keepalive is set.
 
-- http-tls-in-body-flush:
-  http_body_flush writes the queued body with http_socket_write, which
-  retries a TLS write after a want-write error. This was tested with plain
-  sockets only, against a local server. A run against a real TLS server
-  with a body larger than the socket buffer is still to be done.
-
 - one-ordered-map:
   The tree has hashmap, hmap, set, cbmap, cb and bmap, and map.h picks one of
   two at compile time with a define at the top of each file. Four of them do

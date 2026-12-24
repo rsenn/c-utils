@@ -143,6 +143,14 @@ fail:
   if(h->tls) {
     if(err == EAGAIN || err == EWOULDBLOCK) {
       tls_want(h->sock, wantread, wantwrite);
+
+      /* a rest of the request body still waits for the socket, a read which
+       * has nothing yet (TLS session tickets) must not stop the writing */
+      if(h->sent && h->request && h->request->body_pos < h->request->body.len) {
+        io_wantread(h->sock);
+        io_wantwrite(h->sock);
+      }
+
       errno = err;
     }
   }

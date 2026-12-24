@@ -1,5 +1,8 @@
 2026-12-24:
 
+- http: a large request body over TLS is sent completely; the upload stopped
+  when the server sent something first, as TLS 1.3 servers do (copenai and
+  cgemini with a long prompt hung).
 - genmakefile: -o works in every target segment; --create-module is refused
   for compilers which cannot build modules instead of writing an empty rule.
 - cofflist: refuses a file whose empty symbol table lies outside it.
