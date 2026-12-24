@@ -447,22 +447,6 @@ int parse_xmlfile(const char* filename, xmlnode** p_doc);
 
 /* -----------------------------------------------------------------------
  */
-const char*
-mystr_basename(const char* filename) {
-  char* s1 = strrchr(filename, '\\');
-  char* s2 = strrchr(filename, '/');
-
-  if(s2 > s1)
-    s1 = s2;
-
-  if(s1)
-    return s1 + 1;
-
-  return 0;
-}
-
-/* -----------------------------------------------------------------------
- */
 int
 main(int argc, char* argv[]) {
   xmlnode* root_element = NULL;
@@ -476,7 +460,7 @@ main(int argc, char* argv[]) {
   if(argc > 1) {
     filename = argv[1];
   } else {
-    buffer_putm_internal(buffer_2, "Usage: ", mystr_basename(argv[0]), " <filename>", NULL);
+    buffer_putm_internal(buffer_2, "Usage: ", str_basename(argv[0]), " <filename>", NULL);
     buffer_putnlflush(buffer_2);
     return 1;
   }

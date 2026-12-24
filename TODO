@@ -16,20 +16,9 @@ TODO
     lib/unix/fnmatch.c, fnmatch_b.c and glob.c, compare path_fnmatch
     lib/unix/symlink.c, Windows drive and UNC tests, GetFullPathName
 
-  Last separator and basename searches, use path_basename or path_dirlen:
-    pkgcfg.c
-    ftpcopy.c
-    logserial.c
-    redir.c
-    reg2cmd.c, own copy mystr_basename
-    eagle-init-brd.c, own copy mystr_basename
-    exec-intercept.c
+  Last separator searches written out with byte_rchrs or str_rchrs, which
+  could use path_basename or path_dirlen:
     socket-intercept.c
-    compiler-wrapper.c
-    uri.c
-    examples/vd.c
-    examples/uudecode.c
-    src/genmakefile/cmake.c
     src/genmakefile/mplab.c
     src/genmakefile/is.h
     src/genmakefile/sources.c

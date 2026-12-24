@@ -34,12 +34,6 @@
 #define MAX_PATH _MAX_PATH
 #endif
 
-static char*
-mystr_basename(const char* path) {
-  char* r = strrchr(path, '/');
-  return r ? r + 1 : (char*)path;
-}
-
 static int force = 0, shortroot = 0;
 
 static char
@@ -447,7 +441,7 @@ reg2cmd() {
 void
 usage(char* arg0) {
   buffer_puts(buffer_2, "Usage: ");
-  buffer_puts(buffer_2, mystr_basename(arg0));
+  buffer_puts(buffer_2, str_basename(arg0));
   buffer_puts(buffer_2, " [-f] [input - file] [output - file]\n");
   buffer_flush(buffer_2);
   exit(1);

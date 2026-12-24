@@ -1,5 +1,7 @@
 2026-12-24:
 
+- str: str_basename returned the whole path when its only separator was the
+  first byte, as in "/ls".
 - man pages: 240 empty pages in lib/ have a name and synopsis now, 79 of
   them a description.
 - elflist: symbol addresses are the same as nm shows (they had the offset of

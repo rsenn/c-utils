@@ -157,6 +157,10 @@ TEST(test_str_dup) {
 TEST(test_str_basename) {
   ASSERT_EQ(0, str_diff(str_basename("/a/b/c"), "c"));
   ASSERT_EQ(0, str_diff(str_basename("c"), "c"));
+  ASSERT_EQ(0, str_diff(str_basename("/c"), "c")); /* the only separator is the first byte */
+  ASSERT_EQ(0, str_diff(str_basename("/"), ""));
+  ASSERT_EQ(0, str_diff(str_basename("a/"), ""));
+  ASSERT_EQ(0, str_diff(str_basename(""), ""));
 }
 
 /*

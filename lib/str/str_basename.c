@@ -12,7 +12,7 @@ char*
 str_basename(const char* s) {
   size_t n = PATH_LASTSEP(s);
 
-  if(n && s[n] != '\0')
+  if(s[n] != '\0') /* n is the length when there is no separator */
     s = s + n + 1;
   return (char*)s;
 }
