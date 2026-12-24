@@ -107,18 +107,18 @@ TEST(test_str_start) {
 
 /*
  * char* str_istr(char* s, char* find);
- *
- * str_istr only case-folds bytes after the first: it matches *find on the
- * first character case-sensitively, then compares the remainder with
- * str_case_diffn. See BUGS (str-istr-first-char-case-sensitive).
  */
 TEST(test_str_istr) {
   char s[] = "Hello World";
-  char find_matching_case[] = "World";
-  char find_wrong_case[] = "world";
+  char same_case[] = "World", other_case[] = "wORLD", inner[] = "LO w";
+  char missing[] = "worlds", empty[] = "", nothing[] = "";
 
-  ASSERT_EQ(0, str_diff(str_istr(s, find_matching_case), "World"));
-  ASSERT_EQ(NULL, str_istr(s, find_wrong_case));
+  ASSERT_EQ(0, str_diff(str_istr(s, same_case), "World"));
+  ASSERT_EQ(0, str_diff(str_istr(s, other_case), "World"));
+  ASSERT_EQ(0, str_diff(str_istr(s, inner), "lo World"));
+  ASSERT_EQ(NULL, str_istr(s, missing));
+  ASSERT_EQ(0, str_diff(str_istr(s, empty), "Hello World"));
+  ASSERT_EQ(NULL, str_istr(nothing, same_case));
 }
 
 /*
@@ -290,18 +290,16 @@ TEST(test_str_camelize) {
 
 /*
  * char* str_triml(char*, const char* charset, unsigned int charsetlen);
- *
- * str_triml's loop condition is inverted relative to byte_triml (its
- * sibling in lib/byte): it stops as soon as it sees a character that IS
- * in charset, instead of skipping over such characters, so it never
- * trims anything whose first character is in charset. See BUGS
- * (str-triml-inverted-condition).
  */
 TEST(test_str_triml) {
   char buf[16];
 
-  str_copy(buf, "  foo");
-  ASSERT_EQ(0, str_diff(str_triml(buf, " ", 1), "  foo"));
+  str_copy(buf, " \t foo ");
+  ASSERT_EQ(0, str_diff(str_triml(buf, " \t", 2), "foo "));
+  str_copy(buf, "foo");
+  ASSERT_EQ(0, str_diff(str_triml(buf, " ", 1), "foo"));
+  str_copy(buf, "   ");
+  ASSERT_EQ(0, str_diff(str_triml(buf, " ", 1), ""));
 }
 
 /*

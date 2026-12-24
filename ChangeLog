@@ -1,5 +1,7 @@
 2026-12-24:
 
+- str: fixed str_triml (it trimmed nothing) and str_istr (the first character
+  was compared case-sensitively).
 - least: following a growing file or pipe no longer redraws or scrolls the
   screen, only the status line shows the added lines; control-R on an empty
   search prompt now steps through the history.

@@ -20,28 +20,6 @@
   nothing (`iom_add` falls off the end of a non-void function). A `poll`
   based fallback is missing.
 
-- str-triml-inverted-condition: `str_triml()` (`lib/str/str_triml.c`)
-  breaks out of its skip loop with `if(byte_chr(charset, charsetlen, *s)
-  != charsetlen) break;` -- that condition is true (and so breaks)
-  precisely when `*s` *is* found in `charset`, i.e. on the very first
-  character a caller wants trimmed. Its sibling `byte_triml()`
-  (`lib/byte/byte_triml.c`) has the correct, opposite condition (`==
-  charsetlen`, i.e. stop when the character is *not* in charset, keep
-  skipping while it is). As written, `str_triml(s, charset, n)` returns
-  `s` unchanged whenever `s[0]` is one of the characters to trim. Found
-  while writing `tests/test_str.c`; the test documents the current
-  (no-op) behavior instead of the intended trim.
-
-- str-istr-first-char-case-sensitive: `str_istr()` in
-  `lib/str/str_istr.c` is meant to be a case-insensitive substring search
-  (it compares the remainder of the needle with `str_case_diffn`), but its
-  first-character check (`while(sc != c)`) compares raw bytes instead of
-  folding case. So `str_istr("Hello World", "world")` returns `NULL`
-  instead of finding `"World"`, while `str_istr("Hello World", "World")`
-  (matching first-letter case) works. Found while writing
-  `tests/test_str.c`; the test documents the current (buggy) behavior
-  instead of asserting the case-insensitive result a caller would expect.
-
 - genmakefile-objdir-flag-unused: `-R`/`--objdir` is parsed in `main()`'s
   getopt loop (`case 'R': objdir = arg; break;`) but the `objdir` local is
   never read anywhere afterward -- the flag silently accepts a value and
