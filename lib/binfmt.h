@@ -40,6 +40,9 @@ typedef struct {
   range exports;
 } binfmt_file;
 
+/* maps filename, sniffs its format and sets type, bits and the section header
+ * range. 0 on success, -1 when the file cannot be mapped or is no intact ELF,
+ * PE or Mach-O image. release it with mmap_unmap(baseaddr, filesize) */
 int binfmt_open(binfmt_file*, const char* filename);
 
 #ifdef __cplusplus

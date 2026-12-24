@@ -61,10 +61,6 @@
   `dnstrace.c:98`), which is why their `program()` lines in `CMakeLists.txt` are commented
   out. They call `dnsopt_parse` already, but this was never built or run.
 
-- binfmt-open-never-fails-or-detects-type: `binfmt_open` in `lib/binfmt/binfmt_open.c` only
-  maps the file and returns 0 for a missing file as well; `type`, `bits` and the section
-  ranges are never filled in.
-
 - redir-does-not-compile: `src/tcp/redir.c` (the imported redir 2.2 tool) needs a port to
   the lib primitives before it builds: `struct option` is unknown (use `struct
   unix_longopt`), `inet_ntoa` is undeclared and line 740 does not parse. Its `program()`

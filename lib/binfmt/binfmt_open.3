@@ -12,5 +12,19 @@ initializes the provided
 structure by zeroing it and mapping the file specified by
 .I filename
 into memory using a private memory mapping.
+The format (ELF, PE or Mach-O) is told by the content, not by the name, and
+stored in
+.I type
+with the word size in
+.IR bits .
+.I sections
+is the range of the section headers, empty for Mach-O.
+.I imports
+and
+.I exports
+are not filled in. Release the mapping with
+.BR mmap_unmap ().
 .SH RETURN VALUE
-Returns 0 on success.
+0 on success. \-1 when the file cannot be mapped, or (with
+.I errno
+EINVAL) when it is no intact binary of a known format.

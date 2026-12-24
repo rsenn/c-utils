@@ -1,5 +1,7 @@
 2026-12-24:
 
+- binfmt: binfmt_open fails for a missing or unknown file and fills in the
+  format, word size and section headers.
 - uri: uri_scan resolves relative references without a leading slash
   (sub/x.html, ../x, ?query) against the previous uri.
 - cmake: no more policy warnings at configure time; the size of sigset_t is
