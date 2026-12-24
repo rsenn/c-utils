@@ -1,5 +1,6 @@
 #include "unit_test.h"
 #include "../lib/iom.h"
+#include "../lib/windoze.h"
 #include <string.h>
 #include <unistd.h>
 
@@ -35,12 +36,12 @@ TEST(test_iom_abort) {
  * int iom_wait(iomux_t* c, int64* s, unsigned int* revents, unsigned long timeout);
  */
 TEST(test_iom_add) {
-#ifdef HAVE_EPOLL
+#if !WINDOWS_NATIVE
   iomux_t c;
   int p[2];
 
   memset(&c, 0, sizeof(c));
-  ASSERT_EQ(1, iom_init(&c)); /* 1 when the epoll descriptor was made */
+  ASSERT_EQ(1, iom_init(&c)); /* 1 when the backend could be set up */
   ASSERT_EQ(0, pipe(p));
   ASSERT_EQ(0, iom_add(&c, p[0], IOM_READ));
   ASSERT_EQ(0, iom_add(&c, p[1], IOM_WRITE));
@@ -50,14 +51,14 @@ TEST(test_iom_add) {
 #endif
 }
 TEST(test_iom_wait) {
-#ifdef HAVE_EPOLL
+#if !WINDOWS_NATIVE
   iomux_t c;
   int p[2];
   int64 fd = -1;
   unsigned int ev = 0;
 
   memset(&c, 0, sizeof(c));
-  ASSERT_EQ(1, iom_init(&c)); /* 1 when the epoll descriptor was made */
+  ASSERT_EQ(1, iom_init(&c)); /* 1 when the backend could be set up */
   ASSERT_EQ(0, pipe(p));
   ASSERT_EQ(0, iom_add(&c, p[0], IOM_READ));
 

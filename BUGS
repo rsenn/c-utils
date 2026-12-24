@@ -1,12 +1,5 @@
 
 
-- iom-no-fallback-without-epoll-kqueue: `lib/iom/*.c` is written against
-  `HAVE_EPOLL` and `HAVE_KQUEUE` only. On Linux (epoll) it works and is
-  covered by `tests/test_iom.c`; the kqueue branch is untested; on any other
-  system `iom_init`, `iom_add` and `iom_wait` compile to a `#warning` and do
-  nothing (`iom_add` falls off the end of a non-void function). A `poll`
-  based fallback is missing.
-
 - mediathek-list-header-row-trailing-garbage: the header record's last field
   (`"neu"`) consistently gets a few bytes of binary garbage appended after it,
   e.g. `"neu ;\x60^\xe4}"` -- observed identically shaped (though not

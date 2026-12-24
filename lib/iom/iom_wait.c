@@ -1,5 +1,5 @@
 #include "../io_internal.h"
-#include "../iom.h"
+#include "../iom_internal.h"
 #ifdef HAVE_EPOLL
 #include <sys/epoll.h>
 #endif
@@ -105,10 +105,40 @@ iom_wait(iomux_t* c, int64* s, unsigned int* revents, unsigned long timeout) {
           c->h = (c->h + 1) % SLOTS;
         }
       }
+#elif defined(IOM_POLL)
+      struct pollfd pfd[SLOTS];
+      int i;
+      r = iom_poll_wait(c, pfd, freeslots, (int)timeout);
+      if(r <= 0) {
+        /* we ran into a timeout, so let someone else take over */
+        if(__sync_val_compare_and_swap(&c->working, 1, 0) == -2)
+          return -2;
+#if defined(__dietlibc__)
+        cnd_broadcast(&c->sem);
 #else
-#ifndef __BORLANDC__ /* #warning is not known to cpp32 */
-#warning "only epoll and kqueue supported for now"
+        sem_post(&c->sem);
 #endif
+        return r;
+      }
+      for(i = 0; i < r; ++i) {
+        /* convert events */
+        int e = ((pfd[i].revents & (POLLIN | POLLHUP | POLLERR)) ? IOM_READ : 0) |
+                ((pfd[i].revents & (POLLOUT | POLLHUP | POLLERR)) ? IOM_WRITE : 0) |
+                ((pfd[i].revents & POLLERR) ? IOM_ERROR : 0);
+        if(i + 1 == r) {
+          /* return last event instead of enqueueing it */
+          *s = pfd[i].fd;
+          *revents = e;
+        } else {
+          c->q[c->h].fd = pfd[i].fd;
+          c->q[c->h].events = e;
+          c->h = (c->h + 1) % SLOTS;
+        }
+      }
+#else
+      /* no backend for this system, iom_init() has failed */
+      c->working = 0;
+      return -1;
 #endif
       /* We need to signal the other threads.
      Either there are other events left, or we need one of them to

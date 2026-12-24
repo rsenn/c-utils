@@ -29,6 +29,7 @@ typedef struct iomux {
   struct {
     int fd, events;
   } q[SLOTS];
+  struct iom_set* set; /* only used by the poll() backend */
 #if WINDOWS_NATIVE
   /* a Win32 kernel semaphore is a counting primitive on its own -- unlike
    * cnd_t, it needs no paired mutex/predicate to behave like sem_t. */

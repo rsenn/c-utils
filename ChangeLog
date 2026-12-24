@@ -1,5 +1,7 @@
 2026-12-24:
 
+- iom: added a poll() backend for systems without epoll and kqueue, where the
+  functions did nothing before.
 - pathtool: the root directory is printed instead of an empty line.
 - cmake: fixed configuring with -DBUILD_SHARED=ON (or BUILD_STATIC), which
   builds the combined library and the LD_PRELOAD shims again.

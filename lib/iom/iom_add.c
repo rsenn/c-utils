@@ -1,5 +1,5 @@
 #include "../io_internal.h"
-#include "../iom.h"
+#include "../iom_internal.h"
 #include <errno.h>
 #ifdef HAVE_EPOLL
 #include <sys/epoll.h>
@@ -35,9 +35,13 @@ iom_add(iomux_t* c, int64 s, unsigned int events) {
          0,
          (void*)s);
   return kevent(c->ctx, &kev, 1, 0, 0, &ts);
+#elif defined(IOM_POLL)
+  return iom_poll_add(c, (int)s, (short)((events & IOM_READ ? POLLIN : 0) | (events & IOM_WRITE ? POLLOUT : 0)));
 #else
-#ifndef __BORLANDC__ /* #warning is not known to cpp32 */
-#warning "only epoll and kqueue supported for now"
-#endif
+  (void)c;
+  (void)s;
+  (void)events;
+  errno = ENOSYS;
+  return -1;
 #endif
 }

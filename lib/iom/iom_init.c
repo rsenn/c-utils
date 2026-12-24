@@ -1,5 +1,5 @@
 #include "../io_internal.h"
-#include "../iom.h"
+#include "../iom_internal.h"
 #if WINDOWS_NATIVE
 #include <limits.h>
 #endif
@@ -25,10 +25,10 @@ iom_init(iomux_t* c) {
       c->ctx = -1;
     }
   }
+#elif defined(IOM_POLL)
+  c->ctx = iom_poll_init(c) ? 0 : -1;
 #else
-#ifndef __BORLANDC__ /* #warning is not known to cpp32 */
-#warning "only epoll and kqueue supported for now"
-#endif
+  c->ctx = -1; /* no backend for this system */
 #endif
   unsigned int i;
   c->working = 0;

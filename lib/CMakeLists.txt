@@ -161,7 +161,7 @@ if(NOT BUILD_SHARED AND NOT BUILD_STATIC)
   # here already.
   target_link_libraries(io PRIVATE buffer iarray array byte fmt open taia ndelay ${LIBMSWSOCK})
   target_link_libraries(iob PRIVATE io array byte str)
-  target_link_libraries(iom PRIVATE ${LIBPTHREAD})
+  target_link_libraries(iom PRIVATE alloc byte ${LIBPTHREAD})
   target_link_libraries(json PRIVATE hashmap fmt scan)
   target_link_libraries(bmap PRIVATE str)
   target_link_libraries(mmap PRIVATE seek open scan ${LIBPSAPI})
