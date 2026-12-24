@@ -59,8 +59,9 @@ buffer_deflate_close(buffer* b) {
   z->avail_in = 0;
 
   do {
-    if(!buffer_SPACE(other))
-      buffer_flush(other);
+    /* nothing more fits when the output does not take it */
+    if(!buffer_SPACE(other) && buffer_flush(other) < 0)
+      break;
 
     a = buffer_SPACE(other);
     z->next_out = (void*)buffer_PEEK(other);

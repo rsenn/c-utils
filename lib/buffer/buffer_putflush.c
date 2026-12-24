@@ -1,5 +1,6 @@
 #include "../windoze.h"
 #include "../buffer.h"
+#include "../byte.h"
 #include "../io_internal.h"
 
 #if !WINDOWS_NATIVE
@@ -49,17 +50,21 @@ buffer_putflush(buffer* b, const char* x, size_t n) {
     }
 
     if(__unlikely((size_t)w != cl)) {
-      /* partial write. ugh. */
+      /* partial write: drop what went out, so it is not sent twice */
+      if((size_t)w < b->p) {
+        byte_copy(b->x, b->p - w, b->x + w);
+        b->p -= w;
 
-      if((size_t)w < v[0].iov_len) {
-        if(buffer_stubborn(b->op, b->fd, (char*)v[0].iov_base + w, v[0].iov_len - w, b) ||
-
-           buffer_stubborn(b->op, b->fd, (char*)v[1].iov_base, v[1].iov_len, b))
+        if(buffer_flush(b))
           return -1;
+
+        w = 0;
       } else {
-        w -= v[0].iov_len;
-        return buffer_stubborn(b->op, b->fd, (char*)v[1].iov_base + w, v[1].iov_len - w, b);
+        w -= b->p;
+        b->p = 0;
       }
+
+      return buffer_stubborn(b->op, b->fd, x + w, n - w, b);
     }
 
     b->p = 0;

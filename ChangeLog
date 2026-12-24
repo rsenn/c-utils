@@ -1,5 +1,9 @@
 2026-12-24:
 
+- buffer: buffer_putflush no longer sends buffered bytes twice after a partial
+  write; closing a deflate or bzip2 stream ends when the output fails.
+- logserial: keeps what the serial device did not take for the next write.
+- redir: -f takes its argument again.
 - redir: builds and is part of the programs; logs to syslog again.
 - cpp: running out of memory ends the preprocessor with a message instead of
   following a NULL pointer.

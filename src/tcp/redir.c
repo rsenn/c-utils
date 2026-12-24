@@ -279,7 +279,7 @@ parse_args(int argc, char* argv[]) {
   char src[INET6_ADDRSTRLEN] = "", dst[INET6_ADDRSTRLEN] = "";
 #ifndef NO_FTP
   char* ftp_type = NULL;
-#define FTP_OPTS "f"
+#define FTP_OPTS "f:"
 #else
 #define FTP_OPTS ""
 #endif

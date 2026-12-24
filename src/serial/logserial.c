@@ -493,7 +493,7 @@ process_loop(fd_type serial_fd, int64 timeout) {
     while((write_fd = io_canwrite()) != -1) {
       if(write_fd == serial_fd) {
         ssize_t bytes = send_buf.p;
-        buffer_flush(&send_buf);
+        int flushed = buffer_flush(&send_buf) == 0;
 
         if(!sent) {
           if(debugmode) {
@@ -505,8 +505,11 @@ process_loop(fd_type serial_fd, int64 timeout) {
           sent = 1;
         }
 
-        queue = 0;
-        io_dontwantwrite(serial_fd);
+        /* the rest goes out when the device is writable again */
+        if(flushed) {
+          queue = 0;
+          io_dontwantwrite(serial_fd);
+        }
       }
     }
 

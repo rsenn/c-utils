@@ -100,8 +100,9 @@ buffer_bz_close(buffer* b) {
     strm->avail_in = 0;
 
     do {
-      if(!buffer_SPACE(other))
-        buffer_flush(other);
+      /* nothing more fits when the output does not take it */
+      if(!buffer_SPACE(other) && buffer_flush(other) < 0)
+        break;
 
       a = buffer_SPACE(other);
       strm->next_out = (char*)buffer_PEEK(other);
