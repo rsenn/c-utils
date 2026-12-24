@@ -1,5 +1,7 @@
 2026-12-24:
 
+- montty: uses the lib primitives; the tty lock is now refused while another
+  process holds it, and a lock of a dead process is taken over.
 - cofflist, omflist, macho32list: refuse files with offsets, counts or names
   which point outside, instead of reading there.
 - omflist: records longer than 1024 bytes are stepped over correctly.

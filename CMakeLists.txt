@@ -1099,7 +1099,7 @@ program(q textcode unix errmsg env charbuf buffer path strarray strlist
 
 program(httpproxy unix http io hmap)
 if(UNIX)
-  program(montty io hmap)
+  program(montty buffer stralloc open fmt scan str)
 endif(UNIX)
 if(UNIX)
   program(logserial sig charbuf hmap path unix walk dirlist arena errmsg io ndelay

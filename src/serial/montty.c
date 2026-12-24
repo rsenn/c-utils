@@ -7,16 +7,21 @@
  *
  */
 
+#include "../../lib/buffer.h"
+#include "../../lib/fmt.h"
+#include "../../lib/open.h"
+#include "../../lib/scan.h"
+#include "../../lib/str.h"
+#include "../../lib/stralloc.h"
+#include "../../lib/uint64.h"
 #include <errno.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <unistd.h>
-#include <sys/types.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <signal.h>
 #include <syslog.h>
-#include <string.h>
+#include <sys/types.h>
 #include <termios.h>
+#include <unistd.h>
 
 static int lockpid;
 
@@ -31,7 +36,7 @@ init_term(int fd, int s) {
 
   if(tcgetattr(fd, &tio) < 0) {
     syslog(LOG_ERR, "unable get termios: %m");
-    exit(1);
+    _exit(1);
   }
   tio.c_iflag |= IGNBRK;
   tio.c_iflag &= ~(ICRNL | IMAXBEL | IXON | BRKINT);
@@ -43,170 +48,196 @@ init_term(int fd, int s) {
 
   if(cfsetspeed(&tio, s) < 0) {
     syslog(LOG_ERR, "unable to set speed to %d: %m", s);
-    exit(1);
+    _exit(1);
   }
 
   if(tcsetattr(fd, TCSAFLUSH, &tio) < 0) {
     syslog(LOG_ERR, "unable set termios: %m");
-    exit(1);
+    _exit(1);
   }
 
   if((val = fcntl(fd, F_GETFL, 0)) < 0) {
     syslog(LOG_ERR, "fcntl(F_GETFL) failed: %m");
-    exit(1);
+    _exit(1);
   }
   val &= ~O_NONBLOCK;
 
   if(fcntl(fd, F_SETFL, val) < 0) {
     syslog(LOG_ERR, "fcntl(F_SETFL) failed: %m");
-    exit(1);
+    _exit(1);
   }
 }
 
 /*
- * Expand src to dst
+ * Expand the escapes of src to dst of len bytes, returns the length
  */
-static void
-expand(char* src, char* dst, int len) {
-  int n = 0;
-  char* p;
+static size_t
+expand(const char* src, char* dst, size_t len) {
+  size_t n;
 
-  for(p = src, n = 0; *p && n < len - 1; p++, n++)
-
-    if(*p == '\\')
-
-      switch(*++p) {
-        case '\\': *dst++ = '\\'; break;
-        case 'a': *dst++ = '\a'; break;
-        case 'b': *dst++ = '\b'; break;
-        case 'f': *dst++ = '\f'; break;
-        case 't': *dst++ = '\t'; break;
-        case 'r': *dst++ = '\r'; break;
-        case 'n': *dst++ = '\n'; break;
-        case 'v': *dst++ = '\v'; break;
-        case '0': *dst++ = '\0'; break;
-        default: syslog(LOG_ERR, "invalid escape in %s", src); exit(1);
+  for(n = 0; *src && n < len; src++, n++)
+    if(*src == '\\')
+      switch(*++src) {
+        case '\\': dst[n] = '\\'; break;
+        case 'a': dst[n] = '\a'; break;
+        case 'b': dst[n] = '\b'; break;
+        case 'f': dst[n] = '\f'; break;
+        case 't': dst[n] = '\t'; break;
+        case 'r': dst[n] = '\r'; break;
+        case 'n': dst[n] = '\n'; break;
+        case 'v': dst[n] = '\v'; break;
+        case '0': dst[n] = '\0'; break;
+        default: syslog(LOG_ERR, "invalid escape in %s", src); _exit(1);
       }
     else
-      *dst++ = *p;
-  *dst = 0;
+      dst[n] = *src;
+
+  return n;
 }
 
 /* First argv used for initialisation */
 #define INIT_ARGV 2
 
-#ifndef UU_LOCK_OK
-
-/* Return values from uu_lock(). */
-#define UU_LOCK_INUSE 1
-#define UU_LOCK_OK 0
-#define UU_LOCK_OPEN_ERR (-1)
-#define UU_LOCK_READ_ERR (-2)
-#define UU_LOCK_CREAT_ERR (-3)
-#define UU_LOCK_WRITE_ERR (-4)
-#define UU_LOCK_LINK_ERR (-5)
-#define UU_LOCK_TRY_ERR (-6)
-#define UU_LOCK_OWNER_ERR (-7)
-
-static int
-uu_lock(const char* ttyname) {
-  char try[1024];
-  char final[1024];
-  int fd;
-  char buff[50];
-
-  snprintf(try, sizeof(try), "/var/lock/LCK..%s.%d", ttyname, lockpid);
-  snprintf(final, sizeof(final), "/var/lock/LCK..%s", ttyname);
-  (void)unlink(try);
-
-  if((fd = open(try, O_CREAT | O_TRUNC | O_WRONLY, 0755)) == -1)
-    return UU_LOCK_CREAT_ERR;
-  sprintf(buff, "%d\n", lockpid);
-
-  if(write(fd, buff, strlen(buff)) != strlen(buff)) {
-    close(fd);
-    return UU_LOCK_WRITE_ERR;
+/* puts prefix, name and suffix into sa, the program ends without memory */
+static const char*
+path(stralloc* sa, const char* prefix, const char* name, const char* suffix) {
+  if(!stralloc_copys(sa, prefix) || !stralloc_cats(sa, name) || !stralloc_cats(sa, suffix) || !stralloc_nul(sa)) {
+    syslog(LOG_ERR, "out of memory");
+    _exit(1);
   }
+
+  return sa->s;
+}
+
+/* writes "pid\n" to the file, 0 on success */
+static int
+write_pid(const char* file) {
+  char num[FMT_ULONG + 1];
+  size_t n = fmt_ulong(num, lockpid);
+  int fd, ret;
+
+  num[n++] = '\n';
+
+  if((fd = open_trunc(file)) == -1)
+    return -1;
+
+  ret = write(fd, num, n) == (ssize_t)n ? 0 : -1;
+  close(fd);
+  return ret;
+}
+
+/* tells if the process which holds the lock file is gone */
+static int
+stale(const char* file) {
+  char num[FMT_ULONG + 1];
+  unsigned long pid;
+  ssize_t n;
+  int fd;
+
+  if((fd = open_read(file)) == -1)
+    return 0;
+
+  n = read(fd, num, sizeof(num) - 1);
   close(fd);
 
-  if(rename(try, final) == -1) {
-    (void)unlink(try);
-    return UU_LOCK_INUSE;
-  } else {
-    (void)unlink(try);
-    return UU_LOCK_OK;
+  if(n <= 0)
+    return 0;
+
+  num[n] = 0;
+  return scan_ulong(num, &pid) && pid && kill((pid_t)pid, 0) == -1 && errno == ESRCH;
+}
+
+/* the lock of uucp on a tty line: 0 when it is ours, 1 when somebody else
+ * holds it, -1 on an error */
+static int
+lock(const char* ttyname) {
+  static stralloc tmp, file;
+  char num[FMT_ULONG];
+  int i, ret = -1;
+
+  path(&file, "/var/lock/LCK..", ttyname, "");
+  num[fmt_ulong(num, lockpid)] = 0;
+
+  if(!stralloc_copys(&tmp, file.s) || !stralloc_cats(&tmp, ".") || !stralloc_cats(&tmp, num) || !stralloc_nul(&tmp))
+    return -1;
+
+  unlink(tmp.s);
+
+  if(write_pid(tmp.s))
+    return -1;
+
+  /* link() fails when the lock exists, rename() would replace it */
+  for(i = 0; i < 2; i++) {
+    if(link(tmp.s, file.s) == 0) {
+      ret = 0;
+      break;
+    }
+
+    if(errno != EEXIST)
+      break;
+
+    ret = 1;
+
+    if(!stale(file.s))
+      break;
+
+    unlink(file.s);
   }
+
+  unlink(tmp.s);
+  return ret;
 }
 
 static int
-uu_unlock(const char* ttyname) {
-  char lockname[1024];
+unlock(const char* ttyname) {
+  static stralloc file;
 
-  snprintf(lockname, sizeof(lockname), "/var/lock/LCK..%s", ttyname);
-  return unlink(lockname);
+  return unlink(path(&file, "/var/lock/LCK..", ttyname, ""));
 }
-
-static const char*
-uu_lockerr(int e) {
-  switch(e) {
-    case UU_LOCK_INUSE: return "Device is in use";
-    case UU_LOCK_OPEN_ERR: return "File open error";
-    case UU_LOCK_READ_ERR: return "File read error";
-    case UU_LOCK_CREAT_ERR: return "File creation error";
-    case UU_LOCK_WRITE_ERR: return "File write error";
-    case UU_LOCK_LINK_ERR: return "File link error";
-    case UU_LOCK_TRY_ERR: return "File try error";
-    case UU_LOCK_OWNER_ERR: return "File owner error";
-  }
-
-  return NULL;
-}
-
-#endif
 
 int
 main(int argc, char* argv[]) {
-  FILE* f;
-  char logname[1024];
+  static stralloc logname, pidfile, devname;
   char buff[1024];
-  char devname[1024];
   struct pollfd pfd[1];
-  int n;
+  ssize_t n;
   /* True when initialisation strings
    * must be sent */
   int need_init = 1;
   int init_index = INIT_ARGV;
-  int lockresult;
 
   if(argc < 2) {
-    fprintf(stderr,
-            "usage: %s line [initialisation string] ...\n"
-            "e.g. %s ttyACM0 'ATS82=76\\r\\n'\n",
-            argv[0],
-            argv[0]);
-    exit(1);
+    buffer_putm_internal(buffer_2,
+                         "usage: ",
+                         argv[0],
+                         " line [initialisation string] ...\ne.g. ",
+                         argv[0],
+                         " ttyACM0 'ATS82=76\\r\\n'\n",
+                         NULL);
+    buffer_flush(buffer_2);
+    return 1;
   }
-  daemon(0, 0);
+
+  if(daemon(0, 0) == -1)
+    return 1;
+
   lockpid = getpid();
-  snprintf(logname, sizeof(logname), "montty.%s", argv[1]);
-  openlog(logname, 0, LOG_LOCAL0);
-  syslog(LOG_INFO, "starting up: pid %d", getpid());
-  snprintf(buff, sizeof(buff), "/var/run/montty.%s.pid", argv[1]);
+  openlog(path(&logname, "montty.", argv[1], ""), 0, LOG_LOCAL0);
+  syslog(LOG_INFO, "starting up: pid %d", lockpid);
 
-  if((f = fopen(buff, "w")) == NULL) {
-    syslog(LOG_ERR, "unable to open pid file %s: %m", buff);
-    exit(1);
-  } else {
-    fprintf(f, "%d\n", getpid());
-    fclose(f);
+  if(write_pid(path(&pidfile, "/var/run/montty.", argv[1], ".pid"))) {
+    syslog(LOG_ERR, "unable to write pid file %s: %m", pidfile.s);
+    return 1;
   }
-  snprintf(devname, sizeof(devname), "/dev/%s", argv[1]);
 
-  if((pfd[0].fd = open(devname, O_RDWR | O_NONBLOCK)) < 0) {
-    syslog(LOG_ERR, "unable to open monitor file %s: %m", devname);
-    exit(1);
+  path(&devname, "/dev/", argv[1], "");
+
+  if((pfd[0].fd = open(devname.s, O_RDWR | O_NONBLOCK)) < 0) {
+    syslog(LOG_ERR, "unable to open monitor file %s: %m", devname.s);
+    return 1;
   }
-  syslog(LOG_INFO, "monitoring %s", devname);
+
+  syslog(LOG_INFO, "monitoring %s", devname.s);
   pfd[0].events = POLLIN | POLLRDNORM | POLLERR;
 
   for(;;) {
@@ -217,7 +248,7 @@ main(int argc, char* argv[]) {
 
       if(poll(pfd, 1, -1) < 0) {
         syslog(LOG_ERR, "poll(INFTIM) failed: %m");
-        exit(1);
+        return 1;
       }
     }
     /*
@@ -226,8 +257,8 @@ main(int argc, char* argv[]) {
      * lock.
      */
 
-    switch(lockresult = uu_lock(argv[1])) {
-      case UU_LOCK_OK:
+    switch(lock(argv[1])) {
+      case 0:
         syslog(LOG_DEBUG, "acquired lock");
         /*
          * Now that we have the lock,
@@ -241,20 +272,21 @@ main(int argc, char* argv[]) {
             /* Refresh fd */
             close(pfd[0].fd);
 
-            if((pfd[0].fd = open(devname, O_RDWR | O_NONBLOCK)) < 0) {
-              syslog(LOG_ERR, "unable to re-open monitor file %s: %m", devname);
-              exit(1);
+            if((pfd[0].fd = open(devname.s, O_RDWR | O_NONBLOCK)) < 0) {
+              syslog(LOG_ERR, "unable to re-open monitor file %s: %m", devname.s);
+              return 1;
             }
             init_term(pfd[0].fd, B115200);
           }
 
           if(init_index < argc) {
-            expand(argv[init_index], buff, sizeof(buff));
-            syslog(LOG_DEBUG, "write: %s", buff);
+            size_t len = expand(argv[init_index], buff, sizeof(buff));
 
-            if(write(pfd[0].fd, buff, strlen(buff)) != strlen(buff)) {
+            syslog(LOG_DEBUG, "write: %.*s", (int)len, buff);
+
+            if(write(pfd[0].fd, buff, len) != (ssize_t)len) {
               syslog(LOG_ERR, "write failed: %m");
-              exit(1);
+              return 1;
             }
             init_index++;
             sleep(1);
@@ -269,26 +301,26 @@ main(int argc, char* argv[]) {
 
         if(poll(pfd, 1, 0) < 0) {
           syslog(LOG_ERR, "poll(0) failed: %m");
-          exit(1);
+          return 1;
         }
 
         if(pfd[0].revents & (POLLIN | POLLRDNORM)) {
-          if((n = read(pfd[0].fd, buff, sizeof(buff))) == -1) {
+          if((n = read(pfd[0].fd, buff, sizeof(buff) - 1)) == -1) {
             syslog(LOG_ERR, "read failed: %m");
-            exit(1);
+            return 1;
           }
-          syslog(LOG_DEBUG, "read %d bytes", n);
+          syslog(LOG_DEBUG, "read %d bytes", (int)n);
           buff[n] = 0;
           syslog(LOG_INFO, "%s", buff);
         }
 
-        if(uu_unlock(argv[1]) == -1) {
-          syslog(LOG_ERR, "uu_unlock error %m");
-          exit(1);
+        if(unlock(argv[1]) == -1) {
+          syslog(LOG_ERR, "unlock error %m");
+          return 1;
         }
         syslog(LOG_DEBUG, "lock released");
         break;
-      case UU_LOCK_INUSE:
+      case 1:
         syslog(LOG_DEBUG, "lock in use; sleeping");
         sleep(1);
         /* Someone is using the device,
@@ -296,7 +328,7 @@ main(int argc, char* argv[]) {
         need_init = 1;
         init_index = INIT_ARGV;
         break;
-      default: syslog(LOG_ERR, "uu_lock error %s", uu_lockerr(lockresult));
+      default: syslog(LOG_ERR, "lock error %m"); sleep(1);
     }
   }
 }

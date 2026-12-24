@@ -21,8 +21,6 @@
   `strhash` and the `attribute_noreturn` macro of the original ftpcopy sources, neither
   exists in this tree. Their `program()` lines in `CMakeLists.txt` are commented out.
 
-- montty-uses-stdio: `src/serial/montty.c` still uses `FILE*` and stdio instead of `buffer`.
-
 - `bmap` has no user: `lib/bmap` (a macro generated map) is not used by any
   program or module, has no tests and trips `bugprone-sizeof-expression` in
   `bmap_set`. It duplicates `hashmap`, `hmap`, `set` and `cbmap`.
