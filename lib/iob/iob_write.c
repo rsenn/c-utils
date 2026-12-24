@@ -33,7 +33,7 @@ iob_write(fd_type s, io_batch* b, io_write_callback cb) {
     if(thatsit)
       break;
   }
-  if(total == b->bytesleft)
+  if(!b->bytesleft)
     iob_reset(b);
   return total;
 }

@@ -295,11 +295,6 @@ them with -v when porting a foreign project. Details in
   Do ELF and PE first, then COFF, OMF and Mach-O, and make binfmt_open the one
   entry point that sniffs the format and returns the right view.
 
-- tests-for-the-rest:
-  lib/process has no test file, and textcode, strarray and iob have far less than their size warrants.
-  Start with the ones that parse untrusted input or carry the program logic. A fuzz target for each
-  parser would find most crashes cheaply.
-
 - continuous-integration:
   There is no CI configuration. A job that builds with the strict warnings
   for the files that are clean, runs the unit tests under valgrind or ASan and
@@ -379,4 +374,18 @@ them with -v when porting a foreign project. Details in
   Files:
     src/text/least.c: needs sys/inotify.h, which cosmopolitan lacks
     tests/test_walk.c: its touch conflicts with a cosmopolitan declaration
+
+- fuzz-targets:
+  The tree has no fuzz targets. Random input in exact size heap buffers under
+  AddressSanitizer found reads past the end in six textcode decoders, in
+  coff_check and in the object file listers. A small driver per parser kept in
+  tests/ would let this be repeated.
+
+  Parsers worth one first:
+    lib/json
+    lib/xml
+    lib/ini
+    lib/cpp
+    lib/uri
+    lib/dns
 

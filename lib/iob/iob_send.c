@@ -130,6 +130,8 @@ iob_send(fd_type s, io_batch* b) {
 #include "../io_internal.h"
 #include "../iob_internal.h"
 
+#define IOB_IOV_MAX 1024 /* what Linux and the BSDs take at once */
+
 int64
 iob_send(fd_type s, io_batch* b) {
   iob_entry *e, *last;
@@ -148,9 +150,6 @@ iob_send(fd_type s, io_batch* b) {
 #ifdef TCP_CORK
   int corked = 0;
 #endif
-#ifdef MSG_ZEROCOPY
-  size_t sum = 0;
-#endif
 
   if(b->bytesleft == 0)
     return 0;
@@ -160,7 +159,7 @@ iob_send(fd_type s, io_batch* b) {
     return -3;
   }
   last = (iob_entry*)(((char*)array_start(&b->b)) + array_bytes(&b->b));
-  v = alloca(b->bufs * sizeof(struct iovec));
+  v = alloca((b->bufs < IOB_IOV_MAX ? b->bufs : IOB_IOV_MAX) * sizeof(struct iovec));
   total = 0;
   for(;;) {
     if(!(e = array_get(&b->b, sizeof(iob_entry), b->next)))
@@ -170,17 +169,11 @@ iob_send(fd_type s, io_batch* b) {
      * should try to exploit this. */
     headers = trailers = 0;
 #endif
-    for(i = 0; e + i < last; ++i) {
+    for(i = 0; e + i < last && i < IOB_IOV_MAX; ++i) {
       if(e[i].type == FROMFILE)
         break;
       v[i].iov_base = (char*)(e[i].buf + e[i].offset);
       v[i].iov_len = e[i].n;
-#ifdef MSG_ZEROCOPY
-      if(sum + v[i].iov_len > sum)
-        sum += v[i].iov_len;
-      else
-        sum = -1;
-#endif
     }
     headers = i;
 #ifdef HAVE_BSDSENDFILE
@@ -240,39 +233,14 @@ iob_send(fd_type s, io_batch* b) {
       corked = 1;
     }
     if(headers) {
-      int ZEROCOPY = 0;
-#ifdef MSG_ZEROCOPY
-      static int nozerocopy;
-      int dozerocopy = 1;
-#else
-      const int nozerocopy = 0;
-      const int dozerocopy = 1;
-#endif
-      if(nozerocopy && dozerocopy == 0 && docork < 0) { /* write+writev */
-        if(headers == 1)                                /* cosmetics for strace */
-          sent = write(s, v[0].iov_base, v[0].iov_len);
-        else
-          sent = writev(s, v, headers);
-      } else {
-#ifdef MSG_ZEROCOPY
-        if(!nozerocopy && sum >= 8 * 1024) {
-          /* MSG_ZEROCOPY has page table management overhead,
-           * it only pays off after 8k or so */
-          if(setsockopt(s, SOL_SOCKET, SO_ZEROCOPY, (int[]){1}, sizeof(int)) == 0)
-            ZEROCOPY = MSG_ZEROCOPY;
-          else
-            nozerocopy = 1;
-        }
-#endif
-        if(headers == 1) /* cosmetics for strace */
-          sent = sendto(s, v[0].iov_base, v[0].iov_len, MSG_MORE | ZEROCOPY, NULL, 0);
-        else {
-          struct msghdr msg;
-          memset(&msg, 0, sizeof(msg));
-          msg.msg_iov = v;
-          msg.msg_iovlen = headers;
-          sent = sendmsg(s, &msg, MSG_MORE | ZEROCOPY);
-        }
+      if(headers == 1) /* cosmetics for strace */
+        sent = send(s, v[0].iov_base, v[0].iov_len, MSG_MORE);
+      else {
+        struct msghdr msg;
+        memset(&msg, 0, sizeof(msg));
+        msg.msg_iov = v;
+        msg.msg_iovlen = headers;
+        sent = sendmsg(s, &msg, MSG_MORE);
       }
       if(sent == -1) {
         if(errno == EAGAIN) {

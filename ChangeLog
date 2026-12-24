@@ -1,5 +1,10 @@
 2026-12-24:
 
+- iob: iob_write no longer drops the rest of a batch half way; iob_send takes
+  more than 1024 buffers and does not release buffers the kernel still reads
+  (MSG_ZEROCOPY is not used any more).
+- strarray: strarray_free releases the strings behind a gap; strarray_at
+  returns NULL outside the array.
 - textcode: scan_uuencoded, scan_yenc, scan_html, scan_html_tagarg,
   scan_cescape and scan_jsonescape no longer read past cut off input;
   scan_jsonescape accepts multi-byte UTF-8 and decodes all surrogate pairs.

@@ -314,7 +314,23 @@ TEST(test_strarray_output) {
   stralloc_free(&sa);
 }
 
+/* strarray_set() past the end leaves gaps, the other functions cope */
+TEST(test_strarray_gaps) {
+  strarray a;
+
+  strarray_init(&a);
+  ASSERT_EQ(1, strarray_set(&a, 3, "three"));
+  ASSERT_EQ(4, strarray_size(&a));
+  ASSERT_EQ(1, strarray_at(&a, 0) == 0);
+  ASSERT_EQ(1, strarray_at(&a, 100) == 0);
+  ASSERT_EQ(3, strarray_index_of(&a, "three"));
+  ASSERT_EQ(-1, strarray_index_of(&a, "four"));
+  strarray_free(&a);
+  ASSERT_EQ(0, strarray_size(&a));
+}
+
 #define RUN_STRARRAY_TESTS() \
+  RUN(test_strarray_gaps); \
   RUN(test_strarray_push_pop_set); \
   RUN(test_strarray_unique); \
   RUN(test_strarray_unshift); \

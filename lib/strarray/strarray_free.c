@@ -4,10 +4,11 @@
 
 void
 strarray_free(strarray* arr) {
-  char** x;
-  strarray_foreach(arr, x) {
-    if(*x)
-      alloc_free((void*)*x);
-  }
+  size_t i, n = strarray_size(arr);
+
+  /* strarray_set() may have left gaps, so every place is looked at */
+  for(i = 0; i < n; ++i)
+    alloc_free(strarray_AT(arr, i));
+
   array_reset(&arr->a);
 }

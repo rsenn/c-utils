@@ -17,7 +17,7 @@ file(GLOB TESTS test_*.c)
 if(WINDOWS_NATIVE)
   # these need POSIX-only headers or calls (sys/wait.h, sys/mman.h,
   # sys/socket.h, termios.h, fcntl, POSIX signals, one-argument mkdir)
-  foreach(T buffer dns env gaps http mmap process sig terminal tls wait walk)
+  foreach(T buffer dns env gaps http iob mmap process sig terminal tls wait walk)
     list(FILTER TESTS EXCLUDE REGEX "/test_${T}\\.c$")
   endforeach(T)
 endif(WINDOWS_NATIVE)
