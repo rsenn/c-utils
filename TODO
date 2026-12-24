@@ -248,7 +248,6 @@ program. A terminal_resize hook that installs the handler and reports it as
 TERMINAL_KEY_RESIZE through a self-pipe would make both systems look the
 same.
 
-
 - genmakefile-compound-literals: The compiler setup in src/genmakefile/
   compiler.c builds its flag lists with a series of var_push calls. The
   predefined macros of a compiler in project.c, bcc55_defs, show a tidier
@@ -347,12 +346,8 @@ them with -v when porting a foreign project. Details in
   entry point that sniffs the format and returns the right view.
 
 - tests-for-the-rest:
-  Sixteen modules have no test file: bmap, charbuf, coff, cpp, debug, dns,
-  gpio, omf, playlist, process, sig, terminal, textbuf, tls and ucs. Others
-  have far less than their size warrants: textcode, strarray, iob.
-
-  Start with the ones that parse untrusted input or carry the program logic:
-  cpp, dns packets, charbuf, playlist, textcode. A fuzz target for each
+  lib/process has no test file, and textcode, strarray and iob have far less than their size warrants.
+  Start with the ones that parse untrusted input or carry the program logic. A fuzz target for each
   parser would find most crashes cheaply.
 
 - continuous-integration:
@@ -426,10 +421,6 @@ them with -v when porting a foreign project. Details in
   unconditionally, so a Windows build needs a real backend from shish first.
   Likewise list-r.c on Windows native now gets size and time from stat on a
   UTF-8 path instead of the find data, which is unchecked there.
-
-
-- build on a fresh machine: see BUGS pathmap-sources-untracked (commit lib/pathmap first), then
-  cmake-project-before-minimum-required
 
 - cosmo-program-build:
   The cosmocc build (build/cosmopolitan) now builds all libraries but three
