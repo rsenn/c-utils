@@ -1,5 +1,7 @@
 2026-12-24:
 
+- added a CI workflow: man pages, warnings in the clean files, unit tests
+  under AddressSanitizer and a scaling check.
 - cb: fixed reading past the end of a key when another key continues it.
 - ihex: fixed ihex_read_at reading past the last record and returning address
   records as data.

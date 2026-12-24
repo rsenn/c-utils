@@ -46,3 +46,6 @@ if(DO_TESTS)
     )
 endif()
 
+
+add_executable(scaling EXCLUDE_FROM_ALL scaling.c)
+target_link_libraries(scaling ${ZLIB_LIBRARY} ${COMPRESSION_LIBRARIES})

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev zlib1g-dev libbz2-dev liblzma-dev libzstd-dev libbrotli-dev liblz4-dev
+
+      - name: Man pages follow the headers
+        run: python3 -I tests/check-manpages.py
+
+      - name: Configure with AddressSanitizer
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          -DCMAKE_C_FLAGS="-fsanitize=address -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address
+
+      - name: Build everything
+        run: cmake --build build -j"$(nproc)"
+
+      - name: No warnings in the clean files
+        run: python3 -I tests/check-warnings.py build
+
+      # the tests read files relative to tests/, and exit with 0 on failures.
+      # Leaks are not checked: the tests do not free everything they build.
+      - name: Unit tests
+        working-directory: tests
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: |
+          set -o pipefail
+          ../build/tests/all_tests 2>&1 | tee ../build/tests.log
+          grep -aq 'FAILURE: 0' ../build/tests.log
+
+      - name: Operations scale linearly
+        run: |
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+          cmake --build build-release -j"$(nproc)" --target scaling
+          build-release/tests/scaling
