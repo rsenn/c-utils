@@ -13,7 +13,9 @@ scan_uuencoded(const char* src, char* dest, size_t* destlen) {
   ++s;
 
   while(len > 0) {
-    if(s[0] - ' ' > 64 || s[1] - ' ' > 64 || s[2] - ' ' > 64 || s[3] - ' ' > 64)
+    /* unsigned, so that a byte below ' ' ends it too, the NUL among them */
+    if((unsigned)(s[0] - ' ') > 64 || (unsigned)(s[1] - ' ') > 64 || (unsigned)(s[2] - ' ') > 64 ||
+       (unsigned)(s[3] - ' ') > 64)
       return 0;
     tmp = (((s[0] - ' ') & 077) << (3 * 6)) + (((s[1] - ' ') & 077) << (2 * 6)) + (((s[2] - ' ') & 077) << (1 * 6)) +
           (((s[3] - ' ') & 077));

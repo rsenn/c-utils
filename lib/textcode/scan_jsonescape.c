@@ -8,6 +8,7 @@ scan_jsonescape(const char* src, char* dest, size_t* destlen) {
   size_t written = 0, i;
   char c;
   unsigned int prev, cur, todo;
+  size_t rest = 0; /* bytes left of a multi-byte character */
   prev = cur = (unsigned int)-1;
 
   for(i = 0; s[i]; ++i) {
@@ -32,7 +33,7 @@ scan_jsonescape(const char* src, char* dest, size_t* destlen) {
           size_t j;
 
           for(cur = j = 0; j < 4; ++j) {
-            char x = scan_fromhex(s[i + 2 + j]);
+            int x = scan_fromhex(s[i + 2 + j]);
 
             if(x < 0)
               goto abort; // not hex -> invalid input
@@ -51,7 +52,7 @@ scan_jsonescape(const char* src, char* dest, size_t* destlen) {
           } else if(cur >= 0xdc00 && cur <= 0xdfff) {
             if(prev == (unsigned int)-1)
               goto abort; // no lead surrogate
-            todo = (cur & 0x3ff) | ((prev & 0x3ff) << 10) | 0x10000;
+            todo = ((cur & 0x3ff) | ((prev & 0x3ff) << 10)) + 0x10000;
           } else
             todo = cur;
           written += fmt_utf8(dest ? dest + written : dest, todo);
@@ -59,6 +60,7 @@ scan_jsonescape(const char* src, char* dest, size_t* destlen) {
           prev = -1;
           continue;
         }
+        case 0: goto abort; /* a '\' at the end */
         default: c = s[i + 1]; break;
       }
       ++i;
@@ -66,16 +68,23 @@ scan_jsonescape(const char* src, char* dest, size_t* destlen) {
 
     if(prev != (unsigned int)-1)
       goto abort;
-    /* We expect utf-8 incoming. Make sure it's valid. */
+    /* We expect utf-8 incoming. Make sure it's valid, a character at a time. */
+    if((s[i] & 0x80) && !rest) {
+      if(!(rest = scan_utf8(src + i, 4, NULL)))
+        goto abort;
+    }
 
-    if(!scan_utf8(src + i, 4, NULL))
-      goto abort;
+    if(rest)
+      --rest;
 
     if(dest)
       dest[written] = c;
     ++written;
   }
 done:
+  if(prev != (unsigned int)-1 && !s[i])
+    goto abort;
+
   *destlen = written;
   return i;
 abort:

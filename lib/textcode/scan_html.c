@@ -11,7 +11,8 @@
 
 static const char*
 lookup(size_t ofs, const char* t) {
-  if(ofs > entities.tab[0])
+  /* a name is complete only with its ';' */
+  if(!*t || ofs > entities.tab[0])
     return 0;
 
   while(ofs < entities.tab[0]) {
@@ -77,7 +78,7 @@ scan_html_inner(const char* src, char* dest, size_t* destlen, enum htmlmode mode
         }
         continue;
       }
-      utf8 = lookup(1, src + i + 1);
+      utf8 = s[i + 1] == ';' ? NULL : lookup(1, src + i + 1);
 
       if(utf8) {
         size_t l = str_len(utf8);
@@ -85,7 +86,7 @@ scan_html_inner(const char* src, char* dest, size_t* destlen, enum htmlmode mode
         if(dest)
           byte_copy(dest + written, l, utf8);
         written += l;
-        i += 2 + str_chr(src + i + 2, ';');
+        i += 1 + str_chr(src + i + 1, ';');
         continue;
       } else if(dest)
         dest[written] = '&';

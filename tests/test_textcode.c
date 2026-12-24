@@ -221,6 +221,46 @@ TEST(test_textcode_fmt_to_sa2) {
   array_reset(&b);
 }
 
+/* multi-byte characters pass, pairs give the code points above the BMP */
+TEST(test_scan_jsonescape_utf8) {
+  char buf[64];
+  size_t l;
+
+  ASSERT_EQ(5, scan_jsonescape("a\xc3\xa4\xe2\x82\xac"
+                               "\"", buf, &l) - 1);
+  ASSERT_EQ(6, l);
+  ASSERT_EQ(0, byte_diff(buf, 6, "a\xc3\xa4\xe2\x82\xac"));
+
+  /* U+20000 */
+  ASSERT_EQ(12, scan_jsonescape("\\uD840\\uDC00", buf, &l));
+  ASSERT_EQ(4, l);
+  ASSERT_EQ(0, byte_diff(buf, 4, "\xf0\xa0\x80\x80"));
+
+  /* cut off after a backslash or the first half of a pair */
+  ASSERT_EQ(1, scan_jsonescape("a\\", buf, &l));
+  ASSERT_EQ(1, scan_jsonescape("a\\uD834", buf, &l));
+}
+
+/* input which ends in the middle of an escape is not read past its end */
+TEST(test_scan_truncated) {
+  static size_t (*const f[])(const char*, char*, size_t*) = {
+      scan_uuencoded, scan_yenc, scan_html, scan_html_tagarg, scan_cescape};
+  static const char* const in[] = {"&9FY", "ab=", "a&amp", "a&amp", "a\\x4"};
+  char buf[64];
+  size_t i, l;
+
+  for(i = 0; i < sizeof(f) / sizeof(f[0]); i++)
+    ASSERT_EQ(1, f[i](in[i], buf, &l) <= str_len(in[i]));
+
+  /* not an entity */
+  ASSERT_EQ(3, scan_html("a&;", buf, &l));
+  ASSERT_EQ(3, l);
+
+  /* the length without a destination counts the octal escapes */
+  scan_cescape("\\101b", 0, &l);
+  ASSERT_EQ(2, l);
+}
+
 #define RUN_TEXTCODE_TESTS() \
   RUN(test_textcode_base64_vectors); \
   RUN(test_textcode_vectors); \
@@ -229,6 +269,8 @@ TEST(test_textcode_fmt_to_sa2) {
   RUN(test_textcode_fmt_to_sa2); \
   RUN(test_fmt_jsonescape); \
   RUN(test_scan_jsonescape); \
-  RUN(test_scan_jsonescape_surrogates)
+  RUN(test_scan_jsonescape_surrogates); \
+  RUN(test_scan_jsonescape_utf8); \
+  RUN(test_scan_truncated)
 
 TESTS(textcode) { RUN_TEXTCODE_TESTS(); }

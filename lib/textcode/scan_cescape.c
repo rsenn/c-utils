@@ -24,7 +24,7 @@ scan_cescape(const char* src, char* dest, size_t* destlen) {
         {
           unsigned char a, b;
           a = scan_fromhex(s[i + 2]);
-          b = scan_fromhex(s[i + 3]);
+          b = a < 16 ? scan_fromhex(s[i + 3]) : 255;
 
           if(a < 16) {
             if(b < 16) {
@@ -67,7 +67,8 @@ scan_cescape(const char* src, char* dest, size_t* destlen) {
             }
 
             if(dest)
-              dest[written++] = k;
+              dest[written] = k;
+            ++written;
             i += j - 1;
             continue;
           }

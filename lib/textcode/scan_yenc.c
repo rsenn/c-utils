@@ -8,6 +8,10 @@ scan_yenc(const char* src, char* dest, size_t* destlen) {
 
   for(i = 0; s[i]; ++i) {
     if(s[i] == '=') {
+      /* "=y" starts a keyword line, a '=' at the end has nothing to escape */
+      if(!s[i + 1])
+        break;
+
       ++i;
 
       if(s[i] == 'y')

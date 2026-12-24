@@ -1,5 +1,8 @@
 2026-12-24:
 
+- textcode: scan_uuencoded, scan_yenc, scan_html, scan_html_tagarg,
+  scan_cescape and scan_jsonescape no longer read past cut off input;
+  scan_jsonescape accepts multi-byte UTF-8 and decodes all surrogate pairs.
 - process_create: cwd is used on POSIX too, one descriptor can serve for
   several of stdin, stdout and stderr.
 - http: a large request body over TLS is sent completely; the upload stopped
