@@ -23,7 +23,7 @@
 static int
 make_certificate(void) {
   return system("openssl req -x509 -newkey rsa:2048 -nodes -keyout " KEYFILE " -out " CERTFILE
-                " -subj /CN=localhost -days 2 >/dev/null 2>&1") == 0;
+                " -subj /CN=localhost -addext subjectAltName=DNS:localhost -days 2 >/dev/null 2>&1") == 0;
 }
 
 /*
@@ -62,6 +62,7 @@ TEST(test_tls_loopback) {
   }
   close(sv[1]);
 
+  ASSERT_EQ(1, tls_trust(CERTFILE));
   ssl = tls_client(sv[0]);
   ASSERT_EQ(1, ssl != NULL);
   ASSERT_EQ(ssl, tls_by_fd(sv[0]));
@@ -86,6 +87,51 @@ TEST(test_tls_loopback) {
   waitpid(pid, &st, 0);
   ASSERT_EQ(1, WIFEXITED(st));
   ASSERT_EQ(0, WEXITSTATUS(st));
+  unlink(KEYFILE);
+  unlink(CERTFILE);
+}
+
+/* a client refuses a certificate which is unknown or for another host */
+static int
+refused(const char* ca_file, const char* name) {
+  int sv[2], pid, st, ret = 0;
+
+  if(socketpair(AF_UNIX, SOCK_STREAM, 0, sv))
+    return 0;
+
+  if((pid = fork()) == 0) {
+    alarm(60);
+    close(sv[0]);
+    tls_init(KEYFILE, CERTFILE);
+
+    if(tls_server(sv[1]))
+      tls_accept(sv[1]);
+
+    _exit(0);
+  }
+
+  close(sv[1]);
+
+  if(ca_file)
+    tls_trust(ca_file);
+
+  if(tls_client(sv[0]) && tls_servername(sv[0], name))
+    ret = tls_connect(sv[0]) != 1 && str_start(tls_strerror(sv[0]), "certificate: ");
+
+  tls_free(sv[0]);
+  close(sv[0]);
+  waitpid(pid, &st, 0);
+  return ret;
+}
+
+TEST(test_tls_refused) {
+  if(!make_certificate())
+    return;
+
+  /* before any tls_trust() of the certificate the client does not know it */
+  ASSERT_EQ(1, refused(0, "localhost"));
+  ASSERT_EQ(1, refused(CERTFILE, "example.com"));
+  ASSERT_EQ(1, refused(CERTFILE, "127.0.0.1"));
   unlink(KEYFILE);
   unlink(CERTFILE);
 }
@@ -129,6 +175,7 @@ TEST(test_tls_not_built) {}
 
 #ifdef HAVE_OPENSSL
 #define RUN_TLS_TESTS() \
+  RUN(test_tls_refused); \
   RUN(test_tls_loopback); \
   RUN(test_tls_instances)
 #else

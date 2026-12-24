@@ -27,7 +27,15 @@ tls_strerror(fd_type fd) {
       break;
     case SSL_ERROR_ZERO_RETURN: str_copy(i->errstr, "zero return"); break;
     case SSL_ERROR_NONE: str_copy(i->errstr, "none"); break;
-    default: ERR_error_string_n(i->error, i->errstr, sizeof(i->errstr)); break;
+    default:
+      if(SSL_get_verify_result(i->ssl) != X509_V_OK) {
+        str_copyn(i->errstr, "certificate: ", sizeof(i->errstr));
+        str_catn(i->errstr, X509_verify_cert_error_string(SSL_get_verify_result(i->ssl)), sizeof(i->errstr));
+      } else {
+        ERR_error_string_n(ERR_peek_error(), i->errstr, sizeof(i->errstr));
+      }
+
+      break;
   }
   return i->errstr;
 }

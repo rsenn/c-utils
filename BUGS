@@ -23,11 +23,6 @@
 
 - montty-uses-stdio: `src/serial/montty.c` still uses `FILE*` and stdio instead of `buffer`.
 
-- `tls_context` does not verify the server: `lib/tls/tls_init.c` sets
-  `SSL_VERIFY_NONE`, so `copenai` and `cgemini` send an API key to whoever
-  answers, a man in the middle included. The certificate chain and the name
-  against `h->host` need to be checked for a client.
-
 - `bmap` has no user: `lib/bmap` (a macro generated map) is not used by any
   program or module, has no tests and trips `bugprone-sizeof-expression` in
   `bmap_set`. It duplicates `hashmap`, `hmap`, `set` and `cbmap`.

@@ -1,25 +1,27 @@
 .TH TLS_SERVERNAME 3
 .SH NAME
-tls_servername \- set the server name a TLS client announces
+tls_servername \- set the host a TLS client expects
 .SH SYNOPSIS
 .B #include <tls.h>
 .P
 .BI "int tls_servername(fd_type " fd ", const char* " name ");"
 .SH DESCRIPTION
 .BR tls_servername ()
-sets the server name indication (SNI) of the TLS instance of
+makes the handshake on
 .I fd
-to
-.IR name .
-It has to be called after
+require a certificate for
+.IR name ,
+a host name or an IP address. A host name is also announced as server name
+indication (SNI), which servers that host many names need to select the
+certificate. It has to be called after
 .BR tls_client (3)
 and before
 .BR tls_connect (3).
-Servers that host many names, as the big API providers do, select the
-certificate and often accept the connection only with it.
+Without it only the certificate chain is checked, so any certificate signed
+by a trusted authority is accepted.
 .SH RETURN VALUE
 Returns 1 on success, 0 if
 .I fd
 has no TLS instance or the name was refused.
 .SH SEE ALSO
-tls_connect(3)
+tls_connect(3), tls_trust(3)

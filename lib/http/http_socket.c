@@ -38,7 +38,10 @@ http_socket(http* h, int nonblock) {
     /* a server with many names needs to be told which one is wanted */
     if(h->host.len) {
       stralloc_nul(&h->host);
-      tls_servername(h->sock, h->host.s);
+
+      /* without the name the certificate could be anybody's */
+      if(!tls_servername(h->sock, h->host.s))
+        return -1;
     }
 
     tls_io(h->sock);

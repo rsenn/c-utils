@@ -16,7 +16,8 @@
 #include <unistd.h>
 
 static int plain, listening;
-static const char *key_file, *cert_file;
+static const char *key_file, *cert_file, *host;
+static int insecure;
 static uint16 port;
 
 static void
@@ -35,6 +36,7 @@ usage(const char* argv0) {
                        "\n"
                        "  -l, --listen         wait for a connection\n"
                        "  -n, --plain          plain TCP, no TLS\n"
+                       "  -k, --insecure       do not check the certificate of the server\n"
                        "  -C, --cert FILE      certificate (PEM) for -l, with TLS\n"
                        "  -K, --key FILE       private key (PEM) for -l, with TLS\n"
                        "  -p, --port PORT      port to listen on\n"
@@ -116,7 +118,10 @@ handshake(int s) {
       return -1;
     }
   } else {
-    if(!tls_client(s) || tls_connect(s) != 1) {
+    if(insecure)
+      tls_trust(0);
+
+    if(!tls_client(s) || !tls_servername(s, host) || tls_connect(s) != 1) {
       errmsg_warn("TLS handshake failed: ", tls_strerror(s), 0);
       return -1;
     }
@@ -186,6 +191,7 @@ main(int argc, char* argv[]) {
                                              {"cert", 1, NULL, 'C'},
                                              {"key", 1, NULL, 'K'},
                                              {"port", 1, NULL, 'p'},
+                                             {"insecure", 0, NULL, 'k'},
                                              {"help", 0, NULL, 'h'},
                                              {0, 0, 0, 0}};
   int c, index = 0, s, ret;
@@ -193,10 +199,11 @@ main(int argc, char* argv[]) {
 
   errmsg_iam(argv[0]);
 
-  while((c = unix_getopt_long(argc, argv, "lnC:K:p:h", opts, &index)) != -1) {
+  while((c = unix_getopt_long(argc, argv, "lnC:K:p:kh", opts, &index)) != -1) {
     switch(c) {
       case 'l': listening = 1; break;
       case 'n': plain = 1; break;
+      case 'k': insecure = 1; break;
       case 'C': cert_file = unix_optarg; break;
       case 'K': key_file = unix_optarg; break;
       case 'p':
@@ -242,6 +249,8 @@ main(int argc, char* argv[]) {
       usage(argv[0]);
       return 2;
     }
+
+    host = argv[unix_optind];
 
     if(!plain)
       tls_init(0, 0);

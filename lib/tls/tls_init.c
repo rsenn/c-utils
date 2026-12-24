@@ -62,7 +62,14 @@ tls_context(tls_method_t const* method) {
       buffer_putnlflush(buffer_2);
     }
   }
-  SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, tls_verify);
+  /* a client checks the certificate of the server against the system store,
+   * SSL_CERT_FILE and SSL_CERT_DIR name another one */
+  if(method == tls_client_method) {
+    SSL_CTX_set_default_verify_paths(ctx);
+    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, tls_verify);
+  } else {
+    SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, tls_verify);
+  }
 
   return ctx;
 }

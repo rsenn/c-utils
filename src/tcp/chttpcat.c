@@ -20,7 +20,7 @@ typedef struct {
   char inbuf[16384], outbuf[16384];
 } conn;
 
-static int show_headers, follow, force_get, has_content_type;
+static int show_headers, follow, force_get, has_content_type, insecure;
 static const char *method_opt, *output_file;
 static stralloc extra_headers, base, location;
 static buffer file_out, *out = 0;
@@ -45,6 +45,7 @@ usage(const char* argv0) {
                        "  -G, --get            GET, do not send standard input\n"
                        "  -L, --location       follow redirects of a GET, up to 10\n"
                        "  -o, --output FILE    write to FILE instead of standard output\n"
+                       "  -k, --insecure       do not check the certificate of the server\n"
                        "  -h, --help           show this help\n"
                        "\n"
                        "The exit status is 1 if a request failed or a status was 400 or more.\n",
@@ -150,7 +151,10 @@ fetch(const char* url, int with_body) {
   if(tls) {
     tls_init(0, 0);
 
-    if(!tls_client(c->fd) || tls_connect(c->fd) != 1) {
+    if(insecure)
+      tls_trust(0);
+
+    if(!tls_client(c->fd) || !tls_servername(c->fd, u.host) || tls_connect(c->fd) != 1) {
       errmsg_warn("TLS handshake with ", u.host, " failed: ", tls_strerror(c->fd), 0);
       goto closed;
     }
@@ -291,13 +295,14 @@ main(int argc, char* argv[]) {
                                              {"get", 0, NULL, 'G'},
                                              {"location", 0, NULL, 'L'},
                                              {"output", 1, NULL, 'o'},
+                                             {"insecure", 0, NULL, 'k'},
                                              {"help", 0, NULL, 'h'},
                                              {0, 0, 0, 0}};
   int c, index = 0, i, rc = 0, urls, with_body;
 
   errmsg_iam(argv[0]);
 
-  while((c = unix_getopt_long(argc, argv, "iH:X:GLo:h", opts, &index)) != -1) {
+  while((c = unix_getopt_long(argc, argv, "iH:X:GLo:kh", opts, &index)) != -1) {
     switch(c) {
       case 'i': show_headers = 1; break;
       case 'H':
@@ -310,6 +315,7 @@ main(int argc, char* argv[]) {
       case 'G': force_get = 1; break;
       case 'L': follow = 1; break;
       case 'o': output_file = unix_optarg; break;
+      case 'k': insecure = 1; break;
       case 'h': usage(argv[0]); return 0;
       default: return 2;
     }

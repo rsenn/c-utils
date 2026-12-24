@@ -1,5 +1,9 @@
 2026-12-24:
 
+- tls: clients check the certificate chain and the host name of the server,
+  also through http; SSL_CERT_FILE names another certificate store.
+- chttpcat, ctlscat: added -k/--insecure to talk to a server without a
+  certificate that can be checked.
 - buffer: a failed buffer_flush keeps the unwritten bytes, a later flush writes
   them; buffer_putflush writes the whole string after a partial write.
 - http: http_canread no longer takes body bytes into the response, the body is

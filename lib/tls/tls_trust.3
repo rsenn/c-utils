@@ -1,0 +1,21 @@
+.TH TLS_TRUST 3
+.SH NAME
+tls_trust \- choose which servers TLS clients trust
+.SH SYNOPSIS
+.B #include <tls.h>
+.P
+.BI "int tls_trust(const char* " ca_file ");"
+.SH DESCRIPTION
+A TLS client checks the certificate of the server against the certificate
+store of the system, or against what the environment variables
+SSL_CERT_FILE and SSL_CERT_DIR name.
+.BR tls_trust ()
+trusts the certificates in the PEM file
+.I ca_file
+in addition. With a NULL
+.I ca_file
+the clients do not check the server at all.
+.SH RETURN VALUE
+Returns 1 on success, 0 if the file could not be loaded.
+.SH SEE ALSO
+tls_servername(3), tls_connect(3)
