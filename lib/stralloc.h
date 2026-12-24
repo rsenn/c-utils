@@ -80,7 +80,8 @@ int stralloc_trunc(stralloc* sa, size_t n);
 /* like stralloc_cats but can cat more than one string at once */
 int stralloc_catm_internal(stralloc* sa, ...);
 
-#if defined(__BORLANDC__) || defined(__LCC__)
+/* bcc32c is clang and has variadic macros, the classic Borland ones have not */
+#if(defined(__BORLANDC__) && !defined(__clang__)) || defined(__LCC__)
 #define stralloc_catm(sa, args) stralloc_catm_internal(sa, args, (char*)0)
 #define stralloc_copym(sa, args) (stralloc_zero(sa), stralloc_catm_internal(sa, args, (char*)0))
 #else

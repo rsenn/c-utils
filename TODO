@@ -113,17 +113,6 @@ same.
   bcc55 macros move into the same place. Not started; the move of the
   compiler code into compiler.c was done as it was.
 
-- genmakefile-scan-diagnostics: The preprocessor scan of the sources
-  prints what lib/cpp reports for a unit: warnings about #warning lines,
-  "extra token" at an #endif, and errors such as "expected ')'" at lines
-  that are plain code. A run over src/ prints several hundred such lines,
-  which hides what -v tells.
-
-  In scan_only mode the diagnostics of the preprocessor should be collected
-  and shown only when -v is given twice, with a count at -v. The errors on
-  plain code lines (src/genmakefile/project.c:254 is one) need a look of
-  their own, since a scan should not parse code at all.
-
 brotli-bcc55-c99:
 brotli builds with bcc102 (clang, C99) but not with Borland C++ 5.5 or
 5.6, whose compilers are C89. The generated makefile is fine; what is
@@ -262,4 +251,11 @@ or leave brotli to bcc102.
   their projects are scanned with lib/cpp. mingw and MSVC projects use the
   text scanner, which also means that pragma comment(lib) in the sources is
   not seen for mingw, where it would be needed.
+
+- bcc55-variadic-macros:
+  Borland C++ 5.5 has no variadic macros. Under it stralloc_catm,
+  buffer_putm, strlist_pushm, fmt_strm and die take a single argument, so
+  the many calls with several ones do not compile there. There is no way to
+  append the terminating NULL without variadic macros; such calls would have
+  to name it themselves.
 

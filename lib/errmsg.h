@@ -30,7 +30,8 @@ void errmsg_warnerr(int err, const char* message, ...);
 void errmsg_info(const char* message, ...);
 void errmsg_infosys(const char* message, ...);
 
-#if !defined(__BORLANDC__) && !defined(__LCC__)
+/* bcc32c is clang and has variadic macros, the classic Borland ones have not */
+#if !(defined(__BORLANDC__) && !defined(__clang__)) && !defined(__LCC__)
 #define carp(...) errmsg_warn(__VA_ARGS__, (char*)0)
 #define carpsys(...) errmsg_warnsys(__VA_ARGS__, (char*)0)
 #define die(n, ...) \

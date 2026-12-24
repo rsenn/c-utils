@@ -35,7 +35,8 @@ typedef struct strlist_s {
 // #define strlist_copy(d, s) (d)->sep = (s)->sep, stralloc_copy(&(d)->sa,
 //&(s)->sa)
 
-#if defined(__BORLANDC__) || defined(__LCC__)
+/* bcc32c is clang and has variadic macros, the classic Borland ones have not */
+#if(defined(__BORLANDC__) && !defined(__clang__)) || defined(__LCC__)
 #define strlist_pushm(sa, args) strlist_pushm_internal(sa, args, (char*)0)
 #else
 #define strlist_pushm(sa, ...) strlist_pushm_internal(sa, __VA_ARGS__, (char*)0)

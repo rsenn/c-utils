@@ -153,7 +153,8 @@ size_t fmt_asn1dertag(
 char fmt_tohex(char c);
 extern const char fmt_hexchars[16];
 
-#if defined(__BORLANDC__) || defined(__LCC__)
+/* bcc32c is clang and has variadic macros, the classic Borland ones have not */
+#if(defined(__BORLANDC__) && !defined(__clang__)) || defined(__LCC__)
 #define fmt_strm(b, args) fmt_strm_internal(b, args, (char*)0)
 #else
 #define fmt_strm(b, ...) fmt_strm_internal(b, __VA_ARGS__, (char*)0)
@@ -165,7 +166,7 @@ size_t fmt_strm_internal(char* dest, ...);
 #define MAX_ALLOCA 100000
 #endif
 
-#if defined(__BORLANDC__) || defined(__LCC__)
+#if(defined(__BORLANDC__) && !defined(__clang__)) || defined(__LCC__)
 #define fmt_strm_alloca(a, args) \
   ({ \
     size_t len = fmt_strm((char*)0, a, args) + 1; \
