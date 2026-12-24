@@ -20,9 +20,7 @@ into
 .P
 This belongs to the first reader of the module, written for
 .BR buffer (3)
-operations; it expects
-.I h->stream
-to be cleared. New code should use
+operations. New code should use
 .BR http_recv (3).
 .SH RETURN VALUE
 The number of body bytes copied, 0 if there are none, -1 if the response is in the state HTTP_STATUS_ERROR.

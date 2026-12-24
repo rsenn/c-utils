@@ -386,7 +386,6 @@ TEST(test_http_get_loopback) {
   str_copy(url + str_len(url), "/x");
 
   http_init(&h, 0, 0);
-  h.stream = 1; /* the body is left for http_recv */
   ASSERT_EQ(1, http_get(&h, url) != 0);
   io_onlywantwrite(h.sock);
 
@@ -407,6 +406,8 @@ TEST(test_http_get_loopback) {
 
   ASSERT_EQ(1, h.response != NULL);
   ASSERT_EQ(200, h.response->code);
+  /* only the headers are collected, the body stays for the reader */
+  ASSERT_EQ(h.response->headers_len, h.response->data.len);
   v = http_get_header(h.response->data.s, h.response->headers_len, "Content-Type", &n);
   ASSERT_EQ(1, v != NULL);
   ASSERT_EQ(0, byte_diff(v, 10, "text/plain"));
@@ -449,7 +450,6 @@ TEST(test_http_post_loopback) {
   str_copy(url + str_len(url), "/submit");
 
   http_init(&h, 0, 0);
-  h.stream = 1;
   ASSERT_EQ(1, http_post(&h, url) != 0);
   ASSERT_NE(0, http_header(&h, "X-Test", "1"));
   ASSERT_NE(0, http_body(&h, "abc", 3));

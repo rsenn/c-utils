@@ -26,15 +26,13 @@ callback if there is one. The empty line ends the headers, the status becomes HT
 holds the length of the header block in
 .IR data .
 .P
-What happens to the body depends on
-.IR h->stream .
-When it is set the bytes stay in the input buffer, to be taken out by
-.BR http_recv (3).
-When it is not, they are appended to
-.IR response->data .
+Body bytes which arrived stay in the input buffer, to be taken out by
+.BR http_recv (3)
+or
+.BR http_read (3);
+.I response->data
+holds the headers only.
 .SH RETURN VALUE
 The number of bytes that are in the input buffer, 0 when the peer closed the connection (the status is HTTP_STATUS_CLOSED), -1 on an error with h->err set; EAGAIN and EWOULDBLOCK only mean that there is nothing more for now.
-.SH NOTES
-Without h->stream the first byte of the body is copied into response->data together with the end of the headers, and http_read(3) then misses it. Use h->stream and http_recv(3).
 .SH SEE ALSO
 http(3), http_recv(3), http_canwrite(3)

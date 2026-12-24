@@ -25,9 +25,7 @@ and the status HTTP_RECV_DATA.
 .P
 This belongs to the first reader of the module, written for
 .BR buffer (3)
-operations; it expects
-.I h->stream
-to be cleared. New code should use
+operations. New code should use
 .BR http_recv (3).
 .SH RETURN VALUE
 The result of the last line read: greater than 0 while lines are parsed, 0 or less when the buffer holds no complete line, which is not an error for a non-blocking socket.

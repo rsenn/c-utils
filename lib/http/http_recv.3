@@ -30,10 +30,6 @@ When the last byte of the body has been taken the status of the response becomes
 HTTP_STATUS_FINISH. The call can return fewer bytes than are available if a chunk boundary
 or an incomplete chunk size line is in the way; call it again after the next
 .BR http_canread (3).
-.I h->stream
-must be set before the request is sent, otherwise
-.BR http_canread (3)
-moves the body away.
 .SH RETURN VALUE
 The number of bytes stored, 0 if there is nothing for now (the body is complete when response->status is HTTP_STATUS_FINISH), -1 on an error: errno is EPIPE when a chunked body or a body with a length was cut off by the closing of the connection, EPROTO for a damaged chunk size, otherwise the error of the connection.
 .SH EXAMPLE

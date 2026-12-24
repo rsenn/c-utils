@@ -172,7 +172,6 @@ llm_stream_open(llm_stream* s, const char* url) {
 
   http_init(&s->h, 0, 0);
   s->h.version = 11;
-  s->h.stream = 1;
 
   return http_post(&s->h, url);
 }

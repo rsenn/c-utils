@@ -134,26 +134,6 @@ http_canread(http* h, void (*wantread)(fd_type), void (*wantwrite)(fd_type)) {
       response->header(h, response->data.s + pos, len);
   }
 
-  if(response->status == HTTP_RECV_HEADER || response->status == HTTP_RECV_DATA) {
-    if(ret > 0 && !h->stream) {
-      stralloc_readyplus(&response->data, ret);
-      buffer_get(&h->q.in, &response->data.s[response->data.len], ret);
-      response->data.len += ret;
-
-#ifdef DEBUG_HTTP
-      buffer_putspad(buffer_2, "\x1b[1;32mhttp_canread\x1b[0m(2) DATA", 30);
-      buffer_puts(buffer_2, "s=");
-      buffer_putlong(buffer_2, h->sock);
-      buffer_puts(buffer_2, " ret=");
-      buffer_putlong(buffer_2, ret);
-
-      buffer_puts(buffer_2, " response->data.len=");
-      buffer_putulonglong(buffer_2, response->data.len);
-      buffer_putnlflush(buffer_2);
-#endif
-    }
-  }
-
 fail:
   if(ret == -1)
     err = h->err = h->tls ? tls_errno(h->sock) : errno;

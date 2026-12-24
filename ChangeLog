@@ -1,5 +1,7 @@
 2026-12-24:
 
+- http: http_canread no longer takes body bytes into the response, the body is
+  always left for http_read or http_recv; removed the field http.stream.
 - dnsq, dnsqr, dnstrace: build again and are part of the programs.
 - mediathek-list: fixed garbage appended to the last field of a record.
 - buffer: buffer_get_token finds a delimiter which is the last buffered byte.

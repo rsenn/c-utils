@@ -190,8 +190,8 @@ line instead.
 ssize_t http_recv(http* h, char* buf, size_t len);
 ```
 
-Set `h.stream = 1` before the request is sent. `http_canread` then leaves the
-body in the input buffer, and `http_recv` hands it out decoded:
+`http_canread` leaves the body in the input buffer, and `http_recv` hands it
+out decoded:
 
 * chunked: sizes, extensions, line ends and trailers removed;
 * `Content-Length`: exactly that many bytes, the rest stays in the buffer;
@@ -219,10 +219,8 @@ closes in the middle of a chunked or sized body the result is -1 with `EPIPE`.
 
 `http_read`, `http_read_internal`, `http_read_header` and `http_response_read`
 are the first reader of the module, shaped as `buffer` operations
-(`mediathek-list` reads through them with `buffer_lzma`). They require
-`h.stream` to be 0 and have a known problem: after the headers `http_canread`
-copies the data of the input buffer into `response->data`, one byte of the body
-included. New code should use `h.stream` and `http_recv`.
+(`mediathek-list` reads through them with `buffer_lzma`). New code should use
+`http_recv`.
 
 ### Errors
 
@@ -292,7 +290,6 @@ on_event(const sse_event* ev, void* user) {
 
 ...
 h.version = 11;
-h.stream = 1;
 http_post(&h, "https://api.openai.com/v1/chat/completions");
 http_header(&h, "Authorization", "Bearer sk-...");
 http_header(&h, "Content-Type", "application/json");

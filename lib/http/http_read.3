@@ -21,9 +21,7 @@ while the status is HTTP_RECV_HEADER, and then returns body data.
 .P
 This belongs to the first reader of the module, written for
 .BR buffer (3)
-operations; it expects
-.I h->stream
-to be cleared. New code should use
+operations. New code should use
 .BR http_recv (3).
 .SH RETURN VALUE
 The number of bytes stored in buf, 0 at the end of the body or when there is nothing for now, -1 with errno set on an error.

@@ -23,13 +23,6 @@
 
 - montty-uses-stdio: `src/serial/montty.c` still uses `FILE*` and stdio instead of `buffer`.
 
-- `http_canread` takes body bytes into the response: unless `h->stream` is
-  set, `lib/http/http_canread.c` copies what the input buffer holds into
-  `response->data` after the headers, and at the end of the headers it takes
-  one byte of the body with it (`ret` is 1 there). A caller that reads the
-  body with `http_read` loses it. `h->stream` and `http_recv` avoid it, the
-  old path was left as it is for `src/media/mediathek-list.c`.
-
 - `buffer_flush` loses data on a non-blocking socket: it sets `b->p` to 0
   before writing and `buffer_stubborn` does not keep what a failed write left,
   so after `EAGAIN` the unwritten rest is gone. `http_sendreq` still sends

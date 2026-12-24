@@ -101,8 +101,6 @@ typedef struct http_s {
   unsigned connected : 1;
   unsigned tls : 1;
   unsigned sent : 1;
-  /* leave the body in the input buffer for http_recv instead of collecting it in the response */
-  unsigned stream : 1;
   uint16 version;
 } http;
 
@@ -141,8 +139,9 @@ int http_chunk_end(http* h);
 /* Decodes the body of the response from what http_canread received, whatever
  * the transfer encoding is, without reading from the socket. Returns the
  * number of bytes stored in buf, 0 if there is nothing now (the response is
- * complete when its status is HTTP_STATUS_FINISH) and -1 on an error. Set
- * h->stream before the request is sent to use it. */
+ * complete when its status is HTTP_STATUS_FINISH) and -1 on an error.
+ * http_canread leaves the body in the input buffer for it or for http_read,
+ * response->data holds the headers only. */
 ssize_t http_recv(http* h, char* buf, size_t len);
 
 /* writes the queued body, 1 when all is out, 0 when the socket is full, -1 on error */
