@@ -273,6 +273,39 @@ process_status(void) {
 #endif
 }
 
+/* reads the body of the response, waits for the socket when it has to */
+static ssize_t
+body_read(fd_type fd, void* x, size_t len, buffer* b) {
+  ssize_t n;
+
+  for(;;) {
+    if((n = http_recv(&h, x, len)) || h.response->status == HTTP_STATUS_FINISH)
+      return n;
+
+    n = http_canread(&h, &io_onlywantread, &io_onlywantwrite);
+
+    /* http_canread() returns 0 as well for a header line which is not
+     * complete yet, only the status tells that the connection ended */
+    if(h.response->status == HTTP_STATUS_CLOSED || h.response->status == HTTP_STATUS_ERROR)
+      return http_recv(&h, x, len);
+
+    if(n == -1) {
+      if(h.err != EAGAIN && h.err != EWOULDBLOCK) {
+        errno = h.err;
+        return -1;
+      }
+
+      io_wait();
+
+      while(io_canread() != -1) {
+      }
+
+      while(io_canwrite() != -1) {
+      }
+    }
+  }
+}
+
 /**
  * @brief read_mediathek_list  Reads
  * Mediathek list from HTTP server
@@ -290,7 +323,7 @@ read_mediathek_list(const char* url, buffer* b) {
 
   io_onlywantwrite(h.sock);
 
-  buffer_init(&in, (buffer_op_proto*)(void*)&http_read, (fd_type)(size_t)(void*)&h, malloc(8192), 8192);
+  buffer_init(&in, (buffer_op_proto*)(void*)&body_read, h.sock, malloc(8192), 8192);
   in.cookie = &h;
   in.deinit = &buffer_free;
   buffer_lzma(b, &in, 0);
@@ -1068,26 +1101,19 @@ main(int argc, char* argv[]) {
       } while(!buffer_EOF(&in));
 
     } else {
-      for(;;) {
-        io_waituntil2(1000);
+      ssize_t avail;
+      int r = 0;
 
-        while((fd = io_canwrite()) != -1) {
-          if(fd == h.sock)
-            http_canwrite(&h, &io_onlywantread, &io_onlywantwrite);
-        }
-
-        while((fd = io_canread()) != -1) {
-          if(fd == h.sock) {
-            if(!h.sent)
-              http_canread(&h, &io_onlywantread, &io_onlywantwrite);
-            else
-              n += parse_mediathek_list(&in, &output);
-          }
-        }
-
-        if(h.sent && buffer_EOF(&in))
+      /* one entry per call, to the end of the decompressed data */
+      while((avail = buffer_feed(&in)) > 0) {
+        if((r = parse_mediathek_list(&in, &output)) < 0)
           break;
+
+        n += r;
       }
+
+      if(avail < 0 || r < 0)
+        ret = 1;
     }
 
     buffer_puts(&output, "\n}");
@@ -1102,5 +1128,5 @@ main(int argc, char* argv[]) {
     buffer_putlong(console, ret);
     buffer_putnlflush(console);
   }
-  return 1;
+  return ret ? 1 : 0;
 }

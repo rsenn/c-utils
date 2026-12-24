@@ -33,6 +33,6 @@ or
 .I response->data
 holds the headers only.
 .SH RETURN VALUE
-The number of bytes that are in the input buffer, 0 when the peer closed the connection (the status is HTTP_STATUS_CLOSED), -1 on an error with h->err set; EAGAIN and EWOULDBLOCK only mean that there is nothing more for now.
+The number of bytes that are in the input buffer, 0 when the peer closed the connection (the status is HTTP_STATUS_CLOSED) or when there is only an incomplete header line so far, -1 on an error with h->err set; EAGAIN and EWOULDBLOCK only mean that there is nothing more for now.
 .SH SEE ALSO
 http(3), http_recv(3), http_canwrite(3)

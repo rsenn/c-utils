@@ -1,5 +1,7 @@
 2026-12-24:
 
+- mediathek-list: downloads over https end, small lists are not cut off, and
+  the exit status is 0 on success.
 - buffer: buffer_putflush no longer sends buffered bytes twice after a partial
   write; closing a deflate or bzip2 stream ends when the output fails.
 - logserial: keeps what the serial device did not take for the next write.
