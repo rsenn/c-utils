@@ -16,6 +16,11 @@
 - ftpcopy-ftpls-do-not-compile: `src/ftp/ftpcopy.c` and `src/ftp/ftpls.c` use the type
   `strhash` and the `attribute_noreturn` macro of the original ftpcopy sources, neither
   exists in this tree. Their `program()` lines in `CMakeLists.txt` are commented out.
+  Blocked: the import is incomplete beyond that. The option tables, the logging
+  and bailout functions, the connection callbacks and `strhash` are not in the
+  tree and the includes are commented out (about 90 and 120 errors), so
+  finishing it means rewriting both tools. Keeping or removing them is the
+  decision of the owner.
 
 - `bmap` has no user: `lib/bmap` (a macro generated map) is not used by any
   program or module and trips `bugprone-sizeof-expression` in `bmap_set`
