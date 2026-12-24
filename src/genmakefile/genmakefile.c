@@ -446,7 +446,7 @@ usage(const char* argv0) {
       "Options\n"
       "  -h, --help                show this help\n"
       "\n"
-      "  -o, --output FILE         write to file\n"
+      "  -o, --output FILE         write to file (one for all targets)\n"
       "  -f, --input-file FILE     read from build-log file\n"
       "  -M, --cmake-builddir DIR  read a CMake build directory recursively for\n"
       "                            link.txt/compile_commands.json\n"
@@ -501,7 +501,8 @@ usage(const char* argv0) {
       "\n"
       "  -a, --arch   MACHINE      set architecture\n"
       "  -s, --system OS           set operating system\n"
-      "  -c, --cross  TARGET       set cross compiler\n"
+      "  -c, --cross  TARGET       set cross compiler; -t mingw, msys and cygwin do\n"
+      "                            not set the prefix of one without it\n"
       "\n"
       "  -D, --define NAME[=VALUE] add a preprocessor definition\n"
       "  -I, --include-path DIR    add an include directory\n"
@@ -2024,6 +2025,16 @@ write_makefile_output(buffer* out, strlist* cmdline) {
   }
 }
 
+/* an empty command would give a module rule which does nothing */
+static int
+check_module_support(void) {
+  if(!cmd_module || commands.link_module.len)
+    return 0;
+
+  errmsg_warn("ERROR: --create-module is not supported for compiler type '", tools.compiler ? tools.compiler : "(none)", "'", 0);
+  return 1;
+}
+
 /**
  * @brief      Find the next literal "--" token, which delimits one
  *             target's options/arguments from the next in the
@@ -2046,6 +2057,24 @@ find_target_separator(int argc, char* argv[], int from) {
   }
 
   return argc;
+}
+
+/* the argument of the last -o/--output in argv[from..argc), or NULL */
+static const char*
+find_output_option(int argc, char* argv[], int from) {
+  const char* r = NULL;
+  int i;
+
+  for(i = from; i < argc; i++) {
+    if((str_equal(argv[i], "-o") || str_equal(argv[i], "--output")) && i + 1 < argc)
+      r = argv[++i];
+    else if(str_start(argv[i], "--output="))
+      r = argv[i] + str_len("--output=");
+    else if(str_start(argv[i], "-o") && argv[i][2])
+      r = argv[i] + 2;
+  }
+
+  return r;
 }
 
 /**
@@ -3313,6 +3342,11 @@ main(int argc, char* argv[]) {
 
   cmd_libs_explicit = cmd_libs;
 
+  /* all targets go into one file, which is opened before the later segments
+   * are parsed, so take their -o now */
+  if(!outfile)
+    outfile = find_output_option(argc, argv, seg_argc);
+
   if(!cmd_bins && !cmd_libs && !cmd_objs && !cmd_module) {
     cmd_bins = 1;
     cmd_objs = 1;
@@ -3334,6 +3368,9 @@ main(int argc, char* argv[]) {
     format_linklib_fn = &format_linklib_lib;
 
   if((ret = resolve_toolchain(argv[0])))
+    goto quit;
+
+  if((ret = check_module_support()))
     goto quit;
 
   LOG(1, "compiler ", tools.compiler ? tools.compiler : "(none)", ", make ", tools.make ? tools.make : "(none)");
@@ -3424,6 +3461,9 @@ main(int argc, char* argv[]) {
 
     if(!cmd_libs)
       inst_libs = 0;
+
+    if((ret = check_module_support()))
+      goto quit;
 
     setup_search_paths(&libdirs, &libs, &includes);
 

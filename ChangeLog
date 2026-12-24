@@ -1,5 +1,7 @@
 2026-12-24:
 
+- genmakefile: -o works in every target segment; --create-module is refused
+  for compilers which cannot build modules instead of writing an empty rule.
 - cofflist: refuses a file whose empty symbol table lies outside it.
 - buffer_lzma: a cut off stream is an error instead of the end of the data.
 - cofflist: no read past the symbol table for a function without its entry.

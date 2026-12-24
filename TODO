@@ -24,34 +24,6 @@ TODO
   that relies on that signal behavior around system or popen would see a
   difference when the shell is redirected.
 
-- genmakefile-create-module-gcc-only:
-  The option --create-module builds loadable modules such as QuickJS native
-  modules. It only sets commands.link_module in the gcc and clang branch of
-  set_compiler_type in genmakefile.c, next to commands.link. Every other
-  compiler branch leaves it empty. Using --create-module with -t msvc
-  therefore generates a module rule with an empty recipe instead of
-  failing loudly.
-
-  Only gcc style toolchains make sense as module builders in practice. The
-  silent failure for the rest deserves a guard or warning, like the one
-  that already exists for sdcc with --create-libs, instead of a quiet
-  Makefile rule that does nothing.
-
-- genmakefile-cross-compile-flag-disabled:
-  The block "if(cygming && 0)" in the trailer of set_compiler_type
-  (genmakefile.c, right after the chain of compiler branches) would set
-  CROSS_COMPILE from tools.toolchain, for example x86_64-w64-mingw32-. It
-  is permanently disabled by the "&& 0".
-
-  This does not block cross compiling, because the -c or --cross PREFIX
-  option does the same job when given explicitly. It does mean that -t
-  mingw64 alone silently produces a plain CC = gcc instead of a real cross
-  compiler.
-
-  Two ways out:
-    wire up the disabled block so the prefix comes from tools.toolchain
-    document in --help that -c is required with -t mingw64, msys or cygwin
-
 - input-c-prefix-detection-more-coverage:
   The decoration prefix detection in src/genmakefile/input.c lets the
   lines of an --infile carry an arbitrary prefix in front of the real
@@ -78,22 +50,6 @@ TODO
     input_line_classify
     input_detect_prefix_pattern
     input_process_file
-
-- genmakefile-multitarget-o-must-be-in-first-segment:
-  The multi target syntax is "genmakefile [common-options] [--]
-  [target1-opts] -- [target2-opts] ...". Each segment is parsed by
-  parse_target_options, called from main in genmakefile.c. The option -o
-  or --output only takes effect in the first segment, either the common
-  options or target1.
-
-  The reason is that main calls open_output_file once, right after the
-  first segment and before the loop over later segments. An -o in the
-  second or a later segment sets the outfile global too late and the
-  Makefile silently goes to stdout.
-
-  Either document the restriction in --help, which currently lists -o under
-  Options without mentioning it, or move the open_output_file call to after
-  all segments have been parsed.
 
 - path-lib-follow-up:
   The view based functions in lib/path have no man pages yet. The old pages

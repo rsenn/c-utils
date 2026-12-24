@@ -1008,17 +1008,6 @@ set_compiler_type(const char* compiler) {
       pathsep_args = '/';
     var_set("prefix", "/");
     var_push("prefix", str_start(tools.toolchain, "mingw") ? tools.toolchain : "usr");
-
-    if(cygming && 0) {
-      var_t* cross = var_set("CROSS_COMPILE", str_end(tools.toolchain, "64") ? "x86_64" : "i686");
-      // cross->sep = '-';
-      stralloc_cats(&cross->value.sa, str_start(tools.toolchain, "mingw") ? "-w64-" : "-pc-");
-      stralloc_cats(&cross->value.sa,
-                    str_start(tools.toolchain, "mingw")  ? "mingw32"
-                    : str_start(tools.toolchain, "msys") ? "msys"
-                                                         : "cygwin");
-      stralloc_catc(&cross->value.sa, '-');
-    }
   }
 
   if(var_isset("CROSS_COMPILE")) {
