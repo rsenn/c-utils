@@ -37,6 +37,10 @@ coff_check(void* base, size_t size) {
   symoff = uint32_get(&fhdr->pointer_to_symbol_table);
   elem = fhdr->machine == COFF_FILE_MACHINE_MICROCHIP_V2 ? 20 : 18;
 
+  /* no symbol table at all: neither symbols nor a string table to walk */
+  if(!nsyms && !symoff)
+    return 0;
+
   /* without symbols the size of the string table is still read there */
   if(!within(symoff, nsyms, elem, size))
     return "the symbol table is outside the file";
