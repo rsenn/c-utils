@@ -43,6 +43,38 @@ TEST(test_uri_scan_relative) {
 }
 
 /*
+ * references without a leading slash resolve against what u holds
+ */
+TEST(test_uri_scan_resolve) {
+  static const char* const cases[][3] = {
+      {"/a/b/c.html", "d.html", "/a/b/d.html"},
+      {"/a/b/c.html", "sub/x.html", "/a/b/sub/x.html"},
+      {"/a/b/c.html", "./d", "/a/b/d"},
+      {"/a/b/c.html", "../d", "/a/d"},
+      {"/a/b/c.html", "../../../d", "/d"},
+      {"/a/b/c.html", "..", "/a/"},
+      {"/a/b/c?x=1", "?y=2", "/a/b/c?y=2"},
+      {"/a/b/c?x=/1", "d", "/a/b/d"},
+      {"/a/", "d?u=http://y/z", "/a/d?u=http://y/z"},
+      {"/a/b", "#frag", "/a/b"},
+  };
+  size_t i;
+
+  for(i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+    uri_t u;
+
+    uri_init(&u);
+    uri_scan(&u, "http://example.com", 18);
+    uri_scan(&u, cases[i][0], str_len(cases[i][0]));
+    ASSERT_EQ(str_len(cases[i][1]), uri_scan(&u, cases[i][1], str_len(cases[i][1])));
+    ASSERT_STR_EQUAL(cases[i][2], u.location);
+    ASSERT_STR_EQUAL("example.com", u.host);
+    ASSERT_STR_EQUAL("http", u.proto);
+    uri_free(&u);
+  }
+}
+
+/*
  * size_t uri_fmt(char*, const uri_t*);
  */
 TEST(test_uri_fmt) {
@@ -121,6 +153,7 @@ TEST(test_uri_copy) {
 #define RUN_URI_TESTS() \
   RUN(test_uri_scan); \
   RUN(test_uri_scan_relative); \
+  RUN(test_uri_scan_resolve); \
   RUN(test_uri_fmt); \
   RUN(test_uri_str); \
   RUN(test_uri_find); \

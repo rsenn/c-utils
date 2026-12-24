@@ -20,6 +20,54 @@ uri_scan_host(const char* x, size_t len) {
   return (size_t)(s - x);
 }
 
+/* replaces u->location with the relative reference x[n], merged with the
+   directory of the old location (only its query when x is a query) */
+static void
+uri_resolve(uri_t* u, const char* x, size_t n) {
+  const char* base = u->location ? u->location : "/";
+  size_t keep = str_chr(base, '?');
+  stralloc loc;
+
+  if(*x != '?') {
+    while(keep > 0 && base[keep - 1] != '/')
+      keep--;
+
+    for(;;) {
+      if(n >= 2 && byte_equal(x, 2, "./")) {
+        x += 2;
+        n -= 2;
+      } else if(n >= 2 && byte_equal(x, 2, "..") && (n == 2 || x[2] == '/')) {
+        size_t skip = n == 2 ? 2 : 3;
+
+        x += skip;
+        n -= skip;
+
+        /* up one directory, the root stays */
+        if(keep > 1) {
+          keep--;
+
+          while(keep > 0 && base[keep - 1] != '/')
+            keep--;
+        }
+      } else {
+        break;
+      }
+    }
+  }
+
+  stralloc_init(&loc);
+  stralloc_copyb(&loc, base, keep);
+
+  if(!keep)
+    stralloc_catc(&loc, '/');
+
+  stralloc_catb(&loc, x, n);
+  stralloc_nul(&loc);
+
+  alloc_clear(&u->location);
+  u->location = loc.s;
+}
+
 size_t
 uri_scan(uri_t* u, const char* x, size_t len) {
   size_t s, e, e2, e3;
@@ -27,7 +75,27 @@ uri_scan(uri_t* u, const char* x, size_t len) {
   alloc_clear(&u->anchor);
   e = byte_finds(x, len, "://");
 
+  /* a "://" inside a path or query is not a scheme */
+  if(e < len && byte_chrs(x, e, "/?#", 3) < e)
+    e = len;
+
+  /* a reference relative to what u already holds: no scheme, no slash in
+     front and no colon in the first segment */
+  if(e == len && u->host && len > 0 && x[0] != '/') {
+    size_t seg = byte_chrs(x, len, "/?#", 3);
+
+    if(byte_chr(x, seg, ':') == seg) {
+      s = byte_chrs(x, len, "#\r\n\t\"'\0", 7);
+
+      if(s > 0)
+        uri_resolve(u, x, s);
+
+      goto anchor;
+    }
+  }
+
   if(e < len) {
+    alloc_clear(&u->proto);
     u->proto = str_ndup(x, e);
     s = e + 3;
   } else {
@@ -82,30 +150,29 @@ uri_scan(uri_t* u, const char* x, size_t len) {
     alloc_clear(&u->location);
 
     if(e2 > s) {
-      stralloc loc;
-      stralloc_init(&loc);
-
       if(x[s] != '/') {
-        if(u->location)
-          stralloc_copyb(&loc, u->location, str_rchr(u->location, '/'));
-        stralloc_catb(&loc, "/", 1);
-        stralloc_catb(&loc, &x[s], e2 - s);
+        stralloc loc;
 
+        stralloc_init(&loc);
+        stralloc_catc(&loc, '/');
+        stralloc_catb(&loc, &x[s], e2 - s);
+        stralloc_nul(&loc);
         u->location = loc.s;
       } else {
-        /*if(u->location)
-          free((void*)u->location);*/
         u->location = str_ndup(&x[s], e2 - s);
       }
+
       s = e = e2;
     }
   }
 
+anchor:
   if(s < len && x[s] == '#') {
     e = s + byte_chrs(&x[s], len - s, "\r\n\t\"'\0", 7);
     u->anchor = str_ndup(&x[s], e - s);
   } else {
     alloc_clear(&u->anchor);
+    e = s;
   }
 
   if(u->port == 0 && u->proto != 0) {
