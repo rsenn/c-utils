@@ -564,6 +564,13 @@ TEST(test_xml_attr_finders) {
   ASSERT_EQ(1, n != NULL);
   ASSERT_STR_EQUAL("1", xml_get_attribute(n, "id"));
 
+  strlist_init(&names, '|');
+  strlist_froms(&names, "zz|id", '|');
+  n = xml_find_with_attrs_l(doc, &names);
+  ASSERT_EQ(1, n != NULL);
+  ASSERT_STR_EQUAL("1", xml_get_attribute(n, "id"));
+  strlist_free(&names);
+
   set = xml_find_all_attrs(doc, "id");
   ASSERT_EQ(2, xmlnodeset_size(&set));
   alloc_free(set.nodes);
