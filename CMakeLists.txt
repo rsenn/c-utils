@@ -1237,6 +1237,8 @@ if(NOT WINDOWS_NATIVE AND BUILD_SHARED)
       lib/stralloc/stralloc_readyplus.c
       lib/stralloc/stralloc_copyb.c
       lib/stralloc/stralloc_copys.c
+      lib/fmt/fmt_hex2.c
+      lib/textcode/fmt_cescape2.c
   )
 
   add_library(socket-intercept SHARED src/intercept/socket-intercept.c
@@ -1292,6 +1294,8 @@ if(NOT WINDOWS_NATIVE AND BUILD_SHARED)
       lib/str/str_len.c
       lib/str/str_rchr.c
       lib/str/str_tok.c
+      lib/byte/byte_equal.c
+      lib/fmt/fmt_2digits.c
   )
 
   add_library(exec-intercept SHARED src/intercept/exec-intercept.c ${exec_intercept_SOURCES})

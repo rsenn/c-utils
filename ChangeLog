@@ -1,5 +1,8 @@
 2026-12-24:
 
+- socket-intercept: SOCKET_INTERCEPT_QUIET=1 loads the shim without its log.
+- socket-intercept, exec-intercept: fixed a crash in compilers defaulting to
+  C23, where the constructor was ignored, and missing sources in the shims.
 - binfmt: binfmt_open fails for a missing or unknown file and fills in the
   format, word size and section headers.
 - uri: uri_scan resolves relative references without a leading slash

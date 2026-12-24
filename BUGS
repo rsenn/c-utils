@@ -1,18 +1,5 @@
 
 
-- socket-intercept-unconditional-logging: every intercepted libc call in
-  `socket-intercept.c` (socket, listen, bind, connect, accept, send*,
-  recv*, read/write/readv/writev, getsockopt, setsockopt, close,
-  shutdown, fcntl, poll, ...) unconditionally logs a line via
-  `buffer_puts(&o, ...)` with no verbosity/debug flag gating it -- there's
-  no way to load this LD_PRELOAD shim without full per-call logging.
-  `intercept_init()` only lets `SOCKET_INTERCEPT_LOG` redirect where the
-  log goes (file vs. stderr fallback), never whether it happens at all.
-  Should have an on/off (or level) check, e.g. another env var, so the
-  shim can be used for its actual interception behavior without forcing
-  a log line (with buffer contents via `fmt_buf`/`fmt_sockaddr`) for
-  every single socket operation.
-
 - iom-no-fallback-without-epoll-kqueue: `lib/iom/*.c` is written against
   `HAVE_EPOLL` and `HAVE_KQUEUE` only. On Linux (epoll) it works and is
   covered by `tests/test_iom.c`; the kqueue branch is untested; on any other
@@ -161,4 +148,10 @@
   `HAVE_BSDSENDFILE` in `CMakeLists.txt` fail on Linux (no `alloca`,
   `IFNAMSIZ` or `open` declared without `_GNU_SOURCE`). Defining the macro in
   the probes would switch on code paths which were never built here.
+
+- cmake-build-shared-fails-to-generate: `cmake -DBUILD_SHARED=ON` stops with
+  "The dependency target "debug" of target ... does not exist" (from
+  `cmake/Functions.cmake` and `tests/CMakeLists.txt`), since `lib/CMakeLists.txt`
+  then adds no module targets. It is the only way to build the `LD_PRELOAD`
+  shims `socket-intercept` and `exec-intercept`.
 

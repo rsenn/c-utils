@@ -1261,6 +1261,15 @@ intercept_constructor(void) {
 #endif
 }
 
+/* the log goes nowhere with SOCKET_INTERCEPT_QUIET */
+static ssize_t
+log_discard(int fd, void* x, size_t n, void* b) {
+  (void)fd;
+  (void)x;
+  (void)b;
+  return (ssize_t)n;
+}
+
 static long
 intercept_init(void) {
   long prev_val = __CAS(&initialized, 0, 1);
@@ -1308,22 +1317,29 @@ intercept_init(void) {
     openssl_ssl_get_error = dlsym(libssl, "SSL_get_error");
     openssl_ssl_shutdown = dlsym(libssl, "SSL_shutdown");
 
-    char* file = getenv("SOCKET_INTERCEPT_LOG");
-    bool append = false;
+    const char* quiet = getenv("SOCKET_INTERCEPT_QUIET");
 
-    if(file && file[0] == '+') {
-      ++file;
-      append = true;
+    if(quiet && quiet[0] && !(quiet[0] == '0' && !quiet[1])) {
+      buffer_2->op = (buffer_op_proto*)libc_write;
+      o.op = (buffer_op_proto*)log_discard;
+    } else {
+      char* file = getenv("SOCKET_INTERCEPT_LOG");
+      bool append = false;
+      int fd;
+
+      if(file && file[0] == '+') {
+        ++file;
+        append = true;
+      }
+
+      if((fd = (append ? open_append : open_trunc)(file && file[0] ? file : "socket-intercept.log")) == -1)
+        fd = STDERR_FILENO;
+
+      buffer_write_fd(&o, fd);
+      buffer_2->op = o.op = (buffer_op_proto*)libc_write;
     }
 
     int fd;
-
-    if((fd = (append ? open_append : open_trunc)(file && file[0] ? file : "socket-intercept.log")) == -1)
-      fd = STDERR_FILENO;
-
-    buffer_write_fd(&o, fd);
-    buffer_2->op = o.op = (buffer_op_proto*)libc_write;
-
     ssize_t n = 0;
 
     if((fd = open_read("/proc/self/cmdline")) != -1) {
