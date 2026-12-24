@@ -2,141 +2,234 @@
 
 /* where the system has wordexp() this file is not needed */
 #ifndef WORDEXP_SYSTEM
-#define _POSIX_SOURCE 1
-#define _GNU_SOURCE 1
-#define _MISC_SOURCE 1
 #include "../windoze.h"
-#include <sys/types.h>
-#include <assert.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#if WINDOWS_NATIVE
-#include <io.h>
-#else
-#include <unistd.h>
-#endif
-#include "../wordexp.h"
+#include "../alloc.h"
+#include "../byte.h"
+#include "../env.h"
+#include "../str.h"
+#include "../stralloc.h"
 #include "../glob.h"
+#include "../wordexp.h"
+
+/* the words found so far, the one being built and what it needs at its end */
+struct words {
+  wordexp_t* we;
+  size_t offs;
+  stralloc word, pattern; /* pattern: word with its quoted characters escaped */
+  int started, magic;     /* a word begun, one with an unquoted wildcard */
+};
 
 static int
-is_valid_variable_char(char c, int pos) {
-  if((pos && c >= '0' && c <= '9') || c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
-    return 1;
+push(struct words* w, const char* s, size_t n) {
+  wordexp_t* we = w->we;
+  size_t len = w->offs + we->we_wordc;
+  char** v = (char**)we->we_wordv;
+  char* copy;
+
+  /* one more for the word and one for the NULL behind it */
+  if(!alloc_re(&v, (len + 1) * sizeof(char*), (len + 2) * sizeof(char*)))
+    return WRDE_NOSPACE;
+  we->we_wordv = v;
+
+  if(!(copy = (char*)alloc(n + 1)))
+    return WRDE_NOSPACE;
+
+  byte_copy(copy, n, s);
+  copy[n] = '\0';
+  v[len] = copy;
+  v[len + 1] = 0;
+  we->we_wordc++;
   return 0;
 }
 
-/*
- * @brief replace all names of $NAME ${NAME}
- * with the corresponding environment variable
- * @ param in: the string to be checked
- * @ return the expanded string or a copy of the existing string
- * must be free() by the calling function
- */
-static char*
-expand_variables(const char* in) {
-  char *var, *pos, *ret = strdup(in);
-  char *val, *str;
-  pos = ret;
+/* ends the word: the files it matches, or the word itself if there are none */
+static int
+finish(struct words* w) {
+  int ret = 0;
 
-  while((var = strchr(pos, '$'))) {
-    char *name, *begin = var + 1;
-    int npos = 0, bpos = 0, slen, elen;
-    *var = '\0';
+  if(!w->started)
+    return 0;
 
-    if(var[1] == '{') {
-      begin++;
+  if(w->magic) {
+    glob_t g;
+    size_t i;
 
-      while(begin[npos]) {
-        bpos = npos;
+    stralloc_nul(&w->pattern);
 
-        if(begin[npos++] == '}')
-          break;
-      }
+    if(!glob(w->pattern.s, 0, 0, &g)) {
+      for(i = 0; !ret && i < (size_t)g.gl_pathc; i++)
+        ret = push(w, g.gl_pathv[i], str_len(g.gl_pathv[i]));
+      globfree(&g);
     } else {
-      while(is_valid_variable_char(begin[npos], npos))
-        npos++;
-      bpos = npos;
+      ret = push(w, w->word.s, w->word.len);
     }
-    name = strdup(begin);
-    name[bpos] = '\0';
-    val = getenv(name);
-    free(name);
-
-    if(!val)
-      val = "";
-    slen = strlen(ret) + strlen(val);
-    elen = strlen(begin + npos);
-    str = malloc(slen + elen + 1);
-    strcpy(str, ret);
-    strcat(str, val);
-    strcat(str, begin + npos);
-    free(ret);
-    ret = str;
-    pos = ret + slen;
+  } else {
+    ret = push(w, w->word.s, w->word.len);
   }
+
+  w->word.len = w->pattern.len = 0;
+  w->started = w->magic = 0;
   return ret;
 }
 
-/*
- * @brief minimal realization of wordexp according to IEEE standard
- * shall perform word expansion as described in the Shell
- * expansion of ´$NAME´ or ´${NAME}´
- * expansion of ´*´ and ´?´
- * @param words: pointer to a string containing one or more words to be
- * expanded but here only one word supported
- */
+static int
+add(struct words* w, char c, int quoted) {
+  int wild = c == '*' || c == '?' || c == '[';
+
+  w->started = 1;
+
+  if(wild && !quoted)
+    w->magic = 1;
+
+  if(quoted && (wild || c == '\\'))
+    stralloc_catc(&w->pattern, '\\');
+
+  return stralloc_catc(&w->pattern, c) && stralloc_catc(&w->word, c) ? 0 : WRDE_NOSPACE;
+}
+
+static int
+is_name_char(char c) {
+  return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+}
+
+/* *p is at a '$': appends the variable, split into words when not quoted */
+static int
+variable(struct words* w, const char** p, int quoted, int flags) {
+  const char *s = *p + 1, *value;
+  size_t n = 0;
+  int brace = *s == '{', ret = 0;
+  stralloc name = {0};
+
+  if(*s == '(')
+    return flags & WRDE_NOCMD ? WRDE_CMDSUB : WRDE_SYNTAX; /* no command substitution */
+
+  s += brace;
+
+  while(is_name_char(s[n]))
+    n++;
+
+  if(brace && (!n || s[n] != '}'))
+    return WRDE_SYNTAX;
+
+  if(!n) { /* a lone dollar */
+    *p += 1;
+    return add(w, '$', quoted);
+  }
+
+  *p = s + n + brace;
+
+  if(!stralloc_copyb(&name, s, n) || !stralloc_nul(&name))
+    return WRDE_NOSPACE;
+
+  value = env_get(name.s);
+  stralloc_free(&name);
+
+  if(!value)
+    return flags & WRDE_UNDEF ? WRDE_BADVAL : 0;
+
+  for(; !ret && *value; value++) {
+    if(!quoted && (*value == ' ' || *value == '\t' || *value == '\n'))
+      ret = finish(w);
+    else
+      ret = add(w, *value, quoted);
+  }
+
+  return ret;
+}
+
+static int
+expand(struct words* w, const char* p, int flags) {
+  char quote = 0;
+  int ret = 0;
+
+  while(!ret && *p) {
+    char c = *p;
+
+    if(quote == '\'') {
+      if(c == quote)
+        quote = 0;
+      else
+        ret = add(w, c, 1);
+      p++;
+    } else if(c == '$') {
+      ret = variable(w, &p, quote != 0, flags);
+    } else if(c == '`') {
+      ret = flags & WRDE_NOCMD ? WRDE_CMDSUB : WRDE_SYNTAX;
+#if !WINDOWS_NATIVE
+      /* on Windows a backslash separates the parts of a path */
+    } else if(c == '\\' && p[1] && (!quote || str_chr("$`\"\\\n", p[1]) < 5)) {
+      if(p[1] != '\n')
+        ret = add(w, p[1], 1);
+      p += 2;
+#endif
+    } else if(c == '"') {
+      quote = quote ? 0 : '"';
+      w->started = 1;
+      p++;
+    } else if(!quote && c == '\'') {
+      quote = c;
+      w->started = 1;
+      p++;
+    } else if(!quote && (c == ' ' || c == '\t')) {
+      ret = finish(w);
+      p++;
+    } else if(!quote && str_chr("|&;<>()\n", c) < 8) {
+      ret = WRDE_BADCHAR;
+    } else {
+      ret = add(w, c, quote != 0);
+      p++;
+    }
+  }
+
+  if(!ret && quote)
+    ret = WRDE_SYNTAX;
+
+  return ret ? ret : finish(w);
+}
+
+/* a minimal wordexp(3): splitting, quoting, $NAME, ${NAME} and wildcards;
+ * no command substitution, arithmetic or tilde expansion */
 int
 wordexp(const char* words, wordexp_t* we, int flags) {
-  int i;
-  int error = 0;
-  char* words_expanded;
-#ifdef HAVE_API_WIN32_BASE
-  glob_t pglob;
-#endif
+  struct words w = {0};
+  int ret;
 
-  assert(we != NULL);
-  assert(words != NULL);
+  if(flags & WRDE_REUSE)
+    wordfree(we);
 
-  /* expansion of ´$NAME´ or ´${NAME}´ */
-  words_expanded = expand_variables(words);
-#ifdef HAVE_API_WIN32_BASE
-  /* expansion of ´*´, ´?´ */
-  error = glob(words_expanded, 0, NULL, &pglob);
+  w.we = we;
+  w.offs = flags & WRDE_DOOFFS ? we->we_offs : 0;
 
-  if(!error) {
-    /* copy the content of struct of glob into struct of wordexp */
-    we->we_wordc = pglob.gl_pathc;
-    we->we_offs = pglob.gl_offs;
-    we->we_wordv = malloc(we->we_wordc * sizeof(char*));
+  if(!(flags & WRDE_APPEND)) {
+    we->we_wordc = 0;
+    we->we_offs = w.offs;
 
-    for(i = 0; i < we->we_wordc; i++) {
-      we->we_wordv[i] = strdup(pglob.gl_pathv[i]);
-    }
-    globfree(&pglob);
-    free(words_expanded);
-  } else {
-#endif
-    we->we_wordc = 1;
-    we->we_wordv = malloc(sizeof(char*));
-    we->we_wordv[0] = words_expanded;
-#ifdef HAVE_API_WIN32_BASE
+    if(!(we->we_wordv = (void*)alloc_zero((w.offs + 1) * sizeof(char*))))
+      return WRDE_NOSPACE;
   }
-#endif
 
-  return error;
+  ret = expand(&w, words, flags);
+  stralloc_free(&w.word);
+  stralloc_free(&w.pattern);
+
+  if(ret && ret != WRDE_NOSPACE && !(flags & WRDE_APPEND))
+    wordfree(we);
+
+  return ret;
 }
 
 void
 wordfree(wordexp_t* we) {
-  size_t i;
+  size_t i, offs = we->we_offs;
 
-  for(i = 0; i < we->we_wordc; i++) {
-    free(we->we_wordv[i]);
-  }
+  if(!we->we_wordv)
+    return;
 
-  free(we->we_wordv);
+  for(i = 0; i < (size_t)we->we_wordc; i++)
+    alloc_free(we->we_wordv[offs + i]);
+
+  alloc_free(we->we_wordv);
+  we->we_wordv = 0;
   we->we_wordc = 0;
 }
 #endif /* WORDEXP_SYSTEM */

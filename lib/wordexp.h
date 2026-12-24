@@ -4,7 +4,8 @@
 /* The system's header where there is one: the replacement below has a different
  * wordexp_t and different flag values, mixing the two reads the wrong fields. */
 #if !defined(_WIN32) && !defined(__MSYS__) && !defined(__CYGWIN__) && defined(__has_include_next)
-#if __has_include_next(<wordexp.h>)
+/* cosmopolitan has none, the host header is on the include path there */
+#if __has_include_next(<wordexp.h>) && !defined(__COSMOPOLITAN__)
 #include_next <wordexp.h>
 #define WORDEXP_SYSTEM 1
 #endif

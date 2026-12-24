@@ -1168,6 +1168,26 @@ TEST(test_buffer_unix_ops_and_libc_services) {
   ASSERT_STR_EQUAL("b c", we.we_wordv[1]);
   wordfree(&we);
 
+  setenv("CU_WE", "x  y", 1);
+  unsetenv("CU_NOPE");
+  ASSERT_EQ(0, wordexp("$CU_WE \"$CU_WE\" '$CU_WE' a${CU_WE}b \\$CU_WE \"\" $CU_NOPE /tmp/c-utils-unixsvc.t?p", &we, 0));
+  ASSERT_EQ(9, we.we_wordc);
+  ASSERT_STR_EQUAL("x", we.we_wordv[0]);
+  ASSERT_STR_EQUAL("x  y", we.we_wordv[2]);
+  ASSERT_STR_EQUAL("$CU_WE", we.we_wordv[3]);
+  ASSERT_STR_EQUAL("ax", we.we_wordv[4]);
+  ASSERT_STR_EQUAL("yb", we.we_wordv[5]);
+  ASSERT_STR_EQUAL("$CU_WE", we.we_wordv[6]);
+  ASSERT_STR_EQUAL("", we.we_wordv[7]);
+  ASSERT_STR_EQUAL(fn, we.we_wordv[8]);
+  ASSERT_EQ(1, we.we_wordv[9] == NULL);
+  wordfree(&we);
+
+  ASSERT_EQ(WRDE_BADCHAR, wordexp("a; b", &we, 0));
+  ASSERT_EQ(WRDE_SYNTAX, wordexp("'a", &we, 0));
+  ASSERT_EQ(WRDE_BADVAL, wordexp("$CU_NOPE", &we, WRDE_UNDEF));
+  ASSERT_EQ(WRDE_CMDSUB, wordexp("$(id)", &we, WRDE_NOCMD));
+
   f = popen("echo popen-ok", "r");
   ASSERT_EQ(1, f != NULL);
   ASSERT_EQ(1, fgets(line, sizeof line, f) != NULL);

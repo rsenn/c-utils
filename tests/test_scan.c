@@ -295,6 +295,14 @@ TEST(test_scan_compat_extra) {
 
   ASSERT_EQ(20, scan_iso8601("2014-05-27T19:22:16Z", &ts));
   ASSERT_EQ(1401218536, ts.tv_sec);
+  ASSERT_EQ(0, ts.tv_nsec);
+  ASSERT_EQ(27, scan_iso8601("2014-05-27T21:52:16.25+0230x", &ts));
+  ASSERT_EQ(1401218536, ts.tv_sec);
+  ASSERT_EQ(250000000, ts.tv_nsec);
+  ASSERT_EQ(24, scan_iso8601("2014-05-27T18:22:16-0100", &ts));
+  ASSERT_EQ(1401218536, ts.tv_sec);
+  ASSERT_EQ(20, scan_iso8601("1969-12-31T23:59:59Z", &ts));
+  ASSERT_EQ(-1, ts.tv_sec);
 
   ASSERT_EQ(6, scan_netstring("3:abc,", 6, &s, &sl));
   ASSERT_EQ(3, sl);

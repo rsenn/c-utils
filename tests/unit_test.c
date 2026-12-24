@@ -75,7 +75,17 @@ unit_test_call(struct unit_test* mu_, unit_test_func_t func) {
 
 void
 unit_test_copy(buffer* src, buffer* dst) {
-  //  buffer_copy(dst, src);
+  char x[1024];
+  ssize_t n;
+
+  /* what was written to the temporary file, the assertion messages */
+  buffer_flush(src);
+
+  if(lseek(src->fd, 0, SEEK_SET) != 0)
+    return;
+
+  while((n = read(src->fd, x, sizeof(x))) > 0)
+    buffer_put(dst, x, n);
 }
 
 bool

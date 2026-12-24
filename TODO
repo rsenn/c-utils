@@ -192,14 +192,6 @@ or leave brotli to bcc102.
   Likewise list-r.c on Windows native now gets size and time from stat on a
   UTF-8 path instead of the find data, which is unchecked there.
 
-- cosmo-program-build:
-  The cosmocc build (build/cosmopolitan) now builds all libraries but three
-  programs and tests still fail. Fix them one by one.
-
-  Files:
-    src/text/least.c: needs sys/inotify.h, which cosmopolitan lacks
-    tests/test_walk.c: its touch conflicts with a cosmopolitan declaration
-
 - fuzz-targets:
   tests/fuzz.c covers the decoders and most parsers. Left are the lib/cpp
   tokenizer, which ends the program on an error, the accessors behind

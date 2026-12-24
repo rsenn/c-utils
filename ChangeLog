@@ -1,5 +1,15 @@
 2026-12-24:
 
+- cosmopolitan: the whole tree builds again with cosmocc; the bundled
+  compression libraries and LibreSSL are used there, not the host's.
+- scan_iso8601: always reads the time as UTC (it gave a different one where
+  the libc has no timegm) and applies "+hhmm" with minutes in the right
+  direction.
+- wordexp: the replacement used where the system has none splits words and
+  knows quotes, unset variables and WRDE_UNDEF, WRDE_NOCMD, WRDE_DOOFFS and
+  WRDE_APPEND; before it returned the string as one word.
+- redir: -l level names work with a libc without SYSLOG_NAMES.
+- tests: a failed assertion shows its file, line and values again.
 - strview: the library is built now; fixed strview_slice and
   strview_substring with an offset which reaches before the start.
 - uri: fixed uri_scan reading past a host at the end of the input; ini: fixed

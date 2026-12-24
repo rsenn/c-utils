@@ -31,7 +31,6 @@
 #include "../../lib/unix.h"
 #include <signal.h>
 #include <unistd.h>
-#define SYSLOG_NAMES
 #include <syslog.h>
 #include <sys/types.h>
 // #include <sys/socket.h>
@@ -200,14 +199,23 @@ number(const char* s) {
   return n;
 }
 
+/* the level names of glibc's SYSLOG_NAMES, which not every libc has */
+static const struct {
+  const char* name;
+  int value;
+} priorities[] = {
+    {"alert", LOG_ALERT},     {"crit", LOG_CRIT},     {"debug", LOG_DEBUG}, {"emerg", LOG_EMERG},
+    {"err", LOG_ERR},         {"error", LOG_ERR},     {"info", LOG_INFO},   {"notice", LOG_NOTICE},
+    {"panic", LOG_EMERG},     {"warn", LOG_WARNING},  {"warning", LOG_WARNING},
+};
+
 static int
 loglvl(char* level) {
   int i;
 
-  for(i = 0; prioritynames[i].c_name; i++) {
-    if(str_equal(prioritynames[i].c_name, level))
-      return prioritynames[i].c_val;
-  }
+  for(i = 0; i < (int)(sizeof(priorities) / sizeof(priorities[0])); i++)
+    if(str_equal(priorities[i].name, level))
+      return priorities[i].value;
 
   return number(level);
 }
