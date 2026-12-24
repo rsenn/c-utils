@@ -32,12 +32,6 @@
   (subject starlottery, 2019) were removed from the tree and are still in older
   commits. They protected nothing, but a history rewrite or a note is due.
 
-- `slist_pushs`, `slist_pushb` are linear per call: they walk to the end of the
-  list and cannot return the tail like `slist_push` does, so building a list
-  of n strings costs O(n^2). `strlist_at`, `strlist_count`, `strlist_contains`
-  and `strlist_push_unique` are linear per call by design; a loop over them is
-  quadratic (16 000 items: 28 ms, 64 000 items: 473 ms for `strlist_count`).
-
 - `cpp` has 148 `-Wswitch` warnings and no unit tests: `lib/cpp/*.c` switch over
   the token and node kinds without handling all of them, and the module is only
   exercised through `cpre` and `genmakefile`. The analyzer reports possible null

@@ -35,6 +35,9 @@ void slist_add_before(slink**, slink* p, slink* before);
 slink* slist_find_delete(slink**, int (*pred)(slink*));
 void slist_init(slink**);
 size_t slist_length(slink**);
+/* the push functions walk from the link they get to the end of the list. to
+ * append many items in linear time pass the link of the last one: &last->next,
+ * which is what slist_push returns and &node->next of slist_pushb */
 int slist_pushs(slink**, const char* s);
 slink** slist_push(slink**, void*);
 slink* slist_remove(slink**);

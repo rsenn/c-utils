@@ -12,14 +12,15 @@ slist_pushs(slink** list, const char* s) {
   if((n = (slink*)alloc(sizeof(slink*) + sizeof(char*))) == NULL)
     return 0;
 
+  if(!(*((const char**)&n[1]) = str_dup(s))) {
+    alloc_free(n);
+    return 0;
+  }
+
   while(*ptr)
     ptr = &(*ptr)->next;
 
-  *ptr = n;
-
   n[0].next = NULL;
-  *((const char**)&n[1]) = str_dup(s);
-
-  //  *((const char**)&n[1]) = str_dup(s);
+  *ptr = n;
   return 1;
 }

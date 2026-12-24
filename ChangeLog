@@ -1,5 +1,6 @@
 2026-12-24:
 
+- slist: slist_pushs returns 0 when the string cannot be copied.
 - cbmap: keys which differ only by zero bytes at their end are kept apart;
   cbmap_visit_prefix no longer reads past a key shorter than the prefix.
 - cmake: -DBUILD_SHARED=ON picks the shared zlib and lzma, so c-utils.so links.
