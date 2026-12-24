@@ -3,8 +3,8 @@
 io_isnonblock \- query non-blocking mode
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_isnonblock\fP(int64 fd);
+.P
+.BI "int io_isnonblock(fd_type " d ");"
 .SH DESCRIPTION
 io_isnonblock returns whether descriptor fd is currently in non-blocking
 mode: 1 if non-blocking, 0 if blocking, or -1 if fd is not a tracked

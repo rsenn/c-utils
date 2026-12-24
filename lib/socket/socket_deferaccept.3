@@ -4,11 +4,9 @@
 socket_deferaccept \- Defer accept on a socket
 
 .SH SYNOPSIS
-.IB #include <lib/socket.h>
-
-.IB void
-.IB socket_deferaccept(int s, enum defermode mode);
-
+.B #include <socket.h>
+.P
+.BI "void socket_deferaccept(int " s ", enum defermode " mode ");"
 .SH DESCRIPTION
 The \fBsocket_deferaccept\fR function is used to defer accept on a socket.
 

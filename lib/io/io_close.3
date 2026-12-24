@@ -3,8 +3,8 @@
 io_close \- close a file descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_close\fP(int64 fd);
+.P
+.BI "void io_close(fd_type " d ");"
 .SH DESCRIPTION
 io_close eliminates the descriptor numbered \fIfd\fR. This usually does not
 mean eliminating the object that the descriptor is talking to.

@@ -1,0 +1,17 @@
+.TH PATH_CANON 3
+.SH NAME
+path_canon \- canonical form of a path, lexically
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_canon(char* " out ", size_t " cap ", const char* " p ", size_t " n ");"
+.SH DESCRIPTION
+Writes p without repeated separators, "." components and the ".." which can be resolved: "a//b/./c/../d" becomes
+"a/b/d", "/.." becomes "/", "../.." stays and "" becomes ".". The file system is not looked at, so a ".." behind a
+symbolic link is resolved by name. Off Windows a run of leading separators is one.
+.P
+Nothing is written unless cap >= n + 2. out may be p.
+.SH RETURN VALUE
+The length of the result, or n + 1 if cap was too small.
+.SH SEE ALSO
+path_canon_sa(3), path_abs(3), path_resolve(3)

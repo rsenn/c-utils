@@ -3,8 +3,8 @@
 fmt_long \- write an ASCII representation of a long integer
 .SH SYNTAX
 .B #include <fmt.h>
-
-size_t \fBfmt_long\fP(char *\fIdest\fR,long \fIsource\fR);
+.P
+.BI "size_t fmt_long(char* " dest ", signed long " src ");"
 .SH DESCRIPTION
 fmt_long writes an ASCII representation ('-' and '0' to '9', base 10) of
 \fIsource\fR to \fIdest\fR and returns the number of bytes written.

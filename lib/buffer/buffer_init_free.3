@@ -3,10 +3,8 @@
 buffer_init_free \- initialize buffer structure
 .SH SYNTAX
 .B #include <buffer.h>
-
-void \fBbuffer_init_free\fR(buffer &\fIb\fR,
-                ssize_t (*\fIop\fR)(int,char*,size_t),
-                int \fIfd\fR, char* \fIy\fR, size_t \fIylen\fR);
+.P
+.BI "void buffer_init_free(buffer* " b ", buffer_op_ptr " op ", fd_type " fd ", char* " y ", size_t " ylen ");"
 .SH DESCRIPTION
 buffer_init_free is like buffer_init except that the memory (\fIy\fR is
 marked to be freed by buffer_close().

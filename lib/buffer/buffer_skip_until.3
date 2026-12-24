@@ -4,7 +4,7 @@ buffer_skip_until \- skip bytes until a delimiter is found
 .SH SYNOPSIS
 .B #include <buffer.h>
 .P
-.BI "void buffer_skip_until(buffer* " b ", char " delim ");"
+.BI "int buffer_skip_until(buffer*, const char*, size_t);"
 .SH DESCRIPTION
 .BR buffer_skip_until ()
 advances the read pointer of buffer

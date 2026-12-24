@@ -4,19 +4,11 @@
 cb_find_prefix \- Find all keys in a Critbit tree with a given prefix
 
 .SH SYNOPSIS
-.IB #include <lib/byte.h>
-.IB #include <lib/cb_internal.h>
-
-.IB int
-.IB cb_find_prefix (
-.IB const critbit_tree* cb,
-.IB const void* key,
-.IB size_t keylen,
-.IB void** results,
-.IB int numresults,
-.IB int offset
-.IB );
-
+.B #include <byte.h>
+.B #include <cb_internal.h>
+.B #include <cb.h>
+.P
+.BI "int cb_find_prefix(const critbit_tree* " cb ", const void* " key ", size_t " keylen ", void** " results ", int " numresults ", int " offset ");"
 .SH DESCRIPTION
 The \fBcb_find_prefix\fR function finds all keys in a Critbit tree that have a given prefix. It returns the number of keys found that match the prefix.
 

@@ -4,11 +4,9 @@
 fmt_escapecharquotedshell \- Escape characters for quoted shell format
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_escapecharquotedshell(char* dest, int chr);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_escapecharquotedshell(char* " dest ", int " ch ");"
 .SH DESCRIPTION
 The \fBfmt_escapecharquotedshell\fR function escapes characters for quoted shell format. It takes a destination buffer and a character as arguments. The function escapes the character if it is a single quote (`'`), otherwise it copies the character unchanged.
 

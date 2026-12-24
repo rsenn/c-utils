@@ -3,8 +3,8 @@
 taia_uint \- convert seconds into struct taia
 .SH SYNTAX
 .B #include <taia.h>
-
-extern int \fBtaia_uint\fP(struct taia* \fIt\fR,unsigned int \fIsecs\fR);
+.P
+.BI "void taia_uint(tai6464* " t ", unsigned int " secs ");"
 .SH DESCRIPTION
 taia_uint converts \fIsecs\fR into a struct taia (setting the fractional
 part to zero).

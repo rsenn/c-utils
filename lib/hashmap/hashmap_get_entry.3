@@ -4,11 +4,9 @@
 hashmap_get_entry \- Retrieve an entry from a hashmap using a specified key length
 
 .SH SYNOPSIS
-.IB #include <lib/hashmap.h>
-
-.IB hashentry*
-.IB hashmap_get_entry(hashmap* map, const char* key, size_t keylen);
-
+.B #include <hashmap.h>
+.P
+.BI "hashentry* hashmap_get_entry(hashmap* " map ", const char* " key ", size_t " keylen ");"
 .SH DESCRIPTION
 The \fBhashmap_get_entry\fR function retrieves an entry associated with a key from a hashmap. It takes a pointer to the hashmap, the key, and the length of the key as arguments.
 

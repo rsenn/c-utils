@@ -3,8 +3,8 @@
 io_onlywantread \- signal that you want to read from a descriptor, but not write
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_onlywantread\fP(int64 fd);
+.P
+.BI "void io_onlywantread(fd_type " fd ");"
 .SH DESCRIPTION
 io_onlywantread tells the next io_wait() that you want to read from this
 descriptor, but do not want to write to it.

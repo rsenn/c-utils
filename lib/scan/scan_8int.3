@@ -3,8 +3,8 @@
 scan_8int \- parse an unsigned integer in octal ASCII representation
 .SH SYNTAX
 .B #include <scan.h>
-
-size_t \fBscan_8int\fP(const char *\fIsrc\fR,int *\fIdest\fR);
+.P
+.BI "size_t scan_8int(const char* " src ", unsigned int* " dest ");"
 .SH DESCRIPTION
 scan_8int parses an unsigned integer in octal ASCII representation
 from \fIsrc\fR and writes the result into \fIdest\fR. It returns the

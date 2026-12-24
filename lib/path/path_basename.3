@@ -1,16 +1,21 @@
 .TH PATH_BASENAME 3
 .SH NAME
-path_basename \- extract the basename from a path
+path_basename \- last component of a path
 .SH SYNOPSIS
-.B #include "path.h"
-.PP
-.B char* path_basename(const char* path);
+.B #include <path.h>
+.P
+.BI "const char* path_basename(const char* " p ", size_t " n ", size_t* " len ");"
 .SH DESCRIPTION
-.B path_basename
-returns a pointer to the final component of the file path 
-.I path.
-It identifies the basename by searching for the last directory separator in the string.
+Finds the last component of the n bytes at p by the rules of basename(1): trailing separators are not part of it,
+"/usr/" gives "usr", a path of separators only gives the first one. Nothing is copied or changed; the result is a view
+into p, which is not NUL terminated at its end if something follows it there.
+.I len
+receives its length unless it is NULL.
+.P
+The macro
+.BI path_basename_s( p )
+is for a NUL terminated path.
 .SH RETURN VALUE
-Returns a pointer to the start of the basename within the original 
-.I path 
-string.
+A pointer into p.
+.SH SEE ALSO
+path_dirlen(3), path_extoff(3)

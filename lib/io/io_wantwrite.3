@@ -3,8 +3,8 @@
 io_wantwrite \- signal that you want to write to a descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_wantwrite\fP(int64 fd);
+.P
+.BI "void io_wantwrite(fd_type " d ");"
 .SH DESCRIPTION
 io_wantwrite tells the next io_wait() that you want to write to this
 descriptor.  Call io_dontwantwrite() again if you change your mind.

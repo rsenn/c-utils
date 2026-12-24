@@ -4,13 +4,11 @@
 seek_by_read \- Seek to a position in a file by reading
 
 .SH SYNOPSIS
-.IB #include <lib/seek.h>
-.IB #include <lib/io.h>
-.IB #include <lib/alloc.h>
-
-.IB void
-.IB seek_by_read(fd_type fd, int64 amount);
-
+.B #include <seek.h>
+.B #include <io.h>
+.B #include <alloc.h>
+.P
+.BI "void seek_by_read(fd_type " fd ", int64 " amount ");"
 .SH DESCRIPTION
 The \fBseek_by_read\fR function seeks to a position in a file by reading data from the file descriptor until the desired position is reached. This function is used when regular seek operations are not possible, such as when reading through a pipe or from standard input.
 

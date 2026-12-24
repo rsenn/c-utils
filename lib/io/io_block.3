@@ -3,8 +3,8 @@
 io_block \- switch to blocking I/O
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_block\fP(int64 fd);
+.P
+.BI "void io_block(fd_type " d ");"
 .SH DESCRIPTION
 io_block puts UNIX descriptor fd into ``blocking mode.''
 

@@ -3,8 +3,8 @@
 tai_now \- get current time
 .SH SYNTAX
 .B #include <tai.h>
-
-extern int \fBtai_now\fP(struct tai* \fIt\fR);
+.P
+.BI "void tai_now(struct tai* " t ");"
 .SH DESCRIPTION
 tai_now puts the current time into \fIt\fR. More precisely: tai_now puts into
 \fIt\fR its best guess as to the TAI64 label for the 1-second interval that

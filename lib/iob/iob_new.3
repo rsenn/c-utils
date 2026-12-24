@@ -4,13 +4,10 @@
 iob_new \- Create a new I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob_internal.h>
-
-.IB io_batch*
-.IB iob_new(
-.IB int hint_entries
-.IB );
-
+.B #include <iob_internal.h>
+.B #include <iob.h>
+.P
+.BI "io_batch* iob_new(int " hint_entries ");"
 .SH DESCRIPTION
 The \fBiob_new\fR function creates a new I/O batch buffer. This function is used to allocate and initialize an I/O batch buffer, which can then be used to manage I/O operations in batch mode.
 

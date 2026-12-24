@@ -4,11 +4,9 @@
 dns_resolvconfip \- Resolve IP address from resolv.conf
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB int
-.IB dns_resolvconfip(char s[256]);
-
+.B #include <dns.h>
+.P
+.BI "int dns_resolvconfip(char* " s ");"
 .SH DESCRIPTION
 The \fBdns_resolvconfip\fR function resolves the IP address from the resolv.conf file.
 

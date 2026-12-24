@@ -4,14 +4,12 @@
 slist_pushb \- Push a byte array to the end of a linked list
 
 .SH SYNOPSIS
-.IB #include <lib/slist.h>
-.IB #include <lib/str.h>
-.IB #include <lib/alloc.h>
-.IB #include <lib/byte.h>
-
-.IB void*
-.IB slist_pushb(slink** list, const void* x, size_t len);
-
+.B #include <slist.h>
+.B #include <str.h>
+.B #include <alloc.h>
+.B #include <byte.h>
+.P
+.BI "void* slist_pushb(slink** " list ", const void* " x ", size_t " len ");"
 .SH DESCRIPTION
 The \fBslist_pushb\fR function is used to push a byte array to the end of a linked list.
 

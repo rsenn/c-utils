@@ -3,8 +3,8 @@
 fmt_ip6c \- write a formatted ASCII representation of an IPv6 number
 .SH SYNTAX
 .B #include <ip6.h>
-
-unsigned int \fBfmt_ip6c\fP(char *\fIdest\fR,const char \fIip\fR[16]);
+.P
+.BI "size_t fmt_ip6c(char* " dest ", const char* " ip ");"
 .SH DESCRIPTION
 fmt_ip6c formats an IPv6 number in ASCII representation from \fIip\fR and
 writes the result into \fIdest\fR. It returns the number of bytes

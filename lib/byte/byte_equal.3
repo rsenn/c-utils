@@ -3,8 +3,8 @@
 byte_equal \- compare two strings
 .SH SYNTAX
 .B #include <byte.h>
-
-int \fBbyte_equal\fP(const char *\fIone\fR,size_t \fIlen\fR,const char *\fItwo\fR);
+.P
+.BI "size_t byte_equal(const void* " s ", size_t " n ", const void* " t ");"
 .SH DESCRIPTION
 \fIbyte_equal\fR returns 1 if the strings are equal, 0 otherwise.
 

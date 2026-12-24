@@ -4,11 +4,10 @@
 cbmap_delete \- Delete a key-value pair from a CBMap
 
 .SH SYNOPSIS
-.IB #include <lib/cbmap_internal.h>
-
-.IB int
-.IB cbmap_delete (cbmap_t map, void* key, size_t key_len);
-
+.B #include <cbmap_internal.h>
+.B #include <cbmap.h>
+.P
+.BI "int cbmap_delete(cbmap_t " map ", void* " key ", size_t " key_len ");"
 .SH DESCRIPTION
 The \fBcbmap_delete\fR function is used to delete a key-value pair from a CBMap. This function removes the key and its associated value from the map and frees the memory allocated for the key and value.
 

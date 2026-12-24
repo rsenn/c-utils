@@ -4,15 +4,10 @@
 iob_addbuf \- Add data to an I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob_internal.h>
-
-.IB int
-.IB iob_addbuf(
-.IB io_batch* b,
-.IB const void* buf,
-.IB uint64 n
-.IB );
-
+.B #include <iob_internal.h>
+.B #include <iob.h>
+.P
+.BI "int iob_addbuf(io_batch* " b ", const void* " buf ", uint64 " n ");"
 .SH DESCRIPTION
 The \fBiob_addbuf\fR function adds data from a buffer to an I/O batch buffer. This function is an interface to the internal function \fBiob_addbuf_internal\fR, which performs the actual operation.
 

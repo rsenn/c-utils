@@ -4,12 +4,10 @@
 str_ansilen \- Calculate the length of an ANSI string
 
 .SH SYNOPSIS
-.IB #include <lib/str.h>
-.IB #include <lib/scan.h>
-
-.IB size_t
-.IB str_ansilen(const char* in);
-
+.B #include <str.h>
+.B #include <scan.h>
+.P
+.BI "size_t str_ansilen(const char* " in ");"
 .SH DESCRIPTION
 The \fBstr_ansilen\fR function calculates the length of an ANSI string, ignoring ANSI escape sequences. ANSI escape sequences are commonly used for text styling in terminal output.
 

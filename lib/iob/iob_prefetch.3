@@ -4,14 +4,10 @@
 iob_prefetch \- Prefetch data into the I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob_internal.h>
-
-.IB void
-.IB iob_prefetch(
-.IB io_batch* b,
-.IB uint64 bytes
-.IB );
-
+.B #include <iob_internal.h>
+.B #include <iob.h>
+.P
+.BI "void iob_prefetch(io_batch* " b ", uint64 " bytes ");"
 .SH DESCRIPTION
 The \fBiob_prefetch\fR function prefetches data into the I/O batch buffer. This function is used to optimize the performance of I/O operations by loading data into the cache in advance.
 

@@ -4,11 +4,9 @@
 dns_sortip6 \- Sort an array of IPv6 addresses
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB void
-.IB dns_sortip6(char* s, unsigned int n);
-
+.B #include <dns.h>
+.P
+.BI "void dns_sortip6(char* " s ", unsigned int " n ");"
 .SH DESCRIPTION
 The \fBdns_sortip6\fR function sorts an array of IPv6 addresses. The function shuffles the array in place using a simple random sort algorithm.
 

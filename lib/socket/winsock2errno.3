@@ -4,11 +4,10 @@
 winsock2errno \- Convert Winsock error code to POSIX error code
 
 .SH SYNOPSIS
-.IB #include <lib/socket.h>
-
-.IB int
-.IB winsock2errno(long l);
-
+.B #include <socket.h>
+.B #include <socket_internal.h>
+.P
+.BI "int winsock2errno(long " l ");"
 .SH DESCRIPTION
 The \fBwinsock2errno\fR function is used to convert a Winsock error code to a POSIX error code. If the input value is -1, it retrieves the last Winsock error using \fBWSAGetLastError\fR and maps it to the corresponding POSIX error code. Otherwise, it returns the input value unchanged.
 

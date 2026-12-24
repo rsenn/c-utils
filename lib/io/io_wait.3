@@ -3,8 +3,8 @@
 io_wait \- wait for events
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_wait\fP();
+.P
+.BI "int64 io_wait(void);"
 .SH DESCRIPTION
 io_wait() checks the descriptors that the program is interested in to
 see whether any of them are ready. If none of them are ready, io_wait()

@@ -4,7 +4,7 @@ buffer_stubborn \- robustly perform a buffered I/O operation
 .SH SYNTAX
 .B #include <buffer.h>
 .P
-int \fBbuffer_stubborn\fP(\fIop\fP, \fIfd\fP, \fIx\fP, \fIn\fP, \fIb\fP);
+.BI "int buffer_stubborn(buffer_op_proto* " op ", fd_type " fd ", const char* " x ", size_t " n ", void* " b ");"
 .SH DESCRIPTION
 \fBbuffer_stubborn\fP attempts to perform an I/O operation \fIop\fP on file descriptor \fIfd\fP, ensuring the full amount \fIn\fP bytes is processed from/to buffer \fIx\fP.
 .P

@@ -3,8 +3,8 @@
 io_nonblock \- switch to non-blocking I/O
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_nonblock\fP(int64 fd);
+.P
+.BI "void io_nonblock(fd_type " d ");"
 .SH DESCRIPTION
 io_nonblock puts UNIX descriptor fd into ``non-blocking mode.'' Calling
 io_nonblock(\fIfd\fR) before io_fd(\fIfd\fR) makes io_tryread and

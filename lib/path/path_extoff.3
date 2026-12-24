@@ -1,0 +1,14 @@
+.TH PATH_EXTOFF 3
+.SH NAME
+path_extoff \- offset of the extension of a path
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_extoff(const char* " p ", size_t " n ");"
+.SH DESCRIPTION
+Finds the '.' which starts the extension in the last component: the last one wins ("a/b.tar.gz" gives ".gz"), a
+leading dot is not an extension (".bashrc") and neither is ".." a name with one.
+.SH RETURN VALUE
+The offset of the dot in p, or n if there is none.
+.SH SEE ALSO
+path_basename(3)

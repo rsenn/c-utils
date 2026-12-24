@@ -4,11 +4,9 @@
 hashmap_put \- Add or update a key-value pair in a hashmap
 
 .SH SYNOPSIS
-.IB #include <lib/hashmap.h>
-
-.IB void
-.IB hashmap_put(hashmap* map, const char* key, void* val);
-
+.B #include <hashmap.h>
+.P
+.BI "void hashmap_put(hashmap* " map ", const char* " key ", void* " val ");"
 .SH DESCRIPTION
 The \fBhashmap_put\fR function adds or updates a key-value pair in a hashmap. It takes a pointer to the hashmap, a key, and a value as arguments.
 

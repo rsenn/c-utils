@@ -3,9 +3,8 @@
 tai_add \- add two struct tai
 .SH SYNTAX
 .B #include <tai.h>
-
-extern int \fBtai_add\fP(struct tai* \fIt\fR,const struct tai* \fIa\fR,
-                   const struct tai* \fIb\fR);
+.P
+.BI "void tai_add(struct tai* " t ", const struct tai* " a ", const struct tai* " b ");"
 .SH DESCRIPTION
 \fBtai_add\fR adds \fIa\fR to \fIb\fR and writes the result to \fIt\fR.
 The inputs and output may overlap.

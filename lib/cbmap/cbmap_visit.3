@@ -4,14 +4,12 @@
 cbmap_visit, cbmap_visit_prefix \- Visit nodes in a CBMap
 
 .SH SYNOPSIS
-.IB #include <lib/cbmap_internal.h>
-
-.IB int
-.IB cbmap_visit (unsigned char* top, cbmap_visitor visitor_fn, void* user_data);
-
-.IB int
-.IB cbmap_visit_prefix (cbmap_t map, unsigned char* key_prefix, size_t key_prefix_len, cbmap_visitor visitor_fn, void* user_data);
-
+.B #include <cbmap_internal.h>
+.B #include <cbmap.h>
+.P
+.BI "int cbmap_visit(uint8* " top ", cbmap_visitor " visitor_fn ", void* " user_data ");"
+.P
+.BI "int cbmap_visit_prefix(cbmap_t " map ", uint8* " key_prefix ", size_t " key_prefix_len ", cbmap_visitor " visitor_fn ", void* " user_data ");"
 .SH DESCRIPTION
 The \fBcbmap_visit\fR and \fBcbmap_visit_prefix\fR functions are used to visit nodes in a CBMap. These functions allow you to traverse the map and perform actions on each node.
 

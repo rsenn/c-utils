@@ -4,17 +4,12 @@
 cb_get_kv \- Extract the value from a key-value pair
 
 .SH SYNOPSIS
-.IB #include <lib/cb_internal.h>
-.IB #include <lib/str.h>
-.IB #include <lib/byte.h>
-
-.IB void
-.IB cb_get_kv (
-.IB const void* kv,
-.IB void* value,
-.IB size_t len
-.IB );
-
+.B #include <cb_internal.h>
+.B #include <str.h>
+.B #include <byte.h>
+.B #include <cb.h>
+.P
+.BI "void cb_get_kv(const void* " kv ", void* " value ", size_t " len ");"
 .SH DESCRIPTION
 The \fBcb_get_kv\fR function extracts the value from a key-value pair and copies it into the provided buffer.
 

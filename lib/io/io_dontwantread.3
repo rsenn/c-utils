@@ -3,8 +3,8 @@
 io_dontwantread \- signal that you do not want to read from a descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_dontwantread\fP(int64 fd);
+.P
+.BI "void io_dontwantread(fd_type " d ");"
 .SH DESCRIPTION
 io_dontwantread tells the next io_wait() that you don't want to read
 from this descriptor for now.  Call io_wantread() again if you change

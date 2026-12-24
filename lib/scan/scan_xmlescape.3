@@ -4,13 +4,11 @@
 scan_xmlescape \- Scan and decode an XML character entity reference
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-.IB #include <lib/str.h>
-.IB #include <lib/uint8.h>
-
-.IB size_t
-.IB scan_xmlescape(const char* src, char* dest);
-
+.B #include <scan.h>
+.B #include <str.h>
+.B #include <uint8.h>
+.P
+.BI "size_t scan_xmlescape(const char* " src ", char* " dest ");"
 .SH DESCRIPTION
 The \fBscan_xmlescape\fR function scans and decodes an XML character entity reference from a given string and stores the result in the location pointed to by \fBdest\fR. The function handles named character entities (e.g., &amp;) and numeric character entities (e.g., &#x3C;).
 

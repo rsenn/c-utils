@@ -4,11 +4,9 @@
 fmt_escapecharquotedprintableutf8 \- Escape characters for quoted printable format in UTF-8
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_escapecharquotedprintableutf8(char* dest, int c);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_escapecharquotedprintableutf8(char* " dest ", int " ch ");"
 .SH DESCRIPTION
 The \fBfmt_escapecharquotedprintableutf8\fR function escapes characters for quoted printable format in UTF-8. It takes a destination buffer and a character as arguments. The function escapes the character if it is not in the printable ASCII range, otherwise it copies the character unchanged.
 

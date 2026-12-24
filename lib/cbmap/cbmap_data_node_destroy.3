@@ -4,11 +4,9 @@
 cbmap_data_node_destroy \- Destroy a CBMap data node
 
 .SH SYNOPSIS
-.IB #include <lib/cbmap_internal.h>
-
-.IB void
-.IB cbmap_data_node_destroy (struct cbmap_data_node* data, cbmap_allocator_t key_allocator, cbmap_allocator_t value_allocator);
-
+.B #include <cbmap_internal.h>
+.P
+.BI "void cbmap_data_node_destroy(struct cbmap_data_node* " data ", cbmap_allocator_t " key_allocator ", cbmap_allocator_t " value_allocator ");"
 .SH DESCRIPTION
 The \fBcbmap_data_node_destroy\fR function is used to destroy a CBMap data node. This function releases the memory allocated for the node's key and value using the provided allocators.
 

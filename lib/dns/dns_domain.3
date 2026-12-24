@@ -4,32 +4,23 @@
 dns_domain_length, dns_domain_free, dns_domain_copy, dns_domain_copysa, dns_domain_equal, dns_domain_diff, dns_domain_suffix, dns_domain_suffixpos \- Functions for manipulating DNS domain names
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB unsigned int
-.IB dns_domain_length(const char* dn);
-
-.IB void
-.IB dns_domain_free(char** out);
-
-.IB int
-.IB dns_domain_copy(char** out, const char* in);
-
-.IB int
-.IB dns_domain_copysa(stralloc* sa, const char* in);
-
-.IB int
-.IB dns_domain_equal(const char* dn1, const char* dn2);
-
-.IB int
-.IB dns_domain_diff(const char* dn1, const char* dn2);
-
-.IB int
-.IB dns_domain_suffix(const char* big, const char* little);
-
-.IB unsigned int
-.IB dns_domain_suffixpos(const char* big, const char* little);
-
+.B #include <dns.h>
+.P
+.BI "unsigned int dns_domain_length(const char* " dn ");"
+.P
+.BI "void dns_domain_free(char** " out ");"
+.P
+.BI "int dns_domain_copy(char** " out ", const char* " in ");"
+.P
+.BI "int dns_domain_copysa(stralloc* " sa ", const char* " in ");"
+.P
+.BI "int dns_domain_equal(const char* " dn1 ", const char* " dn2 ");"
+.P
+.BI "int dns_domain_diff(const char* " dn1 ", const char* " dn2 ");"
+.P
+.BI "int dns_domain_suffix(const char* " big ", const char* " little ");"
+.P
+.BI "unsigned int dns_domain_suffixpos(const char* " big ", const char* " little ");"
 .SH DESCRIPTION
 These functions provide a set of operations for manipulating DNS domain names in wire format.
 

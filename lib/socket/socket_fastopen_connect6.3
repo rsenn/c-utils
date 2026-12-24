@@ -3,10 +3,8 @@
 socket_fastopen_connect6 \- make a TCP connection and send some data
 .SH SYNTAX
 .B #include <socket.h>
-
-ssize_t \fBsocket_fastopen_connect6\fP(int \fIs\fR,
-                 const char \fIip\fR[16],uint16 \fIport\fR,uint32 \fIscope_id\fR,
-                 const char* \fIbuf\fR,size_t \fIlen\fR);
+.P
+.BI "int socket_fastopen_connect6(int " s ", const char* " ip ", uint16 " port ", uint32 " scope_id ", const char* " buf ", size_t " len ");"
 .SH DESCRIPTION
 socket_fastopen_connect6 attempts to make a connection from TCP socket \fIs\fR to
 TCP port \fIport\fR on IP address \fIip\fR.  If that succeeds, it

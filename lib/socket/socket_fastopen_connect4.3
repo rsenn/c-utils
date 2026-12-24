@@ -3,9 +3,8 @@
 socket_fastopen_connect4 \- make a TCP connection and send some data
 .SH SYNTAX
 .B #include <socket.h>
-
-ssize_t \fBsocket_fastopen_connect4\fP(int \fIs\fR,const char \fIip\fR[4],uint16 \fIport\fR,
-                                 const char* \fIbuf\fR,size_t \fIlen\fR);
+.P
+.BI "int socket_fastopen_connect4(int " s ", const char* " ip ", uint16 " port ", const char* " buf ", size_t " len ");"
 .SH DESCRIPTION
 socket_fastopen_connect4 attempts to make a connection from TCP socket \fIs\fR to
 TCP port \fIport\fR on IP address \fIip\fR.  If that succeeds, it

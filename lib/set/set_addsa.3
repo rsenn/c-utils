@@ -4,12 +4,10 @@
 set_addsa \- Add an element from a stralloc to a set
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-.IB #include <lib/stralloc.h>
-
-.IB int
-.IB set_addsa(set_t* set, const stralloc* sa);
-
+.B #include <set.h>
+.B #include <stralloc.h>
+.P
+.BI "int set_addsa(set_t* " set ", const stralloc* " sa ");"
 .SH DESCRIPTION
 The \fBset_addsa\fR function adds an element from a stralloc to a set. It takes a set and a stralloc, and adds the element from the stralloc to the set.
 

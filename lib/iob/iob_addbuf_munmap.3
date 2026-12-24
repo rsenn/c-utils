@@ -4,15 +4,10 @@
 iob_addbuf_munmap \- Add data to an I/O batch buffer and unmap the memory when done
 
 .SH SYNOPSIS
-.IB #include <lib/iob_internal.h>
-
-.IB int
-.IB iob_addbuf_munmap(
-.IB io_batch* b,
-.IB const void* buf,
-.IB uint64 n
-.IB );
-
+.B #include <iob_internal.h>
+.B #include <iob.h>
+.P
+.BI "int iob_addbuf_munmap(io_batch* " b ", const void* " buf ", uint64 " n ");"
 .SH DESCRIPTION
 The \fBiob_addbuf_munmap\fR function adds data from a memory-mapped buffer to an I/O batch buffer and unmaps the memory once the data has been added. This function is useful when the buffer is no longer needed after being added to the batch.
 

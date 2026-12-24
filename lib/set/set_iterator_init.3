@@ -4,11 +4,9 @@
 set_iterator_init \- Initialize an iterator for a set
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB int
-.IB set_iterator_init(set_iterator_t* it, const set_t* set);
-
+.B #include <set.h>
+.P
+.BI "int set_iterator_init(set_iterator_t* " it ", const set_t* " set ");"
 .SH DESCRIPTION
 The \fBset_iterator_init\fR function initializes an iterator for a set. It takes two arguments: the iterator and the set. The function returns 1 if the iterator is successfully initialized, and 0 if the set is invalid.
 

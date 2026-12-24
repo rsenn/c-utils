@@ -4,12 +4,10 @@
 buffer_putulonglongpad \- Put an unsigned long long into a buffer with padding
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-.IB #include <lib/fmt.h>
-
-.IB int
-.IB buffer_putulonglongpad (buffer* b, uint64 l, int pad);
-
+.B #include <buffer.h>
+.B #include <fmt.h>
+.P
+.BI "int buffer_putulonglongpad(buffer* " b ", uint64 " l ", int " pad ");"
 .SH DESCRIPTION
 The \fBbuffer_putulonglongpad\fR function puts an unsigned long long into a buffer with padding. It takes a buffer, an unsigned long long value, and a padding size as arguments. If the number of characters required to represent the unsigned long long value is less than the padding size, it pads the number with spaces at the start to make its length equal to the padding size. Then, it appends the number to the buffer.
 

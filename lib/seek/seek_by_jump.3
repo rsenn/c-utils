@@ -4,13 +4,11 @@
 seek_by_jump \- Seek to a position in a file using a jump
 
 .SH SYNOPSIS
-.IB #include <lib/seek.h>
-.IB #include <lib/io.h>
-.IB #include <lib/errmsg.h>
-
-.IB void
-.IB seek_by_jump(fd_type fd, int64 amount);
-
+.B #include <seek.h>
+.B #include <io.h>
+.B #include <errmsg.h>
+.P
+.BI "void seek_by_jump(fd_type " fd ", int64 " amount ");"
 .SH DESCRIPTION
 The \fBseek_by_jump\fR function seeks to a position in a file using a jump. If the seek operation fails (due to an error like ESPIPE), it falls back to reading the file to achieve the desired seek position.
 

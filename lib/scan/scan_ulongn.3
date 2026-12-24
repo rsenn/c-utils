@@ -4,11 +4,9 @@
 scan_ulongn \- Scan an unsigned long integer from a string
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-
-.IB size_t
-.IB scan_ulongn(const char* src, size_t n, unsigned long int* dest);
-
+.B #include <scan.h>
+.P
+.BI "size_t scan_ulongn(const char* " src ", size_t " n ", unsigned long int* " dest ");"
 .SH DESCRIPTION
 The \fBscan_ulongn\fR function scans an unsigned long integer from a given string and stores the result. The function reads up to \fIn\fR characters from the string starting at \fIsrc\fR and converts them into an unsigned long integer, storing the result in the location pointed to by \fBdest\fR.
 

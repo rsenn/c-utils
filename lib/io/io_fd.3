@@ -3,8 +3,8 @@
 io_fd \- prepare descriptor for io_wait
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_fd\fP(int64 fd);
+.P
+.BI "int io_fd(fd_type " d ");"
 .SH DESCRIPTION
 If you want to use io_canread() and io_canwrite() on a descriptor, you
 have to use io_wait() on it first, and io_wait() has to know which

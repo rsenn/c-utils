@@ -4,11 +4,9 @@
 buffer_realloc \- Reallocate the memory of a buffer
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-
-.IB void
-.IB buffer_realloc (buffer* b, size_t ylen);
-
+.B #include <buffer.h>
+.P
+.BI "void buffer_realloc(buffer* " b ", size_t " ylen ");"
 .SH DESCRIPTION
 The \fBbuffer_realloc\fR function reallocates the memory of a buffer to a new size. It takes a buffer and a new length as arguments. The function reallocates the memory of the buffer to a new size, setting the buffer's length to the new size.
 

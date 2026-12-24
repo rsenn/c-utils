@@ -4,18 +4,15 @@
 buffer_mmapprivate_fd \- Map a file descriptor to a private memory region
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-.IB #include <lib/mmap.h>
-
-.IB ssize_t
-.IB buffer_dummyreadmmap (fd_type fd, void* buf, size_t len, buffer* b);
-
-.IB void
-.IB buffer_munmap (buffer* b);
-
-.IB int
-.IB buffer_mmapprivate_fd (buffer* b, fd_type fd);
-
+.B #include <buffer.h>
+.B #include <mmap.h>
+.B #include <memstream.h>
+.P
+.BI "ssize_t buffer_dummyreadmmap(fd_type " fd ", void* " buf ", size_t " len ", buffer* " b ");"
+.P
+.BI "void buffer_munmap(buffer* " b ");"
+.P
+.BI "int buffer_mmapprivate_fd(buffer* " b ", fd_type " fd ");"
 .SH DESCRIPTION
 The \fBbuffer_mmapprivate_fd\fR function maps a file descriptor \fBfd\fR to a private memory region and initializes a buffer with it. The buffer is initialized with the \fBbuffer_dummyreadmmap\fR function as the read function and the \fBbuffer_munmap\fR function as the deinit function.
 

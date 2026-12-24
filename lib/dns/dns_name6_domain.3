@@ -3,9 +3,8 @@
 dns_name6_domain \- construct host name for reverse lookup
 .SH SYNTAX
 .B #include <dns.h>
-
-void \fBdns_name6_domain\fP(char \fIq\fR[DNS_NAME6_DOMAIN],
-                     const char* \fIip\fR[16]);
+.P
+.BI "void dns_name6_domain(char* " q ", const char* " ip ");"
 .SH DESCRIPTION
 dns_name6_domain is a low-level component of dns_name6.  It converts an
 IP address such as 4321:0:1:2:3:4:567:89ab into a domain name such as

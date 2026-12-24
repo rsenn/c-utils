@@ -28,36 +28,6 @@ TODO
     input_detect_prefix_pattern
     input_process_file
 
-- path-lib-follow-up:
-  The view based functions in lib/path have no man pages yet. The old pages
-  of the removed families were deleted along with them. The list iterator
-  path_listlen with PATH_LIST_FOREACH has no client of its own in c-utils,
-  only path_search uses it.
-  Plan and status are in ../shish/doc/path-lib.md section 5.9.
-
-  Functions without man page:
-    path_rootlen
-    path_basename
-    path_dirlen
-    path_cat
-    path_canon
-    path_abs
-    path_rel
-    path_common
-    path_extoff
-    path_cat_sa
-    path_canon_sa
-    path_abs_sa
-    path_rel_sa
-
-  Removed families whose pages are gone:
-    path_concat
-    path_collapse
-    path_canonical
-    path_normalize
-    path_absolute
-    path_relative_to
-
 - path-lib-adopt-remaining:
   A survey of 2026-10-17 found much hand rolled path handling that does not
   use lib/path.h yet. The functions path_isname, path_isrel, path_parentlen,
@@ -262,12 +232,6 @@ them with -v when porting a foreign project. Details in
   runs the n and 4n timing check used in the review would stop the classes
   of defect found in the review from coming back.
 
-- man-pages-against-headers:
-  Several man pages described functions that do not exist. The http, sse,
-  ndjson and set pages follow the code now. A script that compares the
-  synopsis of every page with the declaration in the header would find the
-  rest.
-
 - genmakefile-implement-spec:
   doc/genmakefile-spec.md and doc/genmakefile-toolchains.md now describe the
   whole tool, including the PIC use case: project file, symbol closure source
@@ -349,4 +313,10 @@ them with -v when porting a foreign project. Details in
     lib/cpp
     lib/uri
     lib/dns
+
+- man-page-stubs:
+  About 270 pages in lib/ are a .TH line without any text, most of them in
+  stralloc, strlist, cpp and textcode. tests/check-manpages.py -v lists them
+  among the pages without a prototype. It compares the pages which have one
+  with the headers and finds no difference in them; keep it that way.
 

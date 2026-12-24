@@ -4,11 +4,9 @@
 hmap_get \- Retrieve data associated with a key from a hash map
 
 .SH SYNOPSIS
-.IB #include <lib/hmap.h>
-
-.IB void*
-.IB hmap_get(HMAP_DB* db, const char* key, size_t keylen);
-
+.B #include <hmap.h>
+.P
+.BI "void* hmap_get(HMAP_DB* " db ", const char* " key ", size_t " keylen ");"
 .SH DESCRIPTION
 The \fBhmap_get\fR function retrieves the data associated with a key from a hash map. It takes a pointer to the hash map database, a key, and the length of the key as arguments.
 

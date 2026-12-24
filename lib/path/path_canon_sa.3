@@ -1,0 +1,15 @@
+.TH PATH_CANON_SA 3
+.SH NAME
+path_canon_sa \- canonical form of a path in a stralloc
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "int path_canon_sa(stralloc* " sa ");"
+.SH DESCRIPTION
+Brings the path in sa into the form of
+.BR path_canon (3),
+in place, and NUL terminates it.
+.SH RETURN VALUE
+1 on success, 0 when out of memory.
+.SH SEE ALSO
+path_canon(3)

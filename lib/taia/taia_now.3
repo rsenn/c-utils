@@ -3,8 +3,8 @@
 taia_now \- get current time
 .SH SYNTAX
 .B #include <taia.h>
-
-extern int \fBtaia_now\fP(struct taia* \fIt\fR);
+.P
+.BI "void taia_now(struct taia* " t ");"
 .SH DESCRIPTION
 taia_now puts the current time into \fIt\fR. More precisely: tai_now puts into
 \fIt\fR its best guess as to the TAI64NA label for the 1-attosecond interval that

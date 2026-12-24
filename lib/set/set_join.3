@@ -4,12 +4,10 @@
 set_join \- Join all elements in a set into a single string
 
 .SH SYNOPSIS
-.IB #include <lib/stralloc.h>
-.IB #include <lib/set.h>
-
-.IB void
-.IB set_join(const set_t* set, const char* sep, stralloc* out);
-
+.B #include <stralloc.h>
+.B #include <set.h>
+.P
+.BI "int set_join(const set_t* " set ", const char* " sep ", stralloc* " out ");"
 .SH DESCRIPTION
 The \fBset_join\fR function joins all elements in a set into a single string using a separator. It takes three arguments: the set, the separator, and a stralloc to store the result. The function does not return a value.
 

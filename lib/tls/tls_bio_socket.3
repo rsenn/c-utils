@@ -3,9 +3,9 @@
 tls_bio_socket - BIO socket for TLS
 .SH SYNOPSIS
 .B #include <libtls.h>
-.sp
-.B BIO*
-.B tls_bio_socket(int fd);
+.B #include <tls.h>
+.P
+.BI "tls_bio_t* tls_bio_socket(fd_type " fd ");"
 .SH DESCRIPTION
 The
 .B tls_bio_socket

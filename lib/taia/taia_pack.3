@@ -3,8 +3,8 @@
 taia_pack \- convert to external TAI64NA format
 .SH SYNTAX
 .B #include <taia.h>
-
-extern int \fBtaia_pack\fP(char* buf,const struct taia* \fIt\fR);
+.P
+.BI "void taia_pack(char* " buf ", const tai6464* " src ");"
 .SH DESCRIPTION
 taia_pack converts a TAI64NA label from internal format in \fIt\fR to external
 TAI64NA format in \fIbuf\fR.

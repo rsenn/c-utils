@@ -3,8 +3,8 @@
 ndelay_off \- put file descriptor in non-blocking mode
 .SH SYNTAX
 .B #include <ndelay.h>
-
-extern int \fBndelay_off\fP(int \fIfd\fR);
+.P
+.BI "int ndelay_off(fd_type " fd ");"
 .SH DESCRIPTION
 ndelay_off puts a file descriptor in blocking mode.  Reading from and
 writing to blocking network sockets, FIFOs or device files will possibly

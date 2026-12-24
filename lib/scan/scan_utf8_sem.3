@@ -4,11 +4,9 @@
 scan_utf8_sem \- Scan a semantically valid UTF-8 character from a string
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-
-.IB size_t
-.IB scan_utf8_sem(const char* in, size_t len, uint32* num);
-
+.B #include <scan.h>
+.P
+.BI "size_t scan_utf8_sem(const char* " in ", size_t " len ", uint32* " num ");"
 .SH DESCRIPTION
 The \fBscan_utf8_sem\fR function scans a semantically valid UTF-8 character from a given string and stores the result in the location pointed to by \fBnum\fR. The function checks for non-characters and surrogates, and returns 0 if any of these are encountered.
 

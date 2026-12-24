@@ -3,8 +3,8 @@
 dns_name4 \- look up host name
 .SH SYNTAX
 .B #include <dns.h>
-
-int \fBdns_name4\fP(stralloc* \fIout\fR,const char* \fIip\fR[4]);
+.P
+.BI "int dns_name4(stralloc* " out ", const char* " ip ");"
 .SH DESCRIPTION
 dns_name4 looks up the domain name for the 4-byte IP address in \fIip\fR. It
 puts the (first) domain name into \fIout\fR and returns 0. If the relevant

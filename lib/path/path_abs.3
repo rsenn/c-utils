@@ -1,0 +1,15 @@
+.TH PATH_ABS 3
+.SH NAME
+path_abs \- canonical absolute form of a path
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_abs(char* " out ", size_t " cap ", const char* " p ", size_t " n ", const char* " cwd ", size_t " cwdn ");"
+.SH DESCRIPTION
+Joins p to cwd if it is relative and brings the result into the form of
+.BR path_canon (3).
+Nothing is written unless cap >= cwdn + n + 3.
+.SH RETURN VALUE
+The length of the result, or the bound cwdn + n + 2 if cap was too small.
+.SH SEE ALSO
+path_abs_sa(3), path_canon(3)

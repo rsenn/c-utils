@@ -3,24 +3,20 @@
 rangecheck.h \- pointer range checking
 .SH SYNTAX
 .B #include <rangecheck.h>
-
-int \fBrange_validbuf\fR(const void* buf,size_t len);
-
-int \fBrange_ptrinbuf\fR(const void* buf,size_t len,const void* ptr);
-
-int \fBrange_bufinbuf\fR(const void* buf1,size_t len1,
-                   const void* buf2,size_t len2);
-
-int \fBrange_arrayinbuf\fR(const void* buf,size_t len,
-                     const void* arraystart,
-                     size_t elements,size_t membersize);
-
-int \fBrange_strinbuf\fP(const void* buf,size_t len,const void* string);
-
-int \fBrange_str2inbuf\fP(const void* buf,size_t len,const void* string);
-
-int \fBrange_str4inbuf\fP(const void* buf,size_t len,const void* string);
-
+.P
+.BI "__static inline __gnuinline int range_validbuf(const void* " buf ", size_t " len ");"
+.P
+.BI "__static inline __gnuinline int range_ptrinbuf(const void* " buf ", size_t " len ", const void* " ptr ");"
+.P
+.BI "__static inline __gnuinline int range_bufinbuf(const void* " buf1 ", size_t " len1 ", const void* " buf2 ", size_t " len2 ");"
+.P
+.BI "int range_arrayinbuf(const void* " buf ", size_t " len ", const void* " arraystart ", size_t " elements ", size_t " membersize ");"
+.P
+.BI "int range_strinbuf(const void* " buf ", size_t " len ", const void* " stringstart ");"
+.P
+.BI "int range_str2inbuf(const void* " buf ", size_t " len ", const void* " stringstart ");"
+.P
+.BI "int range_str4inbuf(const void* " buf ", size_t " len ", const void* " stringstart ");"
 .SH DESCRIPTION
 rangecheck.h provides several routines for range checking pointers.
 These routines are meant for code that has to validate the syntax and

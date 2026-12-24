@@ -4,14 +4,9 @@
 iob_adds \- Add a string to an I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob.h>
-
-.IB int
-.IB iob_adds(
-.IB io_batch* b,
-.IB const char* s
-.IB );
-
+.B #include <iob.h>
+.P
+.BI "int iob_adds(io_batch* " b ", const char* " s ");"
 .SH DESCRIPTION
 The \fBiob_adds\fR function adds a string to an I/O batch buffer. This function is a convenience wrapper around the \fBiob_addbuf\fR function, which adds a buffer of data to the batch.
 

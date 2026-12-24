@@ -1,22 +1,13 @@
 .TH PATH_GETCWD 3
 .SH NAME
-path_getcwd, path_getcwd_s \- get current working directory
+path_getcwd \- current working directory
 .SH SYNOPSIS
-.B #include "path.h"
-.PP
-.B void path_getcwd(stralloc* sa);
-.br
-.B char* path_getcwd_s(void);
+.B #include <path.h>
+.P
+.BI "int path_getcwd(stralloc* " sa ");"
 .SH DESCRIPTION
-.B path_getcwd
-retrieves the current working directory and stores it in the provided 
-.B stralloc 
-buffer.
-.PP
-.B path_getcwd_s
-provides a non-reentrant alternative that returns a pointer to a static internal buffer containing the current working directory.
+Sets sa to the current working directory and NUL terminates it.
 .SH RETURN VALUE
-.B path_getcwd
-has no return value. 
-.B path_getcwd_s
-returns a pointer to the directory string or NULL on failure.
+1 on success, 0 with sa->len == 0 on error.
+.SH SEE ALSO
+path_abs_sa(3)

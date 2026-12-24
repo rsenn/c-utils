@@ -4,14 +4,9 @@
 iob_adds_free \- Add a string to an I/O batch buffer and free the string when done
 
 .SH SYNOPSIS
-.IB #include <lib/iob.h>
-
-.IB int
-.IB iob_adds_free(
-.IB io_batch* b,
-.IB const char* s
-.IB );
-
+.B #include <iob.h>
+.P
+.BI "int iob_adds_free(io_batch* " b ", const char* " s ");"
 .SH DESCRIPTION
 The \fBiob_adds_free\fR function adds a string to an I/O batch buffer and frees the string once the data has been added. This function is useful when the string is no longer needed after being added to the batch.
 

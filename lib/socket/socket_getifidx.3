@@ -3,8 +3,8 @@
 socket_getifidx \- get interface number
 .SH SYNTAX
 .B #include <socket.h>
-
-int \fBsocket_getifidx\fP(const char* \fIifname\fR);
+.P
+.BI "uint32 socket_getifidx(const char* " ifname ");"
 .SH DESCRIPTION
 socket_getifidx returns the interface number for a symbolic network
 interface name (like "eth0" on Linux, for example).

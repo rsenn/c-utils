@@ -3,8 +3,8 @@
 io_wantread \- signal that you want to read from a descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_wantread\fP(int64 fd);
+.P
+.BI "void io_wantread(fd_type " d ");"
 .SH DESCRIPTION
 io_wantread tells the next io_wait() that you want to read from this
 descriptor.  Call io_dontwantread() again if you change your mind.

@@ -3,8 +3,8 @@
 io_dontwantwrite \- signal that you do not want to write to a descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_dontwantwrite\fP(int64 fd);
+.P
+.BI "void io_dontwantwrite(fd_type " d ");"
 .SH DESCRIPTION
 io_dontwantwrite tells the next io_wait() that you don't want to write
 to this descriptor for now.  Call io_wantwrite() again if you change

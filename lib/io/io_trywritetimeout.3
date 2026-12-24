@@ -3,8 +3,8 @@
 io_trywritetimeout \- write to a descriptor without blocking
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_trywritetimeout\fP(int64 fd,const char* buf,int64 len);
+.P
+.BI "int64 io_trywritetimeout(fd_type " d ", const char* " buf ", int64 " len ");"
 .SH DESCRIPTION
 io_trywritetimeout is identical to io_trywrite, with the following
 exception: if

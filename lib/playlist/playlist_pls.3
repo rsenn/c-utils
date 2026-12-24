@@ -4,16 +4,13 @@
 playlist_pls, pls_reader \- Read and parse PLS playlists
 
 .SH SYNOPSIS
-.IB #include <lib/playlist.h>
-.IB #include <lib/buffer.h>
-.IB #include <lib/scan.h>
-.IB #include <lib/str.h>
+.B #include <lib/playlist.h>
+.B #include <lib/buffer.h>
+.B #include <lib/scan.h>
+.B #include <lib/str.h>
 
-.IB static int
-.IB pls_reader(playlist* pl);
-
-.IB void
-.IB playlist_pls(playlist* pls, buffer* b);
+.B void
+.B playlist_pls(playlist* pls, buffer* b);
 
 .SH DESCRIPTION
 The \fBplaylist_pls\fR function sets up a playlist to read and parse PLS playlists. It initializes the playlist structure and sets the reader function to \fBpls_reader\fR.
@@ -22,18 +19,18 @@ The \fBpls_reader\fR function reads and parses lines from the playlist buffer. I
 
 .SH ARGUMENTS
 .TP
-.IB pl
+.B pl
 The pointer to the playlist structure to be initialized.
 .TP
-.IB pls
+.B pls
 The pointer to the playlist structure.
 .TP
-.IB b
+.B b
 The pointer to the buffer containing the PLS playlist data.
 
 .SH RETURN VALUES
 .TP
-.IB pls_reader
+.B pls_reader
 Returns 0 on success, or -1 on error.
 
 .SH EXAMPLES
@@ -72,7 +69,7 @@ int main() {
 .nef
 
 .SH SEE ALSO
-.IB playlist,
-.IB buffer,
-.IB scan,
-.IB str
+.B playlist,
+.B buffer,
+.B scan,
+.B str

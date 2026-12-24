@@ -3,8 +3,8 @@
 fmt_ip4 \- write a formatted ASCII representation of an IPv4 number
 .SH SYNTAX
 .B #include <ip4.h>
-
-unsigned int \fBfmt_ip4\fP(char *\fIdest\fR,const char \fIip\fR[4]);
+.P
+.BI "size_t fmt_ip4(char* " dest ", const char* " ip ");"
 .SH DESCRIPTION
 fmt_ip4 formats an IPv4 number in dotted-decimal ASCII representation
 from \fIip\fR and writes the result into \fIdest\fR. It returns the

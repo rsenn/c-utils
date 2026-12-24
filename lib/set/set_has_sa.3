@@ -4,12 +4,10 @@
 set_has_sa \- Check if a string allocation exists in a set
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-.IB #include <lib/stralloc.h>
-
-.IB int
-.IB set_has_sa(const set_t* set, const stralloc* sa);
-
+.B #include <set.h>
+.B #include <stralloc.h>
+.P
+.BI "int set_has_sa(const set_t* " set ", const stralloc* " sa ");"
 .SH DESCRIPTION
 The \fBset_has_sa\fR function checks if a string allocation exists in a set. It takes two arguments: the set and the string allocation. The function returns 1 if the string allocation exists in the set, or 0 otherwise.
 

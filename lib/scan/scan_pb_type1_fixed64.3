@@ -4,12 +4,10 @@
 scan_pb_type1_fixed64 \- Scan a Protocol Buffers fixed 64-bit integer type 1 from a string
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-.IB #include <lib/uint64.h>
-
-.IB size_t
-.IB scan_pb_type1_fixed64(const char* in, size_t len, uint64* d);
-
+.B #include <scan.h>
+.B #include <uint64.h>
+.P
+.BI "size_t scan_pb_type1_fixed64(const char* " in ", size_t " len ", uint64* " b ");"
 .SH DESCRIPTION
 The \fBscan_pb_type1_fixed64\fR function scans a Protocol Buffers fixed 64-bit integer type 1 from a given string and stores the result.
 

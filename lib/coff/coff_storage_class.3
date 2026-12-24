@@ -4,11 +4,9 @@
 coff_storage_class \- Retrieve the storage class name for a COFF symbol
 
 .SH SYNOPSIS
-.IB #include <lib/coff.h>
-
-.IB const char*
-.IB coff_storage_class (uint8 sclass);
-
+.B #include <coff.h>
+.P
+.BI "const char* coff_storage_class(uint8 " sclass ");"
 .SH DESCRIPTION
 The \fBcoff_storage_class\fR function is used to retrieve the storage class name for a COFF symbol. It takes a storage class value \fBsclass\fR as a parameter. The function returns a pointer to a string representing the storage class name.
 

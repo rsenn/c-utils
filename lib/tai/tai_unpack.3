@@ -3,8 +3,8 @@
 tai_unpack \- convert to external TAI64 format
 .SH SYNTAX
 .B #include <tai.h>
-
-extern int \fBtai_unpack\fP(const char* buf,struct tai* \fIt\fR);
+.P
+.BI "void tai_unpack(const char* " buf ", struct tai* " t ");"
 .SH DESCRIPTION
 tai_unpack converts a TAI64 label from external TAI64 format in
 \fIbuf\fR to internal format in \fIt\fR.

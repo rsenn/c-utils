@@ -3,8 +3,8 @@
 scan_ip6_flat \- parse an IPv6 number in flat ASCII representation
 .SH SYNTAX
 .B #include <ip6.h>
-
-int \fBscan_ip6_flat\fP(const char *\fIsrc\fR,char \fIip\fR[16]);
+.P
+.BI "size_t scan_ip6_flat(const char* " src ", char* " ip ");"
 .SH DESCRIPTION
 scan_ip6_flat parses an IPv6 number in flat ASCII representation
 from \fIsrc\fR and writes the result into \fIip\fR. It returns the

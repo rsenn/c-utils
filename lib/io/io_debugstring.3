@@ -4,19 +4,14 @@
 io_debugstring \- Generate a debug string for an I/O entry
 
 .SH SYNOPSIS
-.IB #include <lib/io_internal.h>
-.IB #include <lib/windoze.h>
-.IB #include <lib/socket_internal.h>
-.IB #include <lib/fmt.h>
-.IB #include <lib/iarray.h>
-
-.IB unsigned int
-.IB io_debugstring(
-.IB fd_type s,
-.IB char* buf,
-.IB unsigned int bufsize
-.IB );
-
+.B #include <io_internal.h>
+.B #include <windoze.h>
+.B #include <socket_internal.h>
+.B #include <fmt.h>
+.B #include <iarray.h>
+.B #include <io.h>
+.P
+.BI "unsigned int io_debugstring(fd_type " sfd ", char* " buf ", unsigned int " bufsize ");"
 .SH DESCRIPTION
 The \fBio_debugstring\fR function generates a debug string for an I/O entry associated with a file descriptor. It takes three parameters:
 

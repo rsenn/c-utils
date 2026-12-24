@@ -4,15 +4,10 @@
 cb_find \- Search for a key in a Critbit tree
 
 .SH SYNOPSIS
-.IB #include <lib/cb_internal.h>
-
-.IB const void*
-.IB cb_find (
-.IB critbit_tree* cb,
-.IB const void* key,
-.IB size_t keylen
-.IB );
-
+.B #include <cb_internal.h>
+.B #include <cb.h>
+.P
+.BI "const void* cb_find(critbit_tree* " cb ", const void* " key ", size_t " keylen ");"
 .SH DESCRIPTION
 The \fBcb_find\fR function searches for a key in a Critbit tree. If the key is found, it returns a pointer to the value associated with the key; otherwise, it returns \fBNULL\fR.
 

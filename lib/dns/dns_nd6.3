@@ -4,11 +4,9 @@
 dns_name6_domain \- Convert an IPv6 address to a DNS domain name
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB void
-.IB dns_name6_domain(char name[DNS_NAME6_DOMAIN], const char ip[16]);
-
+.B #include <dns.h>
+.P
+.BI "void dns_name6_domain(char* " name ", const char* " ip ");"
 .SH DESCRIPTION
 The \fBdns_name6_domain\fR function converts an IPv6 address to a DNS domain name in the reverse domain name notation (ip6.arpa).
 

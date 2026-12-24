@@ -1,20 +1,32 @@
-.TH DNS_TRANSMIT 3 "2023-10-15" "c-utils" "DNS Transmission Functions"
+.TH DNS_TRANSMIT_START 3
 .SH NAME
- dns_transmit \- Transmit DNS data over a socket
-.SH LIBRARY
- libdns
+dns_transmit_start, dns_transmit_io, dns_transmit_get, dns_transmit_free \- send a DNS query and receive the answer
 .SH SYNOPSIS
- .B #include <dns/dns.h>
-
- .B void
- dns_transmit(int sockfd, const void *data, size_t len);
+.B #include <dns.h>
+.P
+.BI "int dns_transmit_start(struct dns_transmit* " d ", const char " servers "[256], int " flagrecursive ", const char* " q ", const char " qtype "[2], const char " localip "[16]);"
+.P
+.BI "void dns_transmit_io(struct dns_transmit* " d ", iopause_fd* " x ", struct taia* " deadline ");"
+.P
+.BI "int dns_transmit_get(struct dns_transmit* " d ", const iopause_fd* " x ", const struct taia* " when ");"
+.P
+.BI "void dns_transmit_free(struct dns_transmit* " d ");"
 .SH DESCRIPTION
- Transmits DNS data over a connected socket. This function sends the provided
- data buffer of length len to the specified socket descriptor. It is used
- for sending DNS queries or responses in the c-utils library.
-.SH RETURN VALUES
- None. Errors are reported via standard I/O or logging mechanisms.
+The exchange of one query with a list of servers, without blocking. d is all zero before the first
+.BR dns_transmit_start (),
+which takes the sixteen addresses of 16 bytes each in servers, the name q in the form of
+.BR dns_domain_fromdot (3)
+and the record type.
+.BR dns_transmit_io ()
+fills in what to wait for and moves deadline forward,
+.BR dns_transmit_get ()
+is called after
+.BR iopause (3)
+and sends the query again or to the next server as needed. When it returns 1 the answer is in d->packet of length
+d->packetlen.
+.BR dns_transmit_free ()
+releases it.
+.SH RETURN VALUE
+dns_transmit_start returns 0 or -1. dns_transmit_get returns 1 when the answer is there, 0 to go on waiting, -1 on error with errno set.
 .SH SEE ALSO
- dns_receive(3), dns_init(3)
-.SH AUTHORS
- Written by the c-utils development team.
+dns_resolve(3), dns_domain_fromdot(3)

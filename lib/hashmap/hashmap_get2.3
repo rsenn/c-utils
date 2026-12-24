@@ -4,11 +4,9 @@
 hashmap_get2 \- Retrieve a value from a hashmap using a specified key length
 
 .SH SYNOPSIS
-.IB #include <lib/hashmap.h>
-
-.IB void*
-.IB hashmap_get2(hashmap* map, const char* key, size_t keylen);
-
+.B #include <hashmap.h>
+.P
+.BI "void* hashmap_get2(hashmap* " map ", const char* " key ", size_t " keylen ");"
 .SH DESCRIPTION
 The \fBhashmap_get2\fR function retrieves a value associated with a key from a hashmap. It takes a pointer to the hashmap, the key, and the length of the key as arguments.
 

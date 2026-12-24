@@ -3,9 +3,8 @@
 iopause \-
 .SH SYNTAX
 .B #include <iopause.h>
-
-int \fBiopause\fP(iopause_fd** \fIx\fR,unsigned int \fIlen\fR,
-            struct taia \fIdeadline\fR,struct taia \fIstamp\fR);
+.P
+.BI "void iopause(iopause_fd* " x ", unsigned int " len ", struct taia* " deadline ", struct taia* " stamp ");"
 .SH DESCRIPTION
 iopause checks for file descriptor readability or writability as specified
 by \fIx\fR[0].fd, \fIx\fR[0].events, \fIx\fR[1].fd, \fIx\fR[1].events, ..., \fIx\fR[\fIlen\fR-1].fd,

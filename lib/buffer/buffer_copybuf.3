@@ -4,11 +4,9 @@
 buffer_copybuf \- Copy a buffer into a new buffer
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-
-.IB ssize_t
-.IB buffer_copybuf (buffer* b, const char* x, size_t n);
-
+.B #include <buffer.h>
+.P
+.BI "int buffer_copybuf(buffer* " b ", const char* " x ", size_t " l ");"
 .SH DESCRIPTION
 The \fBbuffer_copybuf\fR function creates a new buffer and copies the data from the input string \fBx\fR with length \fBn\fR into the new buffer. The new buffer is allocated using the \fBalloc\fR function, and it is initialized with the \fBbuffer_dummyreadbuf\fR function as the read function.
 

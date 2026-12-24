@@ -4,38 +4,38 @@
 cbmap_alloc \- Memory allocation and management functions for CBMap
 
 .SH SYNOPSIS
-.IB #include <lib/cbmap_internal.h>
+.B #include <lib/cbmap_internal.h>
 
-.IB #include <lib/memalign.h>
-.IB #include <lib/byte.h>
-.IB #include <lib/str.h>
+.B #include <lib/memalign.h>
+.B #include <lib/byte.h>
+.B #include <lib/str.h>
 
-.IB double
-.IB cbmap_mem_allocated (void);
+.B double
+.B cbmap_mem_allocated (void);
 
-.IB int
-.IB cbmap_mem_memalign (void** p, size_t alignment, size_t size);
+.B int
+.B cbmap_mem_memalign (void** p, size_t alignment, size_t size);
 
-.IB void*
-.IB cbmap_mem_debug_calloc (size_t count, size_t size, const char* file, int line);
+.B void*
+.B cbmap_mem_debug_calloc (size_t count, size_t size, const char* file, int line);
 
-.IB char*
-.IB cbmap_mem_debug_strndup (const char* p, size_t size, const char* file, int line);
+.B char*
+.B cbmap_mem_debug_strndup (const char* p, size_t size, const char* file, int line);
 
-.IB char*
-.IB cbmap_mem_debug_strdup (const char* p, const char* file, int line);
+.B char*
+.B cbmap_mem_debug_strdup (const char* p, const char* file, int line);
 
-.IB void*
-.IB cbmap_mem_mem_dup (const void* p, size_t size, const char* file, int line);
+.B void*
+.B cbmap_mem_mem_dup (const void* p, size_t size, const char* file, int line);
 
-.IB void
-.IB cbmap_mem_debug_free (const void* ptr, const char* file, int line);
+.B void
+.B cbmap_mem_debug_free (const void* ptr, const char* file, int line);
 
-.IB int
-.IB cbmap_mem_posix_memalign (void** memptr, size_t alignment, size_t size, const char* file, int line);
+.B int
+.B cbmap_mem_posix_memalign (void** memptr, size_t alignment, size_t size, const char* file, int line);
 
-.IB void
-.IB cbmap_mem_debug_mem (const char* file, int line);
+.B void
+.B cbmap_mem_debug_mem (const char* file, int line);
 
 .SH DESCRIPTION
 The \fBcbmap_alloc\fR library provides memory allocation and management functions specifically designed for use with CBMap. These functions include allocation, deallocation, and memory debugging features.

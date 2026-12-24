@@ -4,14 +4,12 @@
 sig_pusha, sig_pop - Save and restore signal actions
 
 .SH SYNOPSIS
-.IB #include <lib/sig_internal.h>
-
-.IB int
-.IB sig_pusha(int sig, struct sigaction const* ssa);
-
-.IB int
-.IB sig_pop(int sig);
-
+.B #include <sig_internal.h>
+.B #include <sig.h>
+.P
+.BI "int sig_pusha(int " sig ", struct sigaction const* " ssa ");"
+.P
+.BI "int sig_pop(int " sig ");"
 .SH DESCRIPTION
 The \fBsig_pusha\fR and \fBsig_pop\fR functions are used to save and restore signal actions. They take one or two arguments: a signal and an optional signal action.
 

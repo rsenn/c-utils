@@ -4,13 +4,10 @@
 io_get_wantread \- Check if an I/O entry wants to read
 
 .SH SYNOPSIS
-.IB #include <lib/io_internal.h>
-
-.IB int
-.IB io_get_wantread(
-.IB fd_type d
-.IB );
-
+.B #include <io_internal.h>
+.B #include <io.h>
+.P
+.BI "int io_get_wantread(fd_type " d ");"
 .SH DESCRIPTION
 The \fBio_get_wantread\fR function checks if an I/O entry associated with a file descriptor wants to read. It takes one parameter:
 

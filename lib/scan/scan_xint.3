@@ -3,8 +3,8 @@
 scan_xint \- parse an unsigned integer in hexadecimal ASCII representation
 .SH SYNTAX
 .B #include <scan.h>
-
-size_t \fBscan_xint\fP(const char *\fIsrc\fR,int *\fIdest\fR);
+.P
+.BI "size_t scan_xint(const char* " src ", unsigned int* " dest ");"
 .SH DESCRIPTION
 scan_xint parses an unsigned integer in hexadecimal ASCII representation
 from \fIsrc\fR and writes the result into \fIdest\fR. It returns the

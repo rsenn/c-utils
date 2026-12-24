@@ -3,8 +3,8 @@
 io_timeout \- set time limit on descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_timeout\fP(int64 fd,tai6464 deadline);
+.P
+.BI "void io_timeout(fd_type " d ", tai6464 " t ");"
 .SH DESCRIPTION
 The io library keeps track of an optional ``timeout'' for each descriptor. The
 timeout is a specific moment in time, stored in a tai6464 variable.

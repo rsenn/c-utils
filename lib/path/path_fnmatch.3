@@ -2,9 +2,9 @@
 .SH NAME
 path_fnmatch \- shell-style filename pattern matching
 .SH SYNOPSIS
-.B #include "path.h"
-.PP
-.B int path_fnmatch(const char* pattern, unsigned int plen, const char* string, unsigned int slen, int flags);
+.B #include <path.h>
+.P
+.BI "int path_fnmatch(const char* " pattern ", size_t " plen ", const char* " string ", size_t " slen ", int " flags ");"
 .SH DESCRIPTION
 .B path_fnmatch
 checks if the 

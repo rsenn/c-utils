@@ -4,14 +4,11 @@
 dns_ip4_qualify_rules, dns_ip4_qualify \- Qualify DNS domain names using IP address rules
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB int
-.IB dns_ip4_qualify_rules(stralloc* out, stralloc* fqdn, const stralloc* in, const stralloc* rules);
-
-.IB int
-.IB dns_ip4_qualify(stralloc* out, stralloc* fqdn, const stralloc* in);
-
+.B #include <dns.h>
+.P
+.BI "int dns_ip4_qualify_rules(stralloc* " out ", stralloc* " fqdn ", const stralloc* " in ", const stralloc* " rules ");"
+.P
+.BI "int dns_ip4_qualify(stralloc* " out ", stralloc* " fqdn ", const stralloc* " in ");"
 .SH DESCRIPTION
 These functions provide a set of operations for qualifying DNS domain names using IP address rules.
 

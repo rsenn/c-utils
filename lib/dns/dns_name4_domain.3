@@ -3,9 +3,8 @@
 dns_name4_domain \- construct host name for reverse lookup
 .SH SYNTAX
 .B #include <dns.h>
-
-void \fBdns_name4_domain\fP(char \fIq\fR[DNS_NAME4_DOMAIN],
-                     const char* \fIip\fR[4]);
+.P
+.BI "void dns_name4_domain(char* " q ", const char* " ip ");"
 .SH DESCRIPTION
 dns_name4_domain is a low-level component of dns_name4.  It converts an
 IP address such as 1.2.3.4 into a domain name such as

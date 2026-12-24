@@ -4,11 +4,9 @@
 buffer_dummyread \- Dummy read function for buffer operations
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-
-.IB ssize_t
-.IB buffer_dummyread (fd_type fd, void* buf, size_t len, buffer* b);
-
+.B #include <buffer.h>
+.P
+.BI "ssize_t buffer_dummyread(fd_type " fd ", void* " buf ", size_t " len ", buffer* " b ");"
 .SH DESCRIPTION
 The \fBbuffer_dummyread\fR function is a dummy read function used in buffer operations. It simply returns 0, indicating that no data was read.
 

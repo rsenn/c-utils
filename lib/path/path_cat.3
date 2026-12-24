@@ -1,0 +1,16 @@
+.TH PATH_CAT 3
+.SH NAME
+path_cat \- join two paths
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_cat(char* " out ", size_t " cap ", const char* " a ", size_t " an ", const char* " b ", size_t " bn ");"
+.SH DESCRIPTION
+Joins a and b with one separator between them into out. An absolute b replaces a, an empty part leaves the other.
+Nothing is written unless cap is larger than the length of the result, so
+.B path_cat(0, 0, ...)
+measures it. out may be a.
+.SH RETURN VALUE
+The length of the result without the NUL, whether it was written or not.
+.SH SEE ALSO
+path_cat_sa(3), path_canon(3)

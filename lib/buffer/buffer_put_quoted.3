@@ -4,13 +4,11 @@
 buffer_put_quoted \- Put quoted data into a buffer
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-.IB #include <lib/uint32.h>
-.IB #include <lib/fmt.h>
-
-.IB int
-.IB buffer_put_quoted (buffer* b, const char* x, size_t n);
-
+.B #include <buffer.h>
+.B #include <uint32.h>
+.B #include <fmt.h>
+.P
+.BI "int buffer_put_quoted(buffer* " b ", const char* " x ", size_t " len ");"
 .SH DESCRIPTION
 The \fBbuffer_put_quoted\fR function puts quoted data into a buffer. It iterates over the input data, and for each character, it checks if the character is a control character (less than 0x20). If it is, it converts the character to a quoted representation using the \fBfmt_8long\fR function and appends it to the buffer. If it is not a control character, it simply appends the character to the buffer.
 

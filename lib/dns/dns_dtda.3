@@ -4,17 +4,13 @@
 dns_domain_todot_cat, dns_domain_todot_inline, dns_domain_todot \- Convert DNS domain names to dot-separated format
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB int
-.IB dns_domain_todot_cat(stralloc* out, const char* d);
-
-.IB unsigned int
-.IB dns_domain_todot_inline(char* x);
-
-.IB unsigned int
-.IB dns_domain_todot(char* out, const char* in);
-
+.B #include <dns.h>
+.P
+.BI "int dns_domain_todot_cat(stralloc* " out ", const char* " d ");"
+.P
+.BI "unsigned int dns_domain_todot_inline(char* " x ");"
+.P
+.BI "unsigned int dns_domain_todot(char* " out ", const char* " in ");"
 .SH DESCRIPTION
 These functions provide a set of operations for converting DNS domain names to dot-separated format.
 

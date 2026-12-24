@@ -4,19 +4,12 @@
 io_mmapwritefile \- Write data from a file to another file using memory mapping
 
 .SH SYNOPSIS
-.IB #include <lib/io_internal.h>
-.IB #include <lib/windoze.h>
-.IB #include <lib/iob.h>
-
-.IB int64
-.IB io_mmapwritefile(
-.IB fd_type out,
-.IB fd_type in,
-.IB uint64 off,
-.IB uint64 bytes,
-.IB io_write_callback writecb
-.IB );
-
+.B #include <io_internal.h>
+.B #include <windoze.h>
+.B #include <iob.h>
+.B #include <io.h>
+.P
+.BI "int64 io_mmapwritefile(fd_type " out ", fd_type " in ", uint64 " off ", uint64 " bytes ", io_write_callback " writecb ");"
 .SH DESCRIPTION
 The \fBio_mmapwritefile\fR function writes data from a file specified by \fBin\fR to another file specified by \fBout\fR starting from offset \fBoff\fR and copying \fBbytes\fR bytes. The data is written in chunks using memory mapping for efficient I/O.
 

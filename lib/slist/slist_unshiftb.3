@@ -4,13 +4,11 @@
 slist_unshiftb \- Unshift a byte array to the front of a linked list
 
 .SH SYNOPSIS
-.IB #include <lib/slist.h>
-.IB #include <lib/byte.h>
-.IB #include <lib/alloc.h>
-
-.IB int
-.IB slist_unshiftb(slink** list, const void* x, size_t len);
-
+.B #include <slist.h>
+.B #include <byte.h>
+.B #include <alloc.h>
+.P
+.BI "int slist_unshiftb(slink** " list ", const void* " x ", size_t " len ");"
 .SH DESCRIPTION
 The \fBslist_unshiftb\fR function is used to unshift a byte array to the front of a linked list.
 

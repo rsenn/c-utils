@@ -3,8 +3,8 @@
 scan_int \- parse an integer in decimal ASCII representation
 .SH SYNTAX
 .B #include <scan.h>
-
-size_t \fBscan_int\fP(const char *\fIsrc\fR,int *\fIdest\fR);
+.P
+.BI "size_t scan_int(const char* " src ", signed int* " dest ");"
 .SH DESCRIPTION
 scan_int parses an integer in decimal ASCII representation
 from \fIsrc\fR and writes the result into \fIdest\fR. It returns the

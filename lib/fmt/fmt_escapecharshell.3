@@ -4,11 +4,9 @@
 fmt_escapecharshell \- Escape characters for shell format
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_escapecharshell(char* dest, int chr);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_escapecharshell(char* " dest ", int " ch ");"
 .SH DESCRIPTION
 The \fBfmt_escapecharshell\fR function escapes characters for shell format. It takes a destination buffer and a character as arguments. The function escapes the character based on its value according to the rules of the shell.
 

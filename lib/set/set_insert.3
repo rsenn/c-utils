@@ -4,11 +4,9 @@
 set_insert \- Insert an element into a set
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB int
-.IB set_insert(set_t* set, const void* val, const size_t size);
-
+.B #include <set.h>
+.P
+.BI "int set_insert(set_t* " set ", const void* " val ", const size_t " size ");"
 .SH DESCRIPTION
 The \fBset_insert\fR function inserts an element into a set. It takes three arguments: the set, a pointer to the element, and the size of the element. The function returns 1 if the element is successfully inserted, 2 if the element already exists in the set, and -1 if an error occurs.
 

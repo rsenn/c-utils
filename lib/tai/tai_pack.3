@@ -3,8 +3,8 @@
 tai_pack \- convert to external TAI64 format
 .SH SYNTAX
 .B #include <tai.h>
-
-extern int \fBtai_pack\fP(char* buf,const struct tai* \fIt\fR);
+.P
+.BI "void tai_pack(char* " buf ", const struct tai* " t ");"
 .SH DESCRIPTION
 tai_pack converts a TAI64 label from internal format in \fIt\fR to external
 TAI64 format in \fIbuf\fR.

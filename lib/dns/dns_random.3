@@ -4,14 +4,11 @@
 dns_random_init, dns_random \- Generate random numbers
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB void
-.IB dns_random_init(const char data[128]);
-
-.IB unsigned int
-.IB dns_random(unsigned int n);
-
+.B #include <dns.h>
+.P
+.BI "void dns_random_init(const char* " data ");"
+.P
+.BI "unsigned int dns_random(unsigned int " n ");"
 .SH DESCRIPTION
 The \fBdns_random_init\fR function initializes the random number generator with a seed.
 

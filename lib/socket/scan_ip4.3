@@ -3,8 +3,8 @@
 scan_ip4 \- parse an IPv4 number in dotted-decimal notation
 .SH SYNTAX
 .B #include <ip4.h>
-
-int \fBscan_ip4\fP(const char *\fIsrc\fR,char \fIip\fR[4]);
+.P
+.BI "size_t scan_ip4(const char* " src ", char* " ip ");"
 .SH DESCRIPTION
 scan_ip4 parses an IPv4 number in dotted-decimal ASCII representation
 from \fIsrc\fR and writes the result into \fIip\fR. It returns the

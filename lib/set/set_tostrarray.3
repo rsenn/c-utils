@@ -4,12 +4,10 @@
 set_tostrarray \- Convert a set to a string array
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-.IB #include <lib/strarray.h>
-
-.IB void
-.IB set_tostrarray(const set_t* set, strarray* stra);
-
+.B #include <set.h>
+.B #include <strarray.h>
+.P
+.BI "void set_tostrarray(const set_t* " set ", strarray* " stra ");"
 .SH DESCRIPTION
 The \fBset_tostrarray\fR function converts a set to a string array. It takes two arguments: the set to convert and a string array to store the result.
 

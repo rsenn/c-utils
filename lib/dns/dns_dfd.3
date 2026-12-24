@@ -4,12 +4,9 @@
 dns_domain_fromdot \- Convert a DNS domain name from dot-separated format to wire format
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB int
-.IB dns_domain_fromdot
-.IB (char** out, const char* buf, size_t n);
-
+.B #include <dns.h>
+.P
+.BI "int dns_domain_fromdot(char** " out ", const char* " buf ", size_t " n ");"
 .SH DESCRIPTION
 The \fBdns_domain_fromdot\fR function converts a DNS domain name from dot-separated format to wire format. The function takes three arguments:
 

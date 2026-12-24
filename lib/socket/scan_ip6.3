@@ -3,8 +3,8 @@
 scan_ip6 \- parse an IPv6 number in ASCII representation
 .SH SYNTAX
 .B #include <ip6.h>
-
-int \fBscan_ip6\fP(const char *\fIsrc\fR,char \fIip\fR[16]);
+.P
+.BI "size_t scan_ip6(const char* " src ", char* " ip ");"
 .SH DESCRIPTION
 scan_ip6 parses an IPv6 number in RFC1884 ASCII representation
 from \fIsrc\fR and writes the result into \fIip\fR. It returns the

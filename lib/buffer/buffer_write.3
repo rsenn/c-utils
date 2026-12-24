@@ -4,11 +4,9 @@
 buffer_write \- Write data to a file descriptor
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-
-.IB int
-.IB buffer_unixwrite (int fd, const char* x, unsigned int n);
-
+.B #include <buffer.h>
+.P
+.BI "int buffer_unixwrite(int " fd ", const char* " x ", unsigned int " n ");"
 .SH DESCRIPTION
 The \fBbuffer_unixwrite\fR function is used to write data to a file descriptor. It takes a file descriptor \fBfd\fR, a pointer to the data to be written \fBx\fR, and the number of bytes to write \fBn\fR as parameters.
 

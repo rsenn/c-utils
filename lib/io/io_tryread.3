@@ -3,8 +3,8 @@
 io_tryread \- read from a descriptor without blocking
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_tryread\fP(int64 fd,char* buf,int64 len);
+.P
+.BI "int64 io_tryread(fd_type " d ", char* " buf ", int64 " len ");"
 .SH DESCRIPTION
 io_tryread tries to read \fIlen\fR bytes of data from descriptor
 \fIfd\fR into buf[0], buf[1], ..., buf[len-1]. (The effects are

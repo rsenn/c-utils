@@ -4,12 +4,10 @@
 scan_pb_type5_fixed32 \- Scan a Protocol Buffers fixed 32-bit integer type 5 from a string
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-.IB #include <lib/uint32.h>
-
-.IB size_t
-.IB scan_pb_type5_fixed32(const char* in, size_t len, uint32* d);
-
+.B #include <scan.h>
+.B #include <uint32.h>
+.P
+.BI "size_t scan_pb_type5_fixed32(const char* " in ", size_t " len ", uint32* " b ");"
 .SH DESCRIPTION
 The \fBscan_pb_type5_fixed32\fR function scans a Protocol Buffers fixed 32-bit integer type 5 from a given string and stores the result.
 

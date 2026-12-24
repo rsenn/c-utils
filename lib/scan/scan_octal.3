@@ -4,11 +4,9 @@
 scan_octal \- Scan an octal number from a string
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-
-.IB size_t
-.IB scan_octal(const char* src, uint64* dest);
-
+.B #include <scan.h>
+.P
+.BI "size_t scan_octal(const char* " src ", uint64* " dest ");"
 .SH DESCRIPTION
 The \fBscan_octal\fR function scans an octal number from a given string and stores the result in a provided destination.
 

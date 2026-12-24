@@ -1,0 +1,15 @@
+.TH PATH_ABS_SA 3
+.SH NAME
+path_abs_sa \- absolute form of a path in a stralloc
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "int path_abs_sa(stralloc* " out ", const char* " p ", size_t " n ");"
+.SH DESCRIPTION
+Sets out to the
+.BR path_abs (3)
+of p relative to the current directory and NUL terminates it. p may be out->s.
+.SH RETURN VALUE
+1 on success, 0 when out of memory.
+.SH SEE ALSO
+path_abs(3)

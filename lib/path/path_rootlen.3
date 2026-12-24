@@ -1,0 +1,14 @@
+.TH PATH_ROOTLEN 3
+.SH NAME
+path_rootlen \- length of the root of a path
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_rootlen(const char* " p ", size_t " n ");"
+.SH DESCRIPTION
+The root is the leading separators of an absolute path, on Windows also a drive letter with the separator behind it:
+"some/dir" has none, "/some/dir" 1, "//some/dir" 2, "c:/windows" 3 and "c:system32" 2.
+.SH RETURN VALUE
+The number of bytes of p[0..n) which belong to the root.
+.SH SEE ALSO
+path_dirlen(3)

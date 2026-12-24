@@ -4,11 +4,9 @@
 buffer_writefile \- Write the contents of a buffer to a file
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-
-.IB int
-.IB buffer_writefile (buffer* b, const char* fn);
-
+.B #include <buffer.h>
+.P
+.BI "int buffer_writefile(buffer* " b ", const char* " fn ");"
 .SH DESCRIPTION
 The \fBbuffer_writefile\fR function is used to write the contents of a buffer \fBb\fR to a file specified by the file name \fBfn\fR. It opens the file in write mode and writes the buffer contents to the file.
 

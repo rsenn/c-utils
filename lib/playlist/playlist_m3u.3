@@ -4,16 +4,13 @@
 playlist_m3u, m3u_reader \- Read and parse M3U playlists
 
 .SH SYNOPSIS
-.IB #include <lib/playlist.h>
-.IB #include <lib/buffer.h>
-.IB #include <lib/scan.h>
-.IB #include <lib/str.h>
+.B #include <lib/playlist.h>
+.B #include <lib/buffer.h>
+.B #include <lib/scan.h>
+.B #include <lib/str.h>
 
-.IB static int
-.IB m3u_reader(playlist* pl);
-
-.IB void
-.IB playlist_m3u(playlist* pls, buffer* b);
+.B void
+.B playlist_m3u(playlist* pls, buffer* b);
 
 .SH DESCRIPTION
 The \fBplaylist_m3u\fR function sets up a playlist to read and parse M3U playlists. It initializes the playlist structure and sets the reader function to \fBm3u_reader\fR.
@@ -22,18 +19,18 @@ The \fBm3u_reader\fR function reads and parses lines from the playlist buffer. I
 
 .SH ARGUMENTS
 .TP
-.IB pl
+.B pl
 The pointer to the playlist structure to be initialized.
 .TP
-.IB pls
+.B pls
 The pointer to the playlist structure.
 .TP
-.IB b
+.B b
 The pointer to the buffer containing the M3U playlist data.
 
 .SH RETURN VALUES
 .TP
-.IB m3u_reader
+.B m3u_reader
 Returns 0 on success, or -1 on error.
 
 .SH EXAMPLES
@@ -70,7 +67,7 @@ int main() {
 .nef
 
 .SH SEE ALSO
-.IB playlist,
-.IB buffer,
-.IB scan,
-.IB str
+.B playlist,
+.B buffer,
+.B scan,
+.B str

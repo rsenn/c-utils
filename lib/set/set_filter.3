@@ -4,14 +4,11 @@
 set_filter, set_filter_out \- Filter elements of a set based on a predicate
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB int
-.IB set_filter(const set_t* in, set_t* out, int (*pred)(const char*, size_t));
-
-.IB int
-.IB set_filter_out(const set_t* in, set_t* out, int (*pred)(const char*, size_t));
-
+.B #include <set.h>
+.P
+.BI "int set_filter(const set_t* " in ", set_t* " out ", int (*" pred ")(const char*, size_t));"
+.P
+.BI "int set_filter_out(const set_t* " in ", set_t* " out ", int (*" pred ")(const char*, size_t));"
 .SH DESCRIPTION
 The \fBset_filter\fR and \fBset_filter_out\fR functions filter elements of a set based on a predicate. They take three arguments: an input set, an output set, and a predicate function. The predicate function takes a pointer to an element and its size as arguments and returns a non-zero value if the element should be included in the output set.
 

@@ -1,21 +1,15 @@
-.Dd March 31, 2025
-.Dt PATH_DIRNAME 3
-.Os
-.Sh NAME
-.Nm path_dirname
-.Nd extract directory component from a path
-.Sh SYNOPSIS
-.In path.h
-.Ft char *
-.Fn path_dirname "const char *path" "stralloc *dir"
-.Sh DESCRIPTION
-The
-.Fn path_dirname
-function extracts the directory component from the null-terminated string
-.Fa path
-and stores it in
-.Fa dir .
-.Sh RETURN VALUES
-Returns a pointer to the resulting directory string.
-.Sh SEE ALSO
-.Xr path_dirname_sa 3
+.TH PATH_DIRNAME 3
+.SH NAME
+path_dirname \- directory part of a path as a string
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "char* path_dirname(const char* " path ", size_t " n ", stralloc* " dir ");"
+.SH DESCRIPTION
+Copies the directory part of the n bytes at path, see
+.BR path_dirlen (3),
+into dir and NUL terminates it; it is "." when there is none.
+.SH RETURN VALUE
+dir->s.
+.SH SEE ALSO
+path_dirlen(3), path_dirname_s(3)

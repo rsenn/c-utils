@@ -4,11 +4,9 @@
 fmt_escapecharhtml \- Escape a character for HTML
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_escapecharhtml(char* dest, unsigned int ch);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_escapecharhtml(char* " dest ", uint32 " ch ");"
 .SH DESCRIPTION
 The \fBfmt_escapecharhtml\fR function escapes a character for HTML. It takes a destination buffer and a character as arguments. The function escapes the character if it is special in HTML, otherwise it copies the character unchanged.
 

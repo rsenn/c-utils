@@ -4,17 +4,13 @@
 memalign_alloc, memalign_free, memalign_alloc_aligned \- Memory allocation with alignment
 
 .SH SYNOPSIS
-.IB #include <lib/memalign.h>
-
-.IB void*
-.IB memalign_alloc (size_t boundary, size_t size);
-
-.IB void
-.IB memalign_free (void* ptr);
-
-.IB void*
-.IB memalign_alloc_aligned (size_t size);
-
+.B #include <memalign.h>
+.P
+.BI "void* memalign_alloc(size_t " boundary ", size_t " size ");"
+.P
+.BI "void memalign_free(void* " ptr ");"
+.P
+.BI "void* memalign_alloc_aligned(size_t " size ");"
 .SH DESCRIPTION
 The \fBmemalign_alloc\fR, \fBmemalign_free\fR, and \fBmemalign_alloc_aligned\fR functions are used to allocate and free memory with specific alignment requirements.
 

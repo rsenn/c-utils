@@ -1,0 +1,15 @@
+.TH PATH_REL_SA 3
+.SH NAME
+path_rel_sa \- relative path into a stralloc
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "int path_rel_sa(stralloc* " out ", const char* " p ", size_t " pn ", const char* " base ", size_t " bn ");"
+.SH DESCRIPTION
+Sets out to the
+.BR path_rel (3)
+of p from base and NUL terminates it.
+.SH RETURN VALUE
+1 on success. 0 when out of memory, or when there is no relative path; out is then a copy of p.
+.SH SEE ALSO
+path_rel(3)

@@ -1,16 +1,14 @@
-.TH PATH_RIGHT 3
+.TH PATH_DIRLEN 3
 .SH NAME
-path_right \- truncate path to parent directory
+path_dirlen \- length of the directory part of a path
 .SH SYNOPSIS
-.B #include "path.h"
-.PP
-.B size_t path_right(const char* s, size_t n);
+.B #include <path.h>
+.P
+.BI "size_t path_dirlen(const char* " p ", size_t " n ");"
 .SH DESCRIPTION
-.B path_right
-takes a path string 
-.I s
-of length 
-.I n
-and returns the index of the start of the last path component, effectively trimming the final component.
+The directory part as dirname(1) sees it: "a/b/c" gives 3 ("a/b"), "a//b/" 1, "/a" 1 (the root), "/" 1, and "a" and ""
+give 0, where dirname(1) prints ".".
 .SH RETURN VALUE
-Returns the length of the string up to the parent directory.
+The number of bytes at the start of p.
+.SH SEE ALSO
+path_basename(3), path_dirname(3)

@@ -4,17 +4,13 @@
 dns_name_packet, dns_name4, dns_name6 \- Retrieve DNS domain names from DNS packets or resolve IP addresses
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB int
-.IB dns_name_packet(stralloc* out, const char* buf, unsigned int len);
-
-.IB int
-.IB dns_name4(stralloc* out, const char ip[4]);
-
-.IB int
-.IB dns_name6(stralloc* out, const char ip[16]);
-
+.B #include <dns.h>
+.P
+.BI "int dns_name_packet(stralloc* " out ", const char* " buf ", unsigned int " len ");"
+.P
+.BI "int dns_name4(stralloc* " out ", const char* " ip ");"
+.P
+.BI "int dns_name6(stralloc* " out ", const char* " ip ");"
 .SH DESCRIPTION
 These functions provide a set of operations for retrieving DNS domain names from DNS packets or resolving IP addresses.
 

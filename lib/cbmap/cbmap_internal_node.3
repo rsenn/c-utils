@@ -4,14 +4,11 @@
 cbmap_internal_node_new, cbmap_internal_node_destroy \- Manage internal nodes in a CBMap
 
 .SH SYNOPSIS
-.IB #include <lib/cbmap_internal.h>
-
-.IB struct cbmap_internal_node*
-.IB cbmap_internal_node_new (void);
-
-.IB void
-.IB cbmap_internal_node_destroy (struct cbmap_internal_node* node);
-
+.B #include <cbmap_internal.h>
+.P
+.BI "struct cbmap_internal_node* cbmap_internal_node_new(void);"
+.P
+.BI "void cbmap_internal_node_destroy(struct cbmap_internal_node* " node ");"
 .SH DESCRIPTION
 The \fBcbmap_internal_node_new\fR and \fBcbmap_internal_node_destroy\fR functions are used to manage internal nodes in a CBMap. These functions are essential for the structure and maintenance of the CBMap data structure.
 

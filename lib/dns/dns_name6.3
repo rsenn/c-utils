@@ -3,8 +3,8 @@
 dns_name6 \- look up host name
 .SH SYNTAX
 .B #include <dns.h>
-
-int \fBdns_name6\fP(stralloc* \fIout\fR,const char* \fIip\fR[16]);
+.P
+.BI "int dns_name6(stralloc* " out ", const char* " ip ");"
 .SH DESCRIPTION
 dns_name6 looks up the domain name for the 16-byte IPv6 address in \fIip\fR. It
 puts the (first) domain name into \fIout\fR and returns 0. If the relevant

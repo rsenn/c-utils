@@ -4,9 +4,9 @@ cbmap_new \- create a new cbmap
 .SH SYNOPSIS
 .B #include <cbmap.h>
 .P
-.B "cbmap_t cbmap_new(void);"
+.BI "cbmap_t cbmap_new(void);"
 .P
-.BI "cbmap_t cbmap_new_with_custom_allocation(...);"
+.BI "cbmap_t cbmap_new_with_custom_allocation(cbmap_allocator_fn " key_allocator ", cbmap_deallocator_fn " key_deallocator ", cbmap_allocator_fn " value_allocator ", cbmap_deallocator_fn " value_deallocator ");"
 .SH DESCRIPTION
 .BR cbmap_new ()
 allocates and initializes a new cbmap with default memory allocators.

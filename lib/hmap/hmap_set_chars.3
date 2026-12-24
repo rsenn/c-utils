@@ -4,11 +4,9 @@
 hmap_set_chars \- Set a string value in a hash map
 
 .SH SYNOPSIS
-.IB #include <lib/hmap.h>
-
-.IB int
-.IB hmap_set_chars(HMAP_DB** hmap_db, const char* key, const char* data);
-
+.B #include <hmap.h>
+.P
+.BI "int hmap_set_chars(HMAP_DB** " hmap_db ", const char* " key ", const char* " data ");"
 .SH DESCRIPTION
 The \fBhmap_set_chars\fR function sets a string value in a hash map. It takes a double pointer to the hash map database, a key, and a data string as arguments.
 

@@ -3,8 +3,8 @@
 io_tryreadtimeout \- read from a descriptor without blocking
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_tryreadtimeout\fP(int64 fd,char* buf,int64 len);
+.P
+.BI "int64 io_tryreadtimeout(fd_type " d ", char* " buf ", int64 " len ");"
 .SH DESCRIPTION
 io_tryreadtimeout is identical to io_tryread, with the following
 exception: if

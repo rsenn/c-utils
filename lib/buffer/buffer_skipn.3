@@ -4,11 +4,9 @@
 buffer_skipn \- Skip a specified number of bytes in a buffer
 
 .SH SYNOPSIS
-.IB #include <lib/buffer.h>
-
-.IB int
-.IB buffer_skipn (buffer* b, size_t n);
-
+.B #include <buffer.h>
+.P
+.BI "int buffer_skipn(buffer* " b ", size_t " n ");"
 .SH DESCRIPTION
 The \fBbuffer_skipn\fR function skips a specified number of bytes in a buffer. It takes a buffer and a number of bytes as arguments. The function skips the specified number of bytes in the buffer if available, otherwise it returns 0.
 

@@ -4,11 +4,9 @@
 fmt_escapecharquotedprintable \- Escape characters for quoted printable format
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_escapecharquotedprintable(char* dest, int c);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_escapecharquotedprintable(char* " dest ", int " ch ");"
 .SH DESCRIPTION
 The \fBfmt_escapecharquotedprintable\fR function escapes characters for quoted printable format. It takes a destination buffer and a character as arguments. The function escapes the character if it is not in the printable ASCII range, otherwise it copies the character unchanged.
 

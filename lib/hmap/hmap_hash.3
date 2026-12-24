@@ -4,11 +4,9 @@
 hmap_hash \- Compute the hash value for a key
 
 .SH SYNOPSIS
-.IB #include <lib/hmap_internal.h>
-
-.IB int32
-.IB hmap_hash(const void* key, size_t len);
-
+.B #include <hmap_internal.h>
+.P
+.BI "uint32 hmap_hash(const void* " key ", size_t " len ");"
 .SH DESCRIPTION
 The \fBhmap_hash\fR function computes the hash value for a key. It takes a pointer to the key and the length of the key as arguments.
 

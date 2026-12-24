@@ -4,11 +4,10 @@
 hmap_delete \- Delete a tuple from a hash map
 
 .SH SYNOPSIS
-.IB #include <lib/hmap_internal.h>
-
-.IB int
-.IB hmap_delete(HMAP_DB** hmap_db, const void* key, size_t k_len);
-
+.B #include <hmap_internal.h>
+.B #include <hmap.h>
+.P
+.BI "int hmap_delete(HMAP_DB** " hmap_db ", const void* " key ", size_t " k_len ");"
 .SH DESCRIPTION
 The \fBhmap_delete\fR function deletes a tuple from a hash map. It takes a pointer to the hash map database and the key of the tuple to be deleted as arguments.
 

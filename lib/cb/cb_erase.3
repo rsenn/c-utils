@@ -4,16 +4,11 @@
 cb_erase \- Erase a key from a Critbit tree
 
 .SH SYNOPSIS
-.IB #include <lib/byte.h>
-.IB #include <lib/cb_internal.h>
-
-.IB int
-.IB cb_erase (
-.IB critbit_tree* cb,
-.IB const void* key,
-.IB size_t keylen
-.IB );
-
+.B #include <byte.h>
+.B #include <cb_internal.h>
+.B #include <cb.h>
+.P
+.BI "int cb_erase(critbit_tree* " cb ", const void* " key ", size_t " keylen ");"
 .SH DESCRIPTION
 The \fBcb_erase\fR function erases a key from a Critbit tree. If the key is found and erased, it returns \fBCB_SUCCESS\fR; otherwise, it returns \fBCB_NOTFOUND\fR.
 

@@ -1,0 +1,16 @@
+.TH PATH_COMMON 3
+.SH NAME
+path_common \- common directory prefix of two paths
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_common(const char* " a ", size_t " an ", const char* " b ", size_t " bn ", size_t* " blen ");"
+.SH DESCRIPTION
+Compares a and b component by component. Repeated separators count as one, so the prefix can have another length in b,
+which
+.I blen
+receives unless it is NULL. Trailing separators are not part of it.
+.SH RETURN VALUE
+The length of the common prefix in a, 0 if the roots differ.
+.SH SEE ALSO
+path_rel(3)

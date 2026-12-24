@@ -1,0 +1,16 @@
+.TH PATH_CAT_SA 3
+.SH NAME
+path_cat_sa \- join two paths into a stralloc
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "int path_cat_sa(stralloc* " out ", const char* " a ", size_t " an ", const char* " b ", size_t " bn ");"
+.SH DESCRIPTION
+Sets out to the
+.BR path_cat (3)
+of a and b. When a is out->s, b is appended in place; otherwise out may overlap a or b. The result is not NUL
+terminated.
+.SH RETURN VALUE
+1 on success, 0 when out of memory.
+.SH SEE ALSO
+path_cat(3)

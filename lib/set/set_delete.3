@@ -4,11 +4,9 @@
 set_delete \- Delete an element from a set
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB int
-.IB set_delete(set_t* set, const void* val, const size_t size);
-
+.B #include <set.h>
+.P
+.BI "int set_delete(set_t* " set ", const void* " val ", const size_t " size ");"
 .SH DESCRIPTION
 The \fBset_delete\fR function deletes an element from a set. It takes a set, a pointer to the element to delete, and the size of the element, and removes the element from the set if it is present.
 

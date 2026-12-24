@@ -3,8 +3,8 @@
 io_setcookie \- associate cookie with descriptor
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_setcookie\fP(int64 fd,void* cookie);
+.P
+.BI "void io_setcookie(fd_type " d ", void* " cookie ");"
 .SH DESCRIPTION
 io_setcookie associates a cookie (pointer to some anonymous data
 structure) with this descriptor.  Only one cookie can be associated with

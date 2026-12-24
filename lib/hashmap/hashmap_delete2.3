@@ -4,11 +4,9 @@
 hashmap_delete2 \- Delete a key from a hashmap with a specified key length
 
 .SH SYNOPSIS
-.IB #include <lib/hashmap.h>
-
-.IB void
-.IB hashmap_delete2(hashmap* map, const char* key, size_t keylen);
-
+.B #include <hashmap.h>
+.P
+.BI "void hashmap_delete2(hashmap* " map ", const char* " key ", size_t " keylen ");"
 .SH DESCRIPTION
 The \fBhashmap_delete2\fR function deletes a key and its associated value from a hashmap. It takes a pointer to the hashmap, the key, and the length of the key as arguments.
 

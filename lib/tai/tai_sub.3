@@ -3,9 +3,8 @@
 tai_sub \- subtract two struct tai
 .SH SYNTAX
 .B #include <tai.h>
-
-extern int \fBtai_sub\fP(struct tai* \fIt\fR,const struct tai* \fIa\fR,
-                   const struct tai* \fIb\fR);
+.P
+.BI "void tai_sub(struct tai* " t ", const struct tai* " a ", const struct tai* " b ");"
 .SH DESCRIPTION
 \fBtai_sub\fR subtracts \fIb\fR from \fIa\fR and writes the result to \fIt\fR.
 The inputs and output may overlap.

@@ -3,8 +3,8 @@
 io_passfd \- pass a file descriptor over a Unix Domain socket
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_passfd\fP(int64 sock,int64 fd);
+.P
+.BI "int io_passfd(fd_type " sock ", fd_type " fd ");"
 .SH DESCRIPTION
 io_passfd transfers the file descriptor \fIfd\fR over the Unix Domain
 socket \fIsock\fR.  This works much like dup(2), only that the copy of

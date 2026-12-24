@@ -3,9 +3,8 @@
 taia_add \- add two struct taia
 .SH SYNTAX
 .B #include <taia.h>
-
-extern int \fBtaia_add\fP(struct taia* \fIt\fR,const struct taia* \fIa\fR,
-                   const struct taia* \fIb\fR);
+.P
+.BI "void taia_add(tai6464* " dest ", const tai6464* " source1 ", const tai6464* " source2 ");"
 .SH DESCRIPTION
 \fBtaia_add\fR adds \fIa\fR to \fIb\fR and writes the result to \fIt\fR.
 The inputs and output may overlap.

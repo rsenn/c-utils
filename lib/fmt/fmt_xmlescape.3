@@ -4,11 +4,9 @@
 fmt_xmlescape \- Escape characters for XML format
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_xmlescape(char* dest, int c);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_xmlescape(char* " dest ", int " ch ");"
 .SH DESCRIPTION
 The \fBfmt_xmlescape\fR function escapes characters for XML format. It takes a destination buffer and a character as arguments. The function escapes the character based on its value according to the rules of XML.
 

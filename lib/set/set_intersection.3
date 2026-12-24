@@ -4,11 +4,9 @@
 set_intersection \- Compute the intersection of two sets
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB int
-.IB set_intersection(set_t* out, const set_t* a, const set_t* b);
-
+.B #include <set.h>
+.P
+.BI "int set_intersection(set_t* " out ", const set_t* " a ", const set_t* " b ");"
 .SH DESCRIPTION
 The \fBset_intersection\fR function computes the intersection of two sets, storing the result in the third set. It takes three arguments: the set to store the result, and the two sets to compute the intersection of. The function returns the number of elements in the intersection.
 

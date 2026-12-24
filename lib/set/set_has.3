@@ -4,11 +4,9 @@
 set_has \- Check if an element exists in a set
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB int
-.IB set_has(const set_t* set, const void* val, const size_t size);
-
+.B #include <set.h>
+.P
+.BI "int set_has(const set_t* " set ", const void* " val ", const size_t " size ");"
 .SH DESCRIPTION
 The \fBset_has\fR function checks if an element exists in a set. It takes three arguments: the set, a pointer to the element, and the size of the element. The function returns 1 if the element exists in the set, or 0 otherwise.
 

@@ -4,16 +4,10 @@
 iob_addfile \- Add a file to an I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob_internal.h>
-
-.IB int
-.IB iob_addfile(
-.IB io_batch* b,
-.IB fd_type fd,
-.IB uint64 off,
-.IB uint64 n
-.IB );
-
+.B #include <iob_internal.h>
+.B #include <iob.h>
+.P
+.BI "int iob_addfile(io_batch* " b ", fd_type " fd ", uint64 " off ", uint64 " n ");"
 .SH DESCRIPTION
 The \fBiob_addfile\fR function adds a file to an I/O batch buffer. It allows specifying the file descriptor, offset, and number of bytes to be added.
 

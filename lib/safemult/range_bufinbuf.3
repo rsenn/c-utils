@@ -3,10 +3,8 @@
 range_bufinbuf \- range check for buf in buffer
 .SH SYNTAX
 .B #include <rangecheck.h>
-
-int \fBrange_bufinbuf\fR(const void* buf1,size_t len1,
-                   const void* buf2,size_t len2);
-
+.P
+.BI "__static inline __gnuinline int range_bufinbuf(const void* " buf1 ", size_t " len1 ", const void* " buf2 ", size_t " len2 ");"
 .SH DESCRIPTION
 range_bufinbuf checks that the buffer \fIbuf2\fR[0..\fIlen2\fR-1] lies
 entirely in \fIbuf1\fR[0..\fIlen1\fR].

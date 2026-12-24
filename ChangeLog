@@ -1,5 +1,8 @@
 2026-12-24:
 
+- man pages: the synopses of about 230 pages follow the headers again; added
+  pages for the path functions, rewrote those for functions which did not
+  exist; tests/check-manpages.py finds differences.
 - http: with keepalive set, the next request uses the connection again;
   cgemini keeps one connection for the turns of a conversation.
 - io: io_wait no longer sleeps over a descriptor which was already known to be

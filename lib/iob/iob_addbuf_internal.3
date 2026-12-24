@@ -4,16 +4,9 @@
 iob_addbuf_internal \- Internal function to add data to an I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob_internal.h>
-
-.IB int
-.IB iob_addbuf_internal(
-.IB io_batch* b,
-.IB const void* buf,
-.IB uint64 n,
-.IB void (*cleanup)(struct iob_entry* x)
-.IB );
-
+.B #include <iob_internal.h>
+.P
+.BI "int iob_addbuf_internal(io_batch* " b ", const void* " buf ", uint64 " n ", void (*" cleanup ")(struct iob_entry* x));"
 .SH DESCRIPTION
 The \fBiob_addbuf_internal\fR function is an internal function used by \fBiob_addbuf\fR and \fBiob_addbuf_free\fR to add data from a buffer to an I/O batch buffer. It takes additional parameters for cleanup functions and is responsible for the actual allocation and initialization of the batch entry.
 

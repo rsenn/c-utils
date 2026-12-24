@@ -4,18 +4,11 @@
 cb_foreach \- Iterate over keys in a Critbit tree that match a given prefix
 
 .SH SYNOPSIS
-.IB #include <lib/byte.h>
-.IB #include <lib/cb_internal.h>
-
-.IB int
-.IB cb_foreach (
-.IB critbit_tree* cb,
-.IB const void* key,
-.IB size_t keylen,
-.IB int (*match_cb)(const void* match, const void* key, size_t keylen, void*),
-.IB void* data
-.IB );
-
+.B #include <byte.h>
+.B #include <cb_internal.h>
+.B #include <cb.h>
+.P
+.BI "int cb_foreach(critbit_tree* " cb ", const void* " key ", size_t " keylen ", int (*" match_cb ")(const void* match, const void* key, size_t keylen, void*), void* " data ");"
 .SH DESCRIPTION
 The \fBcb_foreach\fR function iterates over keys in a Critbit tree that match a given prefix and calls a callback function for each matching key.
 

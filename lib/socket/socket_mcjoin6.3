@@ -3,8 +3,8 @@
 socket_mcjoin6 \- join a multicast group
 .SH SYNTAX
 .B #include <socket.h>
-
-int \fBsocket_mcjoin6\fP(int \fIs\fR,const char \fIgroupip\fR[16],uint32 \fIinterface\fR);
+.P
+.BI "int socket_mcjoin6(int " s ", const char* " groupip ", int " _interface ");"
 .SH DESCRIPTION
 socket_mcjoin6 joins the IPv6 multicast group \fIgroupip\fR on \fIinterface\fR.
 

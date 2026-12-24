@@ -3,8 +3,8 @@
 io_eagain \- tell io_wait that you got an EAGAIN
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_eagain\fP(int64 fd);
+.P
+.BI "void io_eagain(fd_type " d ");"
 .SH DESCRIPTION
 If io_wait() said that you can read from a descriptor, you try to read
 from it, and you get EAGAIN, you need to tell io_wait().  This is

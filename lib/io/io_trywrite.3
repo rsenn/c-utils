@@ -3,8 +3,8 @@
 io_trywrite \- write to a descriptor without blocking
 .SH SYNTAX
 .B #include <io.h>
-
-int \fBio_trywrite\fP(int64 fd,const char* buf,int64 len);
+.P
+.BI "int64 io_trywrite(fd_type " d ", const char* " buf ", int64 " len ");"
 .SH DESCRIPTION
 io_trywrite tries to write \fIlen\fR bytes of data from
 buf[0], buf[1], ..., buf[len-1] to descriptor \fIfd\fR. (The effects are

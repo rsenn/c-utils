@@ -4,11 +4,9 @@
 range_init \- Initialize a range structure
 
 .SH SYNOPSIS
-.IB #include <lib/range.h>
-
-.IB void
-.IB range_init(range* r, void* start, size_t n_elem, size_t elem_size);
-
+.B #include <range.h>
+.P
+.BI "void range_init(range* " r ", void* " start ", size_t " n_elem ", size_t " elem_size ");"
 .SH DESCRIPTION
 The \fBrange_init\fR function initializes a range structure with the specified start address, number of elements, and element size. It sets up the range's start and end pointers accordingly.
 

@@ -4,14 +4,11 @@
 scan_varint, scan_pb_type0_int \- Scan a variable-length integer from a string
 
 .SH SYNOPSIS
-.IB #include <lib/scan.h>
-
-.IB size_t
-.IB scan_varint(const char* in, size_t len, uint64* n);
-
-.IB size_t
-.IB scan_pb_type0_int(const char* dest, size_t len, uint64* l);
-
+.B #include <scan.h>
+.P
+.BI "size_t scan_varint(const char* " in ", size_t " len ", unsigned long long* " n ");"
+.P
+.BI "size_t scan_pb_type0_int(const char* " in ", size_t " len ", unsigned long long* " l ");"
 .SH DESCRIPTION
 The \fBscan_varint\fR function scans a variable-length integer from a given string and stores the result in the location pointed to by \fBn\fR. Variable-length integers are commonly used in Protocol Buffers and other binary data formats. The function reads up to \fBlen\fR bytes from the input string starting at \fBin\fR and decodes the integer.
 

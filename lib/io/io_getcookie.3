@@ -3,8 +3,8 @@
 io_getcookie \- retrieve cookie
 .SH SYNTAX
 .B #include <io.h>
-
-void* \fBio_getcookie\fP(int64 fd);
+.P
+.BI "void* io_getcookie(fd_type " d ");"
 .SH DESCRIPTION
 io_getcookie retrieves a cookie (pointer to some anonymous data
 structure you associated with this descriptor).

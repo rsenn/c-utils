@@ -4,11 +4,9 @@
 dns_name4_domain \- Convert an IPv4 address to a DNS domain name
 
 .SH SYNOPSIS
-.IB #include <lib/dns.h>
-
-.IB void
-.IB dns_name4_domain(char name[DNS_NAME4_DOMAIN], const char ip[4]);
-
+.B #include <dns.h>
+.P
+.BI "void dns_name4_domain(char* " name ", const char* " ip ");"
 .SH DESCRIPTION
 The \fBdns_name4_domain\fR function converts an IPv4 address to a DNS domain name in the reverse domain name notation (in-addr.arpa).
 

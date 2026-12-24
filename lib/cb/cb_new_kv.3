@@ -4,18 +4,11 @@
 cb_new_kv \- Create a new key-value pair in a buffer
 
 .SH SYNOPSIS
-.IB #include <lib/cb_internal.h>
-.IB #include <lib/byte.h>
-
-.IB size_t
-.IB cb_new_kv (
-.IB const char* key,
-.IB size_t keylen,
-.IB const void* value,
-.IB size_t len,
-.IB void* out
-.IB );
-
+.B #include <cb_internal.h>
+.B #include <byte.h>
+.B #include <cb.h>
+.P
+.BI "size_t cb_new_kv(const char* " key ", size_t " keylen ", const void* " value ", size_t " len ", void* " out ");"
 .SH DESCRIPTION
 The \fBcb_new_kv\fR function creates a new key-value pair in a buffer. The key and value are copied into the buffer, and the function returns the total length of the key-value pair, including the null terminator for the key.
 

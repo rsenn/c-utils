@@ -4,11 +4,9 @@
 hashmap_delete \- Delete a key from a hashmap
 
 .SH SYNOPSIS
-.IB #include <lib/hashmap.h>
-
-.IB void
-.IB hashmap_delete(hashmap* map, const char* key);
-
+.B #include <hashmap.h>
+.P
+.BI "void hashmap_delete(hashmap* " map ", const char* " key ");"
 .SH DESCRIPTION
 The \fBhashmap_delete\fR function deletes a key and its associated value from a hashmap. It takes a pointer to the hashmap and the key as arguments.
 

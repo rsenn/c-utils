@@ -3,8 +3,8 @@
 io_closeonexec \- mark a file descriptor non-inheritable
 .SH SYNTAX
 .B #include <io.h>
-
-void \fBio_closeonexec\fP(int64 fd);
+.P
+.BI "void io_closeonexec(fd_type " d ");"
 .SH DESCRIPTION
 io_closeonexec marks a file descriptor non-inheritable.  It will be
 automatically closed if the process executes a different one.  The

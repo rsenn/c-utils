@@ -3,8 +3,8 @@
 scan_long \- parse an long integer in decimal ASCII representation
 .SH SYNTAX
 .B #include <scan.h>
-
-size_t \fBscan_long\fP(const char *\fIsrc\fR,long *\fIdest\fR);
+.P
+.BI "size_t scan_long(const char* " src ", signed long* " dest ");"
 .SH DESCRIPTION
 scan_long parses a long integer in decimal ASCII representation
 from \fIsrc\fR and writes the result into \fIdest\fR. It returns the

@@ -4,11 +4,9 @@
 fmt_escapecharjsonq \- Escape a character for JSON
 
 .SH SYNOPSIS
-.IB #include <lib/fmt.h>
-
-.IB size_t
-.IB fmt_escapecharjsonq(char* dest, int c, int quote);
-
+.B #include <fmt.h>
+.P
+.BI "size_t fmt_escapecharjsonq(char* " dest ", int " ch ", int " quote ");"
 .SH DESCRIPTION
 The \fBfmt_escapecharjsonq\fR function escapes a character for JSON. It takes a destination buffer, a character, and a quote type as arguments. The function escapes the character if it is special in JSON, otherwise it copies the character unchanged.
 

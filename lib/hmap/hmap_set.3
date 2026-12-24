@@ -4,11 +4,10 @@
 hmap_set \- Set a value in a hash map
 
 .SH SYNOPSIS
-.IB #include <lib/hmap_internal.h>
-
-.IB TUPLE*
-.IB hmap_set(HMAP_DB** hmap_db, const void* key, size_t k_len, void* data, size_t d_len);
-
+.B #include <hmap_internal.h>
+.B #include <hmap.h>
+.P
+.BI "TUPLE* hmap_set(HMAP_DB** " hmap_db ", const void* " key ", size_t " k_len ", void* " data ", size_t " d_len ");"
 .SH DESCRIPTION
 The \fBhmap_set\fR function sets a value in a hash map. It takes a double pointer to the hash map database, a key, the length of the key, data, and the length of the data as arguments.
 

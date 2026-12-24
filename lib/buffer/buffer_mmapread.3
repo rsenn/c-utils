@@ -3,8 +3,8 @@
 buffer_mmapread \- create read-only memory-mapped file buffer
 .SH SYNTAX
 .B #include <buffer.h>
-
-int \fBbuffer_mmapread\fR(buffer &\fIb\fR,const char* \fIfilename\fR);
+.P
+.BI "int buffer_mmapread(buffer* " b ", const char* " filename ");"
 .SH DESCRIPTION
 buffer_mmapread opens \fIfilename\fR for reading and fills \fIb\fR so
 that the contents of the file can be read from it.  Using mmap is more

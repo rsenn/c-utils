@@ -4,11 +4,9 @@
 set_iterator_value \- Get the value of the current element in a set using an iterator
 
 .SH SYNOPSIS
-.IB #include <lib/set.h>
-
-.IB char*
-.IB set_iterator_value(const set_iterator_t* it, size_t* size_ptr);
-
+.B #include <set.h>
+.P
+.BI "char* set_iterator_value(const set_iterator_t* " it ", size_t* " size ");"
 .SH DESCRIPTION
 The \fBset_iterator_value\fR function gets the value of the current element in a set using an iterator. It takes two arguments: the iterator and a pointer to a size_t to store the size of the value. The function returns a pointer to the value if the iterator is valid, and NULL if the iterator is invalid.
 

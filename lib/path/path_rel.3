@@ -1,0 +1,16 @@
+.TH PATH_REL 3
+.SH NAME
+path_rel \- relative path from a directory
+.SH SYNOPSIS
+.B #include <path.h>
+.P
+.BI "size_t path_rel(char* " out ", size_t " cap ", const char* " p ", size_t " pn ", const char* " base ", size_t " bn ");"
+.SH DESCRIPTION
+Writes the path which leads from the directory base to p, by their names only: from "/a/d" to "/a/b/c" it is "../b/c",
+from "/a" to "/a" it is ".". Both have to be canonical, see
+.BR path_canon (3).
+Nothing is written unless cap is larger than the length of the result.
+.SH RETURN VALUE
+The length of the result, or (size_t)-1 if one path is absolute and the other not, or their roots differ.
+.SH SEE ALSO
+path_rel_sa(3), path_common(3)

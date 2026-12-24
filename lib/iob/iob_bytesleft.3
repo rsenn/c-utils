@@ -4,13 +4,9 @@
 iob_bytesleft \- Get the number of bytes left to be processed in an I/O batch buffer
 
 .SH SYNOPSIS
-.IB #include <lib/iob.h>
-
-.IB uint64
-.IB iob_bytesleft(
-.IB const io_batch* b
-.IB );
-
+.B #include <iob.h>
+.P
+.BI "uint64 iob_bytesleft(const io_batch* " b ");"
 .SH DESCRIPTION
 The \fBiob_bytesleft\fR function returns the number of bytes left to be processed in an I/O batch buffer. This function is useful for tracking the progress of batch processing operations.
 
