@@ -23,8 +23,10 @@
   exists in this tree. Their `program()` lines in `CMakeLists.txt` are commented out.
 
 - `bmap` has no user: `lib/bmap` (a macro generated map) is not used by any
-  program or module, has no tests and trips `bugprone-sizeof-expression` in
-  `bmap_set`. It duplicates `hashmap`, `hmap`, `set` and `cbmap`.
+  program or module and trips `bugprone-sizeof-expression` in `bmap_set`
+  (meant there: the size of the value type, which may be a pointer). It
+  duplicates `hashmap`, `hmap`, `set` and `cbmap`.
+  Blocked: removing a module is the decision of the owner.
 
 - eagle-tools-are-scratch-quality: `eagle-init-brd` and the other `eagle`
   tools have no usage text and no tests.
