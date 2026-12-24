@@ -15,20 +15,17 @@ cbmap_visit_prefix(cbmap_t map, unsigned char* key_prefix, size_t key_prefix_len
 
   while(IS_INTERNAL_NODE(p)) {
     struct cbmap_internal_node* q = GET_INTERNAL_NODE(p);
-    unsigned char c = 0;
-    int direction;
-
-    if(q->byte < key_prefix_len) {
-      c = key_prefix[q->byte];
-    }
-    direction = (1 + (q->otherbits | c)) >> 8;
-    p = (unsigned char*)q->branch[direction];
+    p = (unsigned char*)q->branch[cbmap_direction(q, key_prefix, key_prefix_len)];
 
     if(q->byte < key_prefix_len) {
       top = p;
     }
   }
   data = GET_DATA_NODE(p);
+
+  if(data->key_len < key_prefix_len) {
+    return 1;
+  }
 
   for(i = 0; i < key_prefix_len; i++) {
     if(data->key[i] != key_prefix[i]) {

@@ -196,9 +196,17 @@ TEST(test_cbmap_prefix_keys) {
   ASSERT_EQ(1, cbmap_get(m, "abc", 3, &v, &vl));
   ASSERT_EQ(0, cbmap_get(m, "ab", 2, &v, &vl));
 
-  /* keys that differ only by zero bytes at the end cannot both be kept */
-  ASSERT_EQ(0, cbmap_insert(m, "a\0", 2, "x", 2));
-  ASSERT_EQ(3, cbmap_count(m));
+  /* keys that differ only by zero bytes at the end are different keys */
+  ASSERT_EQ(1, cbmap_insert(m, "a\0", 2, "x", 2));
+  ASSERT_EQ(1, cbmap_insert(m, "a\0\0", 3, "y", 2));
+  ASSERT_EQ(5, cbmap_count(m));
+  ASSERT_EQ(1, cbmap_get(m, "a\0", 2, &v, &vl));
+  ASSERT_STR_EQUAL("x", v);
+  ASSERT_EQ(1, cbmap_get(m, "a", 1, &v, &vl));
+  ASSERT_STR_EQUAL("new", v);
+  ASSERT_EQ(1, cbmap_delete(m, "a\0", 2));
+  ASSERT_EQ(0, cbmap_get(m, "a\0", 2, &v, &vl));
+  ASSERT_EQ(1, cbmap_get(m, "a\0\0", 3, &v, &vl));
   cbmap_destroy(&m);
 }
 

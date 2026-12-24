@@ -43,8 +43,21 @@ struct cbmap_internal_node {
   /* The number of the byte where the bits differ */
   unsigned int byte;
   /* All ones but the branching bit, that is set to 0 */
-  unsigned char otherbits;
+  unsigned short otherbits;
 };
+
+/* The tree branches on symbols of 9 bits: a byte of the key with the bit 8
+ * set, 0 past its end. So "a" and "a\0" differ. */
+static inline unsigned int
+cbmap_symbol(const void* key, size_t len, size_t i) {
+  return i < len ? 0x100u | ((const unsigned char*)key)[i] : 0;
+}
+
+/* the branch of node which key belongs to */
+static inline int
+cbmap_direction(const struct cbmap_internal_node* node, const void* key, size_t len) {
+  return (1 + (node->otherbits | cbmap_symbol(key, len, node->byte))) >> 9;
+}
 
 #define KEY_COMPARE(k1, k2, len) byte_diff(k1, len, k2)
 #define VALUE_COMPARE(k1, k2, len) byte_diff(k1, len, k2)

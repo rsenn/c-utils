@@ -63,8 +63,7 @@ cbmap_data_node_new(cbmap_allocator_t key_allocator, cbmap_allocator_t value_all
 
 int
 cbmap_insert(cbmap_t map, void* key, size_t key_len, void* value, size_t value_len) {
-  unsigned char c, *p = (unsigned char*)map->root;
-  const unsigned char* key_bytes = (const unsigned char*)key;
+  unsigned char* p = (unsigned char*)map->root;
   unsigned int newbyte, newotherbits;
   struct cbmap_data_node *data, *newdata;
   int newdirection;
@@ -84,25 +83,19 @@ cbmap_insert(cbmap_t map, void* key, size_t key_len, void* value, size_t value_l
 
   while(IS_INTERNAL_NODE(p)) {
     struct cbmap_internal_node* node = GET_INTERNAL_NODE(p);
-    unsigned char c = 0;
-    int direction;
 
-    if(node->byte < key_len) {
-      c = key_bytes[node->byte];
-    }
-    direction = (1 + (node->otherbits | c)) >> 8;
-    p = (unsigned char*)node->branch[direction];
+    p = (unsigned char*)node->branch[cbmap_direction(node, key, key_len)];
   }
 
   data = GET_DATA_NODE(p);
 
-  /* The keys have different lengths, a key is padded with zero bytes where it
-   * ends. Nothing past the end of either key is read. */
+  /* where the symbols of the two keys differ first, nothing past the end of
+   * either of them is read */
   {
     size_t i, max = key_len > data->key_len ? key_len : data->key_len;
 
     for(i = 0; i < max; ++i) {
-      unsigned char a = i < data->key_len ? (unsigned char)data->key[i] : 0, b = i < key_len ? key_bytes[i] : 0;
+      unsigned int a = cbmap_symbol(data->key, data->key_len, i), b = cbmap_symbol(key, key_len, i);
 
       if(a != b) {
         newbyte = (unsigned int)i;
@@ -112,22 +105,19 @@ cbmap_insert(cbmap_t map, void* key, size_t key_len, void* value, size_t value_l
     }
   }
 
-  if(key_len == data->key_len) {
+  {
     void* result = cbmap_data_node_update_value(&map->value_allocator, data, value, value_len);
     return result == NULL ? INSERT_OUT_OF_MEMORY : INSERT_UPDATED;
   }
-
-  /* a key that differs from this one only by zero bytes at its end cannot be told apart by the tree */
-  return INSERT_OUT_OF_MEMORY;
 
 different_byte_found:
 
   newotherbits |= newotherbits >> 1;
   newotherbits |= newotherbits >> 2;
   newotherbits |= newotherbits >> 4;
-  newotherbits = (newotherbits & ~(newotherbits >> 1)) ^ 255;
-  c = newbyte < data->key_len ? (unsigned char)data->key[newbyte] : 0;
-  newdirection = (1 + (newotherbits | c)) >> 8;
+  newotherbits |= newotherbits >> 8;
+  newotherbits = (newotherbits & ~(newotherbits >> 1)) ^ 0x1ff;
+  newdirection = (1 + (newotherbits | cbmap_symbol(data->key, data->key_len, newbyte))) >> 9;
 
   newnode = cbmap_internal_node_new();
 
@@ -149,9 +139,7 @@ different_byte_found:
   insertion_node = &map->root;
 
   for(;;) {
-    unsigned char c = 0;
     unsigned char* p = (unsigned char*)*insertion_node;
-    int direction;
 
     if(!IS_INTERNAL_NODE(p)) {
       break;
@@ -166,11 +154,7 @@ different_byte_found:
       break;
     }
 
-    if(q->byte < key_len) {
-      c = key_bytes[q->byte];
-    }
-    direction = (1 + (q->otherbits | c)) >> 8;
-    insertion_node = q->branch + direction;
+    insertion_node = q->branch + cbmap_direction(q, key, key_len);
   }
 
   newnode->branch[newdirection] = *insertion_node;

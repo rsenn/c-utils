@@ -32,10 +32,6 @@
   (subject starlottery, 2019) were removed from the tree and are still in older
   commits. They protected nothing, but a history rewrite or a note is due.
 
-- `cbmap` refuses keys that differ only by zero bytes at the end: `cbmap_insert`
-  of `"a\0"` after `"a"` returns 0 (documented in `lib/cbmap.h`), as the tree
-  cannot tell them apart. A length marker in the key bytes would lift it.
-
 - `slist_pushs`, `slist_pushb` are linear per call: they walk to the end of the
   list and cannot return the tail like `slist_push` does, so building a list
   of n strings costs O(n^2). `strlist_at`, `strlist_count`, `strlist_contains`
