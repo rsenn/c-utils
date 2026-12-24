@@ -1,1 +1,12 @@
 .TH stralloc_expand 3
+.SH NAME
+stralloc_expand
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_expand(stralloc* " "sa" ");"
+.SH DESCRIPTION
+Replaces references to environment variables in sa by their values:
+%NAME% on Windows (ExpandEnvironmentStrings), $NAME and ${NAME} elsewhere.
+An unset variable expands to nothing on Windows and stays as written
+elsewhere. Returns 1 on success, 0 when out of memory.

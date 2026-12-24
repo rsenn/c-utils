@@ -1,1 +1,11 @@
 .TH stralloc_diffs 3
+.SH NAME
+stralloc_diffs
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_diffs(const stralloc* " "a" ", const char* " "b" ");"
+.SH DESCRIPTION
+stralloc_diffs returns negative, 0, or positive, depending on whether
+a is lexicographically smaller than, equal to, or greater than the
+string b[0], b[1], ..., b[n] == '\e0'.

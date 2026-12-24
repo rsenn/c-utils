@@ -1,1 +1,10 @@
 .TH strlist_pop 3
+.SH NAME
+strlist_pop
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "int strlist_pop(strlist*);"
+.SH DESCRIPTION
+removes the last element; 1 on success, 0 on an empty list (a list with one
+element could not be popped, and an empty one was read before its start)

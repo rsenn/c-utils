@@ -1,1 +1,10 @@
 .TH glob 3
+.SH NAME
+glob
+.SH SYNTAX
+.B #include <glob.h>
+.P
+.BI "int glob(char const* " "pattern" ", int " "flags" ", int (*errfunc)(char const*, int), glob_t* " "pglob" ");"
+.SH DESCRIPTION
+It gives you back the matched contents of your pattern, so for Win32, th
+directories must be included

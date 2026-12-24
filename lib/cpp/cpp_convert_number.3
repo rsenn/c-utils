@@ -1,1 +1,19 @@
 .TH cpp_convert_number 3
+.SH NAME
+cpp_convert_number
+.SH SYNTAX
+.B #include <cpp.h>
+.P
+.BI "void cpp_convert_number(cpp_token*);"
+.SH DESCRIPTION
+The definition of the numeric literal at the preprocessing stage
+.nf
+   is more relaxed than the definition of that at the later stages.
+   In order to handle that, a numeric literal is tokenized as a
+   "pp-number" token first and then converted to a regular number
+   token after preprocessing.
+.fi
+.PP
+.nf
+   This function converts a pp-number token to a regular number token.
+.fi

@@ -1,1 +1,10 @@
 .TH strlist_removeb 3
+.SH NAME
+strlist_removeb
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "int strlist_removeb(strlist*, const char* " "x" ", size_t " "n" ");"
+.SH DESCRIPTION
+removes the first element that equals the n bytes at x; 1 if one was
+removed (removing the last element used to leave an empty one behind)

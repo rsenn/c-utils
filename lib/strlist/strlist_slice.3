@@ -1,1 +1,11 @@
 .TH strlist_slice 3
+.SH NAME
+strlist_slice
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "void strlist_slice(strlist* " "out" ", const strlist* " "in" ", int " "start" ", int " "end" ");"
+.SH DESCRIPTION
+appends to out the elements start..end-1 of in, Python style: negative
+indexes count from the end, indexes beyond the list are clipped, an empty
+range appends nothing

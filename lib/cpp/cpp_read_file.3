@@ -1,1 +1,12 @@
 .TH cpp_read_file 3
+.SH NAME
+cpp_read_file
+.SH SYNTAX
+.B #include <cpp.h>
+.P
+.BI "char* cpp_read_file(char*);"
+.SH DESCRIPTION
+returns the contents of the file path ("-" is stdin), which always end in
+.nf
+   a newline: the last line of a source may lack it
+.fi

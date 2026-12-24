@@ -1,1 +1,11 @@
 .TH strlist_pos 3
+.SH NAME
+strlist_pos
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "int64 strlist_pos(const strlist*, size_t " "index" ");"
+.SH DESCRIPTION
+byte offset of element index in the list, -1 if there is no such element
+(the scan used to measure every element from the start of the list, so it
+was only right when all elements had the length of the first one)

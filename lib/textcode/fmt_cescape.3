@@ -1,1 +1,9 @@
 .TH fmt_cescape 3
+.SH NAME
+fmt_cescape
+.SH SYNTAX
+.B #include <textcode.h>
+.P
+.BI "size_t fmt_cescape(char* " "dest" ", const char* " "src" ", size_t " "len" ");"
+.SH DESCRIPTION
+Change '\e' to "\e\e", '\en' to "\en", ^A to "\ex01" etc; worst case: len*4

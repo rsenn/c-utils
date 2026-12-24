@@ -1,1 +1,10 @@
 .TH strlist_remove_all 3
+.SH NAME
+strlist_remove_all
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "size_t strlist_remove_all(strlist*, const strlist* " "remove" ");"
+.SH DESCRIPTION
+removes from sl every occurrence of every element of remove; returns how many
+elements were removed

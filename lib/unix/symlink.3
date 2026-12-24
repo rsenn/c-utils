@@ -1,1 +1,19 @@
 .TH symlink 3
+.SH NAME
+symlink
+.SH SYNTAX
+.B #include <unix.h>
+.P
+.BI "int symlink(const char* " "oldpath" ", const char* " "newpath" ");"
+.SH DESCRIPTION
+symlink(2) on top of CreateSymbolicLinkW().
+.PP
+.nf
+  const char*  oldpath  link target, stored verbatim ('/' becomes '\e')
+  const char*  newpath  the link to create
+.fi
+returns 0, or -1 with errno set.
+.PP
+A directory target needs the DIRECTORY flag; it is found by resolving a
+relative target against the link's own directory. A target that does
+not exist yet makes a file link, as on POSIX.

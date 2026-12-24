@@ -1,1 +1,10 @@
 .TH stralloc_chop 3
+.SH NAME
+stralloc_chop
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_chop(stralloc* " "sa" ");"
+.SH DESCRIPTION
+remove last char.  Return removed byte as unsigned char (or -1 if
+stralloc was empty).

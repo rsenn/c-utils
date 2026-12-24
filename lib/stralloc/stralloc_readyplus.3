@@ -1,1 +1,11 @@
 .TH stralloc_readyplus 3
+.SH NAME
+stralloc_readyplus
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_readyplus(stralloc* " "sa" ", size_t " "len" ");"
+.SH DESCRIPTION
+stralloc_readyplus is like stralloc_ready except that, if sa is
+already allocated, stralloc_readyplus adds the current length of sa
+to len.

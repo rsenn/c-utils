@@ -1,1 +1,11 @@
 .TH stralloc_copywcb 3
+.SH NAME
+stralloc_copywcb
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_copywcb(stralloc* " "sa" ", const wchar_t* " "buf" ", size_t " "len" ");"
+.SH DESCRIPTION
+stralloc_copyb copies the string buf[0], buf[1], ..., buf[len - 1] into
+sa, allocating space if necessary, and returns 1. If it runs out of
+memory, stralloc_copyb leaves sa alone and returns 0.

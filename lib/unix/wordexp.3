@@ -1,1 +1,10 @@
 .TH wordexp 3
+.SH NAME
+wordexp
+.SH SYNTAX
+.B #include <wordexp.h>
+.P
+.BI "int wordexp(const char*, wordexp_t*, int);"
+.SH DESCRIPTION
+a minimal wordexp(3): splitting, quoting, $NAME, ${NAME} and wildcards;
+no command substitution, arithmetic or tilde expansion

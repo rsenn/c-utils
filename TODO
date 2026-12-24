@@ -198,10 +198,15 @@ or leave brotli to bcc102.
   has a seeded run here, CI has no mingw to make a seed file.
 
 - man-page-stubs:
-  About 270 pages in lib/ are a .TH line without any text, most of them in
-  stralloc, strlist, cpp and textcode. tests/check-manpages.py -v lists them
-  among the pages without a prototype. It compares the pages which have one
-  with the headers and finds no difference in them; keep it that way.
+  The man pages in lib/ all have a name and a synopsis now, except 32 whose
+  name matches no declaration: macros like stralloc_0 and stralloc_equals,
+  struct names like cpp_token and pages for libc replacements like base64,
+  fork or getopt. 161 of the others have no description, because neither the
+  header nor the source has a comment above the function. Write the comment
+  first, then the page.
+
+  tests/check-manpages.py compares the synopsis of the pages with the
+  headers; keep it without findings.
 
 - genmakefile-infile-wrapped-decoration:
   An --infile whose logger repeats its prefix on the continuation lines of

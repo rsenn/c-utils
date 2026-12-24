@@ -1,1 +1,12 @@
 .TH cpp_free 3
+.SH NAME
+cpp_free
+.SH SYNTAX
+.B #include <cpp.h>
+.P
+.BI "void cpp_free(cpp_ctx*);"
+.SH DESCRIPTION
+Releases resources owned by *pp without freeing pp itself, since
+.nf
+   cpp_init() never allocated it.
+.fi

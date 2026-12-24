@@ -1,1 +1,11 @@
 .TH scan_uuencoded 3
+.SH NAME
+scan_uuencoded
+.SH SYNTAX
+.B #include <textcode.h>
+.P
+.BI "size_t scan_uuencoded(const char* " "src" ", char* " "dest" ", size_t* " "destlen" ");"
+.SH DESCRIPTION
+These read one line from src, decode it, and write the result to
+dest.  The number of decoded bytes is written to destlen.  dest
+should be able to hold str_len(src) bytes as a rule of thumb.

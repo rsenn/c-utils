@@ -1,1 +1,10 @@
 .TH stralloc_chomp 3
+.SH NAME
+stralloc_chomp
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_chomp(stralloc* " "sa" ");"
+.SH DESCRIPTION
+remove trailing "\er\en", "\en" or "\er".  Return number of removed chars
+(0, 1 or 2)

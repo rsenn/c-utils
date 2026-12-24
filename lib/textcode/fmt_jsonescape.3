@@ -1,1 +1,11 @@
 .TH fmt_jsonescape 3
+.SH NAME
+fmt_jsonescape
+.SH SYNTAX
+.B #include <textcode.h>
+.P
+.BI "size_t fmt_jsonescape(char* " "dest" ", const char* " "src" ", size_t " "len" ");"
+.SH DESCRIPTION
+Encode JSON string from UTF-8; will backslash-escape the bare minimum.
+Invalid UTF-8 in input will output as valid UTF-8 for each byte
+Worst case: len*6

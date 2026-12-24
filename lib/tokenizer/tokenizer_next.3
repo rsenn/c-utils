@@ -1,1 +1,11 @@
 .TH tokenizer_next 3
+.SH NAME
+tokenizer_next
+.SH SYNTAX
+.B #include <tokenizer.h>
+.P
+.BI "int tokenizer_next(tokenizer*, token* " "out" ");"
+.SH DESCRIPTION
+reads the next token, returns 0 for a malformed one (TT_UNKNOWN,
+TT_OVERFLOW). At the end of the input it returns 1 with a TT_EOF token,
+again on every further call, so loop until out->type == TT_EOF

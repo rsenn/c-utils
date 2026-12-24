@@ -1,1 +1,11 @@
 .TH stralloc_init 3
+.SH NAME
+stralloc_init
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "void stralloc_init(stralloc* " "sa" ");"
+.SH DESCRIPTION
+stralloc_init will initialize a stralloc.
+Previously allocated memory will not be freed; use stralloc_free for
+that.  To assign an empty string, use stralloc_copys(sa, "").

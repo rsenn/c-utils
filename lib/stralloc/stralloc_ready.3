@@ -1,1 +1,15 @@
 .TH stralloc_ready 3
+.SH NAME
+stralloc_ready
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_ready(stralloc* " "sa" ", size_t " "len" ");"
+.SH DESCRIPTION
+stralloc_ready makes sure that sa has enough space allocated to hold
+len bytes: If sa is not allocated, stralloc_ready allocates at least
+len bytes of space, and returns 1. If sa is already allocated, but
+not enough to hold len bytes, stralloc_ready allocates at least len
+bytes of space, copies the old string into the new space, frees the
+old space, and returns 1. Note that this changes sa.s.  If the
+allocation fails, stralloc_ready leaves sa alone and returns 0.

@@ -1,1 +1,11 @@
 .TH fmt_stripwhitespace 3
+.SH NAME
+fmt_stripwhitespace
+.SH SYNTAX
+.B #include <textcode.h>
+.P
+.BI "size_t fmt_stripwhitespace(char* " "dest" ", const char* " "src" ", size_t " "len" ");"
+.SH DESCRIPTION
+Leading and trailing white space is removed, every other run of white space
+becomes one blank. Needs at most len bytes; dest may be NULL to measure
+(it crashed on NULL before, and left a blank at the end).

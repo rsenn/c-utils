@@ -1,1 +1,12 @@
 .TH stralloc_find 3
+.SH NAME
+stralloc_find
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "size_t stralloc_find(const stralloc* " "sa" ", const stralloc* " "what" ");"
+.SH DESCRIPTION
+return index to first occurance of data,
+.nf
+  otherwise return sa->len
+.fi

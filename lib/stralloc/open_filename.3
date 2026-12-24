@@ -1,1 +1,9 @@
 .TH open_filename 3
+.SH NAME
+open_filename
+.SH SYNTAX
+.B #include <open.h>
+.P
+.BI "int open_filename(fd_type, stralloc*);"
+.SH DESCRIPTION
+stores the path of the file behind fd in sa; 1 on success, 0 if it is not known

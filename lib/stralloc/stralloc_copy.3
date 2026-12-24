@@ -1,1 +1,10 @@
 .TH stralloc_copy 3
+.SH NAME
+stralloc_copy
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_copy(stralloc* " "sa" ", const stralloc* " "sa2" ");"
+.SH DESCRIPTION
+stralloc_copy copies the string stored in sa2 into sa. It is the same
+as stralloc_copyb(&sa, sa2.s, sa2.len). sa2 must already be allocated.

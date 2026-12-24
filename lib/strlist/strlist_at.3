@@ -1,1 +1,11 @@
 .TH strlist_at 3
+.SH NAME
+strlist_at
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "char* strlist_at(const strlist*, size_t " "i" ");"
+.SH DESCRIPTION
+strlist_at points into the list: every element but the last one is NUL
+terminated (the separator), the last one ends at sa.len. Use strlist_at_n when
+the element may be the last one. An empty element cannot be stored.

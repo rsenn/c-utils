@@ -1,1 +1,11 @@
 .TH stralloc_copyb 3
+.SH NAME
+stralloc_copyb
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_copyb(stralloc* " "sa" ", const char* " "buf" ", size_t " "len" ");"
+.SH DESCRIPTION
+stralloc_copyb copies the string buf[0], buf[1], ..., buf[len - 1] into
+sa, allocating space if necessary, and returns 1. If it runs out of
+memory, stralloc_copyb leaves sa alone and returns 0.

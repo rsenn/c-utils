@@ -1,1 +1,12 @@
 .TH wcs_to_u8sa 3
+.SH NAME
+wcs_to_u8sa
+.SH SYNTAX
+.B #include <utf8.h>
+.P
+.BI "size_t wcs_to_u8sa(stralloc*, const wchar_t*);"
+.SH DESCRIPTION
+Appends the wide string in to sa as UTF-8, characters without an encoding as
+"&#x00;". With sa 0 it returns the length that this takes. Returns the
+number of bytes appended, or 0 if the memory ran out (sa is kept as far as
+it got).

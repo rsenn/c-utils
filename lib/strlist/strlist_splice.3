@@ -1,1 +1,11 @@
 .TH strlist_splice 3
+.SH NAME
+strlist_splice
+.SH SYNTAX
+.B #include <strlist.h>
+.P
+.BI "int strlist_splice(strlist*, size_t " "pos" ", size_t " "ndelete" ", char* " "x" ", size_t " "n" ");"
+.SH DESCRIPTION
+deletes ndelete elements from element number pos on and puts the n bytes at
+buf there as ONE new element (n == 0 and buf == NULL: delete only). pos
+counts elements, not bytes. 1 on success.

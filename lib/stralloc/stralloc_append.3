@@ -1,1 +1,10 @@
 .TH stralloc_append 3
+.SH NAME
+stralloc_append
+.SH SYNTAX
+.B #include <stralloc.h>
+.P
+.BI "int stralloc_append(stralloc* " "sa" ", const char* " "in" ");"
+.SH DESCRIPTION
+stralloc_append adds one byte in[0] to the end of the string stored
+in sa. It is the same as stralloc_catb(&sa, in, 1).

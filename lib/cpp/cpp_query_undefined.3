@@ -1,1 +1,14 @@
 .TH cpp_query_undefined 3
+.SH NAME
+cpp_query_undefined
+.SH SYNTAX
+.B #include <cpp_internal.h>
+.P
+.BI "void cpp_query_undefined(cpp_ctx* " "pp" ", cpp_token* " "tok" ", int " "by_value" ");"
+.SH DESCRIPTION
+Notes the name of tok in undef_tested (by_value is 0) or in undef_valued
+.nf
+   (1; 2 when the expression uses it as more than a truth value, which puts
+   it in undef_cmp as well) when query tracking is on, tok is an identifier
+   and no macro of that name exists.
+.fi

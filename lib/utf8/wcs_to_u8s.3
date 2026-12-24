@@ -1,1 +1,13 @@
 .TH wcs_to_u8s 3
+.SH NAME
+wcs_to_u8s
+.SH SYNTAX
+.B #include <utf8.h>
+.P
+.BI "size_t wcs_to_u8s(char*, const wchar_t*, size_t);"
+.SH DESCRIPTION
+Converts the wide string in to at most count bytes of UTF-8 in u8. A
+character that has no encoding is written as the entity "&#x00;", which is
+what wcs_u8slen counts for it. The result is terminated if there is room.
+With u8 0 it returns the length that the conversion needs. Returns the
+number of bytes stored, without the terminator.

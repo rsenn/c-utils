@@ -1,1 +1,16 @@
 .TH wc_charwidth 3
+.SH NAME
+wc_charwidth
+.SH SYNTAX
+.B #include <utf8.h>
+.P
+.BI "int wc_charwidth(wchar_t);"
+.SH DESCRIPTION
+Returns the number of columns needed to display a given
+.nf
+   character in a fixed-width font.
+.fi
+.PP
+.nf
+   Based on https://www.cl.cam.ac.uk/~mgk25/ucs/wcwidth.c
+.fi

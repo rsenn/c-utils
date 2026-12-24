@@ -1,5 +1,7 @@
 2026-12-24:
 
+- man pages: 240 empty pages in lib/ have a name and synopsis now, 79 of
+  them a description.
 - elflist: symbol addresses are the same as nm shows (they had the offset of
   .text added), source file names are left out.
 - elf: elf_symbol_r, elf_get_section and elf_dynamic_section no longer give a

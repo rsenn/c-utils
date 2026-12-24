@@ -1,1 +1,19 @@
 .TH readlink 3
+.SH NAME
+readlink
+.SH SYNTAX
+.B #include <readlink.h>
+.P
+.BI "ssize_t readlink(const char*, char* " "buf" ", size_t " "maxlen" ");"
+.SH DESCRIPTION
+readlink(2) for symlinks and junctions.
+.PP
+.nf
+  const char*  path  the link
+  char*        buf   receives the target as UTF-8, not NUL-terminated
+  size_t       max   size of buf
+.fi
+returns the byte count stored, or -1 with errno set (EINVAL: not a link).
+.PP
+The NT namespace prefix is dropped: "\e??\eC:\ex" -> "C:\ex",
+"\e??\eUNC\eh\es" -> "\e\eh\es".

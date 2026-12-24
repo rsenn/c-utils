@@ -1,1 +1,13 @@
 .TH cpp_copy_line 3
+.SH NAME
+cpp_copy_line
+.SH SYNTAX
+.B #include <cpp.h>
+.P
+.BI "cpp_token* cpp_copy_line(cpp_token**, cpp_token*);"
+.SH DESCRIPTION
+Copy all tokens until the next newline, terminate them with
+.nf
+   an EOF token and then returns them. This function is used to
+   create a new list of tokens for `#if` arguments.
+.fi
