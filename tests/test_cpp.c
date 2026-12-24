@@ -134,6 +134,9 @@ TEST(test_cpp_conditionals) {
   }
   run("#ifdef X\nx\n#endif\n#ifndef X\nnot x\n#endif\n", NULL, out, sizeof out, 0);
   ASSERT_STR_EQUAL("not x", trim(out));
+  /* no newline after the last directive */
+  run("#ifndef X\nlast\n#endif", NULL, out, sizeof out, 0);
+  ASSERT_STR_EQUAL("last", trim(out));
 }
 
 TEST(test_cpp_expressions) {

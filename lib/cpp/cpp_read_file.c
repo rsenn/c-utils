@@ -11,7 +11,8 @@
 #include <unistd.h>
 #endif
 
-/* Returns the contents of a given file. */
+/* returns the contents of the file path ("-" is stdin), which always end in
+   a newline: the last line of a source may lack it */
 char*
 cpp_read_file(char* path) {
   char* s;
@@ -40,6 +41,9 @@ cpp_read_file(char* path) {
       return 0;
     }
 
+    if(!sa.len || sa.s[sa.len - 1] != '\n')
+      stralloc_catc(&sa, '\n');
+
     stralloc_catc(&sa, '\0');
     close(fd);
     return sa.s;
@@ -52,9 +56,10 @@ cpp_read_file(char* path) {
 #endif
 
   seek_begin(fd);
-  s = alloc(size + 1);
+  if((s = alloc(size + 2)) && read(fd, s, size) == size) {
+    if(!size || s[size - 1] != '\n')
+      s[size++] = '\n';
 
-  if(read(fd, s, size) == size) {
     s[size] = '\0';
   } else {
     alloc_free(s);

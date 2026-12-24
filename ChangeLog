@@ -1,5 +1,7 @@
 2026-12-24:
 
+- cpp: a source whose last line is a directive without a newline no longer
+  gets an "extra token" message and lost dependencies.
 - iom: added a poll() backend for systems without epoll and kqueue, where the
   functions did nothing before.
 - pathtool: the root directory is printed instead of an empty line.
