@@ -114,6 +114,8 @@ TEST(test_coff_check) {
   obj[2] = 1; /* a section header which is not there */
   ASSERT_EQ(1, coff_check(obj, 20) != 0);
   obj[2] = 0;
+  obj[8] = 200; /* no symbols, the string table outside */
+  ASSERT_EQ(1, coff_check(obj, 20) != 0);
   obj[8] = 20; /* one symbol at offset 20 of 24 bytes */
   obj[12] = 1;
   ASSERT_EQ(1, coff_check(obj, sizeof(obj)) != 0);

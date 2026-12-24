@@ -1348,10 +1348,21 @@ TEST(test_buffer_lzma) {
   ASSERT_NE(0, buffer_lzma(&unxz, &in, 0));
   while((n = buffer_get(&unxz, out + got, sizeof(out) - got)) > 0)
     got += (size_t)n;
-  unlink("test_buffer_lzma.tmp");
 
+  ASSERT_EQ(0, n);
   ASSERT_EQ(sizeof(data), got);
   ASSERT_EQ(0, byte_diff(out, got, data));
+
+  /* the file cut short is an error, not the end of the data */
+  ASSERT_EQ(0, truncate("test_buffer_lzma.tmp", (off_t)(in.n / 2)));
+  ASSERT_EQ(0, buffer_mmapprivate(&in, "test_buffer_lzma.tmp"));
+  ASSERT_NE(0, buffer_lzma(&unxz, &in, 0));
+
+  for(got = 0; (n = buffer_get(&unxz, out + got, sizeof(out) - got)) > 0;)
+    got += (size_t)n;
+
+  ASSERT_EQ(-1, n);
+  unlink("test_buffer_lzma.tmp");
 #endif
 }
 TEST(test_buffer_bz2) {

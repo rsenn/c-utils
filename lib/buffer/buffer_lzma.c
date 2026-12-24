@@ -1,6 +1,7 @@
 #include "../buffer.h"
 #include "../alloc.h"
 #include "../uint8.h"
+#include <errno.h>
 #include <stdlib.h>
 
 #if HAVE_LIBLZMA
@@ -23,6 +24,7 @@ typedef struct {
   lzma_action a;
   buffer* b;
   char buf[1024];
+  unsigned done : 1; /* the decoder saw the end of the stream */
 } lzma_ctx;
 
 static ssize_t
@@ -32,29 +34,49 @@ buffer_lzmaread_op(fd_type fd, void* data, size_t n, buffer* b) {
   lzma_ret ret;
   ssize_t r;
   size_t a;
-  int eof = 0;
 
-  if((r = buffer_feed(ctx->b)) <= 0)
-    return r;
+  if(ctx->done)
+    return 0;
 
-  strm->next_in = (uint8*)buffer_PEEK(ctx->b);
-  strm->avail_in = a = buffer_LEN(ctx->b);
   strm->next_out = data;
   strm->avail_out = n;
 
-  ctx->a = !eof ? LZMA_RUN : LZMA_FINISH;
+  /* until there is output: 0 would mean the end to the caller */
+  for(;;) {
+    int eof;
 
-  do {
+    if((r = buffer_feed(ctx->b)) < 0)
+      return r;
+
+    eof = r == 0;
+    strm->next_in = (uint8*)buffer_PEEK(ctx->b);
+    strm->avail_in = a = eof ? 0 : buffer_LEN(ctx->b);
+    ctx->a = eof ? LZMA_FINISH : LZMA_RUN;
+
     ret = lzma_code(strm, ctx->a);
-  } while(ctx->a == LZMA_FINISH && ret != LZMA_STREAM_END);
-
-  if(/* strm->avail_out == 0 */
-     ret == LZMA_OK || ret == LZMA_STREAM_END) {
     buffer_SKIP(ctx->b, a - strm->avail_in);
     r = n - strm->avail_out;
 
-  } else if(ret != LZMA_OK) {
-    r = -1;
+    if(ret == LZMA_STREAM_END) {
+      ctx->done = 1;
+      break;
+    }
+
+    /* at the end of the input LZMA_BUF_ERROR says it was cut short */
+    if(ret != LZMA_OK) {
+      errno = EINVAL;
+      r = -1;
+      break;
+    }
+
+    if(r)
+      break;
+
+    if(eof) {
+      errno = EINVAL;
+      r = -1;
+      break;
+    }
   }
 
 #ifdef DEBUG_BUFFER

@@ -198,7 +198,7 @@ coff_list_symbols(buffer* b, void* coff) {
 
       if(e->e.sclass == 0) {
         stralloc_zero(&name);
-      } else if(e->e.type & 0x20 && e->e.scnum > 0 && e->e.sclass == COFF_C_EXT) {
+      } else if(e->e.type & 0x20 && e->e.scnum > 0 && e->e.sclass == COFF_C_EXT && numaux && (unsigned long)i + 1 < range_size(&symtab)) {
         fn = range_plus(&symtab, e, 1);
       }
 

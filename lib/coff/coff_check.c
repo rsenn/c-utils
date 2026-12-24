@@ -33,12 +33,11 @@ coff_check(void* base, size_t size) {
       return "line numbers are outside the file";
   }
 
-  if(!(nsyms = uint32_get(&fhdr->number_of_symbols)))
-    return 0;
-
+  nsyms = uint32_get(&fhdr->number_of_symbols);
   symoff = uint32_get(&fhdr->pointer_to_symbol_table);
   elem = fhdr->machine == COFF_FILE_MACHINE_MICROCHIP_V2 ? 20 : 18;
 
+  /* without symbols the size of the string table is still read there */
   if(!within(symoff, nsyms, elem, size))
     return "the symbol table is outside the file";
 

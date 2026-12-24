@@ -1,5 +1,8 @@
 2026-12-24:
 
+- cofflist: refuses a file whose empty symbol table lies outside it.
+- buffer_lzma: a cut off stream is an error instead of the end of the data.
+- cofflist: no read past the symbol table for a function without its entry.
 - mediathek-list: downloads over https end, small lists are not cut off, and
   the exit status is 0 on success.
 - buffer: buffer_putflush no longer sends buffered bytes twice after a partial

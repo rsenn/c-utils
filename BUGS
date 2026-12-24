@@ -30,6 +30,7 @@
 
 - eagle-tools-are-scratch-quality: `eagle-init-brd` and the other `eagle`
   tools have no usage text and no tests.
+  Skipped: scratch tools without a specification of what they should do.
 
 - no-license-file: the repository has no top-level `LICENSE` or `COPYING`; only
   `lib/cbmap/LICENSE` exists. Large parts descend from libowfat 0.32, which is
@@ -58,8 +59,4 @@
   the code offset is the same. Build from the project directory when the hex
   has to be reproducible.
   Skipped: behaviour of the compiler, nothing to change here.
-
-- buffer-lzma-truncated-input: reading through `buffer_lzma` ends like a
-  complete stream when the compressed data is cut short, so `mediathek-list`
-  lists what there is and exits with 0. `buffer_inflate` reports -1 there.
 
