@@ -28,25 +28,15 @@ The function returns a pointer to the value associated with the key if found, ot
 The following example demonstrates how to use the \fBcb_find\fR function:
 
 .nf
-#include <stdio.h>
-#include <lib/cb_internal.h>
+#include <cb.h>
+#include <str.h>
 
-int main() {
-    critbit_tree* cb = cb_create();
-    const char* key = "example";
-    size_t keylen = strlen(key);
-    const char* value = "data";
+critbit_tree cb = CRITBIT_TREE();
 
-    cb_insert(cb, key, keylen, value);
+cb_insert(&cb, "example", 8);
 
-    const void* result = cb_find(cb, key, keylen);
-    if (result) {
-        printf("Found value: %s\n", (const char*)result);
-    } else {
-        printf("Key not found\n");
-    }
+if(cb_find(&cb, "example", 8))
+    ; /* found */
 
-    cb_destroy(cb);
-    return 0;
-}
+cb_clear(&cb);
 .nef

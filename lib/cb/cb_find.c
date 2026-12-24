@@ -5,7 +5,6 @@ cb_find(critbit_tree* cb, const void* key, size_t keylen) {
   void *str, *ptr;
   size_t len;
   struct critbit_node* node;
-  unsigned char* bytes = (unsigned char*)key;
 
   assert(cb);
   assert(key);
@@ -14,13 +13,12 @@ cb_find(critbit_tree* cb, const void* key, size_t keylen) {
     return 0;
 
   for(ptr = cb->root; decode_pointer(&ptr) == INTERNAL_NODE;) {
-    int branch;
     node = (struct critbit_node*)ptr;
-    branch = (keylen <= node->byte) ? 0 : ((1 + ((bytes[node->byte] | node->mask) & 0xFF)) >> 8);
-    ptr = node->child[branch];
+    ptr = node->child[cb_direction(node, key, keylen)];
   }
   from_external_node(ptr, &str, &len);
 
+  /* an entry which begins with the key counts, see cb_new_kv() */
   if(len >= keylen && byte_diff(key, keylen, str) == 0)
     return str;
 

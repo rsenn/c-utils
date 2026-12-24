@@ -78,6 +78,26 @@ TEST(test_cb_binary_keys) {
   cb_clear(&cb);
 }
 
+/* a key which begins another one, with only zero bytes behind it */
+TEST(test_cb_prefix_keys) {
+  critbit_tree cb = CRITBIT_TREE();
+  static const char k[4] = {'a', 0, 0, 0};
+  size_t i;
+
+  ASSERT_EQ(CB_SUCCESS, cb_insert(&cb, k, 4));
+
+  for(i = 1; i < 4; i++)
+    ASSERT_EQ(CB_SUCCESS, cb_insert(&cb, k, i));
+
+  for(i = 1; i <= 4; i++)
+    ASSERT_NE(NULL, cb_find(&cb, k, i));
+
+  ASSERT_EQ(CB_SUCCESS, cb_erase(&cb, k, 2));
+  ASSERT_EQ(CB_NOTFOUND, cb_erase(&cb, k, 2));
+  ASSERT_NE(NULL, cb_find(&cb, k, 3));
+  cb_clear(&cb);
+}
+
 /*
  * int cb_erase(critbit_tree*, const void*, size_t);
  */
@@ -271,6 +291,7 @@ TEST(test_cb_kv_in_tree) {
 
 #define RUN_CB_TESTS() \
   RUN(test_cb_insert_find); \
+  RUN(test_cb_prefix_keys); \
   RUN(test_cb_binary_keys); \
   RUN(test_cb_erase); \
   RUN(test_cb_find_prefix); \

@@ -1,5 +1,8 @@
 2026-12-24:
 
+- cb: fixed reading past the end of a key when another key continues it.
+- ihex: fixed ihex_read_at reading past the last record and returning address
+  records as data.
 - man pages: the synopses of about 230 pages follow the headers again; added
   pages for the path functions, rewrote those for functions which did not
   exist; tests/check-manpages.py finds differences.

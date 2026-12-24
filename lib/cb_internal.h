@@ -36,6 +36,20 @@ from_external_node(void* ptr, void** key, size_t* keylen) {
   *key = bytes + sizeof(size_t);
 }
 
+/* The tree branches on symbols of 9 bits: a byte of the key with the bit 8
+ * set, 0 past its end. So a key which is a prefix of another one differs from
+ * it even if only zero bytes follow. */
+static inline unsigned int
+cb_symbol(const void* key, size_t len, size_t i) {
+  return i < len ? 0x100u | ((const unsigned char*)key)[i] : 0;
+}
+
+/* mask has all bits set but the one that decides at this node */
+static inline int
+cb_direction(const struct critbit_node* node, const void* key, size_t len) {
+  return (int)((1 + (node->mask | cb_symbol(key, len, node->byte))) >> 9);
+}
+
 static inline int
 cb_less(const struct critbit_node* a, const struct critbit_node* b) {
   return a->byte < b->byte || (a->byte == b->byte && a->mask < b->mask);

@@ -6,7 +6,6 @@ cb_erase(critbit_tree* cb, const void* key, size_t keylen) {
   void** iter = NULL;
   void* ptr = cb->root;
   struct critbit_node* parent = 0;
-  unsigned char* bytes = (unsigned char*)key;
   int branch = 0;
 
   if(!cb->root)
@@ -20,7 +19,7 @@ cb_erase(critbit_tree* cb, const void* key, size_t keylen) {
     if(type == INTERNAL_NODE) {
       iter = parent ? &parent->child[branch] : &cb->root;
       parent = (struct critbit_node*)ptr;
-      branch = (keylen <= parent->byte) ? 0 : ((1 + ((bytes[parent->byte] | parent->mask) & 0xFF)) >> 8);
+      branch = cb_direction(parent, key, keylen);
       ptr = parent->child[branch];
     } else {
       void* str;

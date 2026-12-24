@@ -151,6 +151,12 @@ TEST(test_ihex_put_read_at) {
   ASSERT_EQ(2, ihex_read_at(&f, 0x10020, out, 2));
   ASSERT_EQ(0, byte_diff(out, 2, "XY"));
   ASSERT_EQ(0, ihex_read_at(&f, 0x5000, out, 2)); /* nothing there */
+
+  /* past the last record, and over the address record with a gap */
+  ASSERT_EQ(2, ihex_read_at(&f, 0x10020, out, 8));
+  ASSERT_EQ(4, ihex_read_at(&f, 0x100, out, 4));
+  ASSERT_EQ(6, ihex_read_at(&f, 0x102, out, 6));
+  ASSERT_EQ(0, byte_diff(out, 6, "cd\0\0\0\0"));
   ASSERT_EQ(0, ihex_verify(&f));
 }
 

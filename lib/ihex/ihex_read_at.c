@@ -6,40 +6,42 @@
 size_t
 ihex_read_at(ihex_file* ihf, uint32 at, char* x, size_t n) {
   ihex_record* rec;
-  char* start = x;
-  union {
-    uint32 off32;
-    struct {
-      uint16 lo16;
-      uint16 hi16;
-    };
-  } o;
+  uint32 start = 0, base;
+  size_t i = 0, p, num;
 
-  if((rec = ihex_record_at(ihf, at, &o.off32))) {
-    uint32 p = at - o.off32;
-    uint32 end;
+  if(!(rec = ihex_record_at(ihf, at, &start)))
+    return 0;
 
-    while(rec && n > 0) {
-      size_t num = rec->length - p;
+  base = start - rec->offset;
+  p = at - start;
 
-      if(n < num)
-        num = n;
-      byte_copy(x, num, &rec->data[p]);
-      n -= num;
-      x += num;
-      end = o.off32 + rec->length;
+  for(;;) {
+    num = rec->length - p;
+
+    if(num > n - i)
+      num = n - i;
+
+    byte_copy(&x[i], num, &rec->data[p]);
+    i += num;
+    at += num;
+    p = 0;
+
+    /* the next data record, the list is circular */
+    do {
+      if(i == n || rec->link.next == &ihf->records)
+        return i;
+
       rec = (ihex_record*)rec->link.next;
+      ihex_record_base(rec, &base);
+    } while(rec->type != IHEX_DATA);
 
-      if(!rec)
-        break;
-      o.lo16 = rec->offset;
-      p = 0;
+    /* records out of order end the read, gaps read as zeros */
+    if(base + rec->offset < at)
+      return i;
 
-      while(n > 0 && end++ < o.off32) {
-        *x++ = '\0';
-        n--;
-      }
+    while(i < n && at < base + rec->offset) {
+      x[i++] = '\0';
+      at++;
     }
   }
-  return x - start;
 }

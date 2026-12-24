@@ -3,7 +3,7 @@
 int
 cb_insert(critbit_tree* cb, const void* key, size_t keylen) {
   struct critbit_node* node;
-  unsigned char* bytes = (unsigned char*)key;
+  const unsigned char* bytes = key;
   assert(cb);
   assert(key);
 
@@ -18,38 +18,33 @@ cb_insert(critbit_tree* cb, const void* key, size_t keylen) {
       void* ptr = *iter;
 
       if(decode_pointer(&ptr) == INTERNAL_NODE) {
-        int branch;
         node = (struct critbit_node*)ptr;
-        branch = (keylen <= node->byte) ? 0 : ((1 + ((bytes[node->byte] | node->mask) & 0xFF)) >> 8);
-        iter = &node->child[branch];
+        iter = &node->child[cb_direction(node, key, keylen)];
         prev = node;
       } else {
-        unsigned char *iptr, *ikey = bytes;
         void* vptr;
-        unsigned int mask, byte = 0;
-        int branch;
-        size_t len;
+        unsigned int mask;
+        size_t byte = 0, len;
         struct critbit_node* node;
 
         from_external_node(ptr, &vptr, &len);
 
-        for(iptr = vptr; byte < keylen && byte < len && *ikey == *iptr;) {
-          ++ikey;
-          ++iptr;
-          ++byte;
-        }
+        /* nothing past the end of either one is looked at */
+        while(byte < keylen && byte < len && bytes[byte] == ((unsigned char*)vptr)[byte])
+          byte++;
 
         if(byte == keylen && byte == len)
           return CB_EXISTS; /* duplicate entry */
 
         node = make_internal_node();
         node->byte = byte;
-        mask = *ikey ^ *iptr; /* these are all the bits that differ */
+        /* all the bits that differ */
+        mask = cb_symbol(key, keylen, byte) ^ cb_symbol(vptr, len, byte);
         mask |= mask >> 1;
         mask |= mask >> 2;
-        mask |= mask >> 4; /* now, every bit up to the MSB is set to 1 */
-        mask = (mask & ~(mask >> 1)) ^ 0xFF;
-        node->mask = (unsigned char)mask;
+        mask |= mask >> 4;
+        mask |= mask >> 8; /* now, every bit up to the MSB is set to 1 */
+        node->mask = (mask & ~(mask >> 1)) ^ 0x1ff;
 
         /* find the right place to insert, iff prev's crit-bit is later in
          * the string than new crit-bit */
@@ -62,8 +57,7 @@ cb_insert(critbit_tree* cb, const void* key, size_t keylen) {
               struct critbit_node* next = (struct critbit_node*)ptr;
 
               if(cb_less(next, node)) {
-                branch = ((1 + ((bytes[next->byte] | next->mask) & 0xFF)) >> 8);
-                iter = &next->child[branch];
+                iter = &next->child[cb_direction(next, key, keylen)];
               } else {
                 break;
               }
@@ -73,9 +67,13 @@ cb_insert(critbit_tree* cb, const void* key, size_t keylen) {
           }
         }
 
-        branch = ((1 + ((*ikey | node->mask) & 0xFF)) >> 8);
-        node->child[branch] = make_external_node(key, keylen);
-        node->child[1 - branch] = *iter;
+        {
+          int branch = cb_direction(node, key, keylen);
+
+          node->child[branch] = make_external_node(key, keylen);
+          node->child[1 - branch] = *iter;
+        }
+
         *iter = (void*)node;
 
         return CB_SUCCESS;
