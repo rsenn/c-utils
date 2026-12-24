@@ -69,6 +69,7 @@ typedef struct omf_file_s {
 int omf_open(omf_file*, const char* filename);
 void omf_close(omf_file*);
 
+const char* omf_check(void*, size_t);
 omf_record* omf_begin(omf_file*);
 omf_record* omf_end(omf_file*);
 omf_record* omf_next(omf_record*);
@@ -82,7 +83,7 @@ void* omf_record_begin(omf_record*);
 void* omf_record_end(omf_record*);
 void* omf_record_next(omf_record*, void* ptr);
 
-#define omf_foreach(omf, r) for((r) = omf_begin(omf); (char*)r + 2 + uint16_get(&(r)->length) < (char*)omf_end(omf); (r) = omf_next(r))
+#define omf_foreach(omf, r) for((r) = omf_begin(omf); (char*)(r) + 3 <= (char*)omf_end(omf) && (char*)(r) + 2 + uint16_get(&(r)->length) < (char*)omf_end(omf); (r) = omf_next(r))
 
 #define omf_record_foreach(rec, ptr) for((ptr) = omf_record_begin(rec); (char*)(ptr) < (char*)omf_record_end(rec); (ptr) = omf_record_next(rec, (ptr)))
 

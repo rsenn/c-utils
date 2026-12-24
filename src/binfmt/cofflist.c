@@ -52,9 +52,10 @@ coff_print_func(buffer* b, void* coff, coff_symtab_entry* fn) {
 
   coff_symtab_entry* aux = coff_index_symtab(coff, uint32_get(&fn->func.tag_index));
   coff_symtab_entry* bfef = coff_index_symtab(coff, uint32_get(&fn->func.tag_index) + 1);
-  coff_section_header* shdr = coff_get_section(coff, aux->e.scnum);
+  coff_section_header* shdr;
 
-  if(shdr == NULL)
+  /* the indexes come from the file */
+  if(aux == NULL || bfef == NULL || (shdr = coff_get_section(coff, aux->e.scnum)) == NULL)
     return;
 
   ln = coff_line_numbers(coff, shdr);
@@ -83,7 +84,13 @@ coff_print_func(buffer* b, void* coff, coff_symtab_entry* fn) {
       coff_symtab_entry* sym = coff_index_symtab(coff, p->fname);
 
       buffer_puts(b, "fname: ");
-      buffer_puts(b, coff_symbol_name(coff, sym));
+
+      if(sym == NULL)
+        buffer_puts(b, "<bad symbol index>");
+      else if(sym->e.zeroes)
+        buffer_put(b, sym->e.name, byte_chr(sym->e.name, sizeof(sym->e.name), '\0'));
+      else
+        buffer_puts(b, coff_symbol_name(coff, sym));
     }
 
     buffer_putnlflush(b);
@@ -219,6 +226,10 @@ coff_list_symbols(buffer* b, void* coff) {
 
         buffer_putnlflush(b);
       }
+
+      /* the auxiliary entries end with the table */
+      if(numaux >= range_size(&symtab) - i)
+        numaux = range_size(&symtab) - i - 1;
 
       for(j = 0; j < numaux; ++j) {
         aux = range_plus(&symtab, e, 1 + j);
@@ -372,9 +383,13 @@ main(int argc, char** argv) {
   for(; argv[unix_optind]; ++unix_optind) {
     base = (uint8*)mmap_read(argv[unix_optind], &filesize);
 
-    if(base && filesize < sizeof(coff_file_header)) {
-      errmsg_warn(argv[unix_optind], ": truncated COFF file", 0);
-      return 1;
+    if(base) {
+      const char* why;
+
+      if((why = coff_check(base, filesize))) {
+        errmsg_warn(argv[unix_optind], ": ", why, 0);
+        return 1;
+      }
     }
 
     if(base) {
@@ -398,7 +413,8 @@ main(int argc, char** argv) {
       {
         coff_opt_header* opthdr = coff_header_opt(base);
 
-        if(opthdr->magic == COFF_OPT_MAGIC_MICROCHIP_V1) {
+        if(uint16_get(&header->size_of_optional_header) >= sizeof(coff_opt_header_microchip) &&
+           opthdr->magic == COFF_OPT_MAGIC_MICROCHIP_V1) {
           coff_opt_header_microchip* opthdr_mchp = (void*)opthdr;
 
           put_value(buffer_2, "COFF_OPT_HEADER\nmagic", uint16_get(&opthdr_mchp->magic));
@@ -495,7 +511,12 @@ coff_dump_sections(uint8* base) {
   for(i = 0; i < n; i++) {
     buffer_putlong0(buffer_1, i + 1, 3);
     buffer_putspace(buffer_1);
-    buffer_putspad(buffer_1, sections[i].name, 16);
+    {
+      size_t len = byte_chr(sections[i].name, sizeof(sections[i].name), '\0');
+
+      buffer_put(buffer_1, sections[i].name, len);
+      buffer_putnspace(buffer_1, 16 - len);
+    }
     buffer_putspace(buffer_1);
     put_hex(buffer_1, uint32_get(&sections[i].physical_address));
     buffer_putspace(buffer_1);

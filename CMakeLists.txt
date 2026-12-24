@@ -1009,7 +1009,7 @@ program(impgen pe buffer byte mmap open errmsg str)
 set(list_r_SOURCES src/dirlist/dump.c src/dirlist/dump.h)
 program(list-r errmsg path strarray strlist stralloc buffer array unix dirlist arena
         array fmt open str uint64 ${LIBADVAPI32})
-program(macho32list mmap uint32)
+program(macho32list mmap uint32 buffer errmsg str)
 if(USE_LZMA)
   program(mediathek-list errmsg path stralloc buffer alloc byte fmt http tls scan
           slist str unix strarray strlist ${LIBLZMA_LIBRARY} ${TLS_LIBRARIES}

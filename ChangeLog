@@ -1,5 +1,8 @@
 2026-12-24:
 
+- cofflist, omflist, macho32list: refuse files with offsets, counts or names
+  which point outside, instead of reading there.
+- omflist: records longer than 1024 bytes are stepped over correctly.
 - eagle-to-svg: prints its usage without an input file instead of opening a
   fixed path.
 - tests: all_tests builds with -DUSE_ZLIB=OFF.

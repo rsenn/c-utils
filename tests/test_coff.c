@@ -102,7 +102,25 @@ TEST(test_coff_class_names) {
   ASSERT_EQ(1, coff_storage_class(200) == NULL);
 }
 
+/*
+ * const char* coff_check(void*, size_t);
+ */
+TEST(test_coff_check) {
+  /* no sections, no symbols */
+  static unsigned char obj[24] = {0x4c, 0x01};
+
+  ASSERT_EQ(1, coff_check(obj, 20) == 0);
+  ASSERT_EQ(1, coff_check(obj, 19) != 0);
+  obj[2] = 1; /* a section header which is not there */
+  ASSERT_EQ(1, coff_check(obj, 20) != 0);
+  obj[2] = 0;
+  obj[8] = 20; /* one symbol at offset 20 of 24 bytes */
+  obj[12] = 1;
+  ASSERT_EQ(1, coff_check(obj, sizeof(obj)) != 0);
+}
+
 #define RUN_COFF_TESTS() \
+  RUN(test_coff_check); \
   RUN(test_coff_headers); \
   RUN(test_coff_symbols); \
   RUN(test_coff_bad_string_offset); \

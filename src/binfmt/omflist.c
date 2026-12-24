@@ -120,8 +120,14 @@ main(int argc, char** argv) {
     omf_file omf;
 
     if(omf_open(&omf, argv[unix_optind])) {
+      const char* why;
       char* p;
       omf_record* r = omf_begin(&omf);
+
+      if((why = omf_check(omf.map, omf.size))) {
+        errmsg_warn(argv[unix_optind], ": ", why, 0);
+        return 1;
+      }
 
       omf_dump(buffer_1, r);
 

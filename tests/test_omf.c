@@ -68,6 +68,21 @@ make_file(void) {
 }
 
 /*
+ * const char* omf_check(void*, size_t);
+ */
+TEST(test_omf_check) {
+  /* THEADR "a", LNAMES "CODE", MODEND */
+  static unsigned char obj[] = {0x80, 3, 0, 1, 'a', 0, 0x96, 6, 0, 4, 'C', 'O', 'D', 'E', 0, 0x8a, 2, 0, 0, 0};
+
+  ASSERT_EQ(1, omf_check(obj, sizeof(obj)) == 0);
+  ASSERT_EQ(1, omf_check(obj, sizeof(obj) - 1) != 0);
+  ASSERT_EQ(1, omf_check(obj + 6, sizeof(obj) - 6) != 0);
+  obj[9] = 200; /* a name longer than its record */
+  ASSERT_EQ(1, omf_check(obj, sizeof(obj)) != 0);
+  obj[9] = 4;
+}
+
+/*
  * int omf_open(omf_file*, const char*); omf_begin, omf_end, omf_next, omf_data, omf_name,
  * void omf_close(omf_file*)
  */
@@ -153,6 +168,7 @@ TEST(test_omf_names_and_iteration) {
 }
 
 #define RUN_OMF_TESTS() \
+  RUN(test_omf_check); \
   RUN(test_omf_records); \
   RUN(test_omf_names_and_iteration)
 

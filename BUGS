@@ -30,11 +30,6 @@
 - eagle-tools-are-scratch-quality: `eagle-init-brd` and the other `eagle`
   tools have no usage text and no tests.
 
-- `cofflist`, `omflist`, `macho32list` have no format validator: `elf_check` and
-  `pe_check` stand in front of the ELF and PE tools, the other three formats
-  are read with offsets taken from the file. `macho32list` bounds only the load
-  commands.
-
 - `http.key` stays in the git history: the RSA key and the expired certificate
   (subject starlottery, 2019) were removed from the tree and are still in older
   commits. They protected nothing, but a history rewrite or a note is due.

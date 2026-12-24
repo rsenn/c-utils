@@ -10,6 +10,7 @@
 extern "C" {
 #endif
 
+#include "typedefs.h"
 #include "uint8.h"
 #include "uint16.h"
 #include "uint32.h"
@@ -302,6 +303,7 @@ const char* coff_sclass_name(uint8);
 const char* coff_storage_class(uint8);
 const char* coff_symbol_name(void*, coff_symtab_entry* sym);
 range coff_symbol_table(void*);
+const char* coff_check(void*, size_t);
 
 #define COFF_TYPE(coff) ((coff_type) * (uint16*)coff_header_opt((coff)))
 #define COFF_FIELD_OFFSET(type, field) ((size_t)(uint8*)&(((type*)0)->field))
