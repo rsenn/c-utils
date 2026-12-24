@@ -3140,7 +3140,7 @@ import_mplabx(int* argcp, char** argv) {
         stralloc_init(&inc);
         stralloc_copys(&inc, "-I");
 
-        if(str_diff(dir.s, ".") && v[0] != '/') {
+        if(str_diff(dir.s, ".") && !path_isabs(v, n)) {
           stralloc_cats(&inc, dir.s);
           stralloc_catc(&inc, '/');
         }

@@ -1084,7 +1084,7 @@ program(nscache dns path errmsg array stralloc alloc env byte uint16
 program(crc errmsg buffer mmap open ${ZLIB_LIBRARY})
 program(cmake-run errmsg env buffer path strarray strlist stralloc fmt)
 
-program(jsonpp json errmsg charbuf unix)
+program(jsonpp json errmsg charbuf unix path)
 program(xml2json json xml charbuf errmsg unix)
 program(xml2moon xml charbuf textcode errmsg)
 program(strip-comments errmsg env charbuf buffer path strarray strlist

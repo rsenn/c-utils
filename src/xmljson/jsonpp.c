@@ -5,6 +5,7 @@
 #include "../../lib/fmt.h"
 #include "../../lib/errmsg.h"
 #include "../../lib/str.h"
+#include "../../lib/path.h"
 #include "../../lib/scan.h"
 #include "../../lib/unix.h"
 
@@ -221,9 +222,10 @@ main(int argc, char* argv[]) {
 
     if(in_place) {
       const char tmpl[] = ".tmpXXXXXX";
-      out_file = alloc(str_len(in_file) + str_len(tmpl));
+      size_t n = path_extoff(in_file, str_len(in_file));
 
-      str_copy(&out_file[str_copyn(out_file, in_file, str_rchr(in_file, '.'))], tmpl);
+      out_file = alloc(n + sizeof(tmpl));
+      str_copy(&out_file[str_copyn(out_file, in_file, n)], tmpl);
 
       out_fd = open_temp(&out_file);
     } else if(out_file) {

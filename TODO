@@ -34,20 +34,6 @@ TODO
     src/genmakefile/is.h
     src/genmakefile/sources.c
 
-  Extension searches, use path_extoff:
-    list-r.c
-    sln.c
-    nscache.c
-    jsonpp.c
-    cpre.c
-    mediathek-parser.c
-    compiler-wrapper.c
-    examples/httpd.c
-    src/genmakefile/generate.c
-    src/genmakefile/is.h
-    src/genmakefile/sources.c
-    src/genmakefile/path.c
-
   Joining with a literal slash or PATHSEP_C, use path_cat_sa:
     pkgcfg.c
     list-r.c
@@ -67,14 +53,13 @@ TODO
     lib/dir/dir_time.c
     lib/dir/dir_path.c
 
-  Absolute path and drive letter tests, use path_isabs:
-    genmakefile.c line 251
-    ntldd.c
-    pathtool.c line 539
-    exe-wrap.c line 74
-    lib/cpp/cpp_search_include.c line 24
-    lib/unix/glob.c
-    ftpcopy.c and ftpls.c handle URL paths and may not belong here
+  The extension searches and absolute path tests of the survey are done or
+  are no such thing: domain labels, list separators guessed from a drive
+  letter, and drive letter rewriting.
+
+  str_basename and path_basename_s differ: for a path with a trailing slash
+  the first gives an empty string, the second the last name. Check each
+  caller before replacing one with the other.
 
   Splitting of PATH style lists, use PATH_LIST_FOREACH:
     msys-shell.c

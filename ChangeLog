@@ -1,5 +1,8 @@
 2026-12-24:
 
+- jsonpp: fixed -i for a file without an extension below a directory with a
+  dot; cpre: fixed the object name of -M there; httpd: the same for the mime
+  type.
 - headers: fixed stralloc_catm, buffer_putm, strlist_pushm, fmt_strm, carp
   and die with several arguments under bcc32c.
 - genmakefile: the makefiles for the Borland compilers leave out the units

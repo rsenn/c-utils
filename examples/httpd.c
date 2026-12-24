@@ -7,6 +7,7 @@
 #include "../lib/fmt.h"
 #include "../lib/iob.h"
 #include "../lib/str.h"
+#include "../lib/path.h"
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -111,7 +112,7 @@ static struct mimeentry {
 
 const char*
 mimetype(const char* filename) {
-  int i, e = str_rchr(filename, '.');
+  int i, e = path_extoff(filename, str_len(filename));
 
   if(filename[e] == 0)
     return "text/plain";

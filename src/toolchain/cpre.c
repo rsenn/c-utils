@@ -178,7 +178,7 @@ main(int argc, char** argv) {
   if(show_deps) {
     char** inc;
 
-    buffer_put(buffer_1, fn, str_rchr(fn, '.'));
+    buffer_put(buffer_1, fn, path_extoff(fn, str_len(fn)));
     buffer_puts(buffer_1, ".o: ");
     buffer_puts(buffer_1, fn);
 
