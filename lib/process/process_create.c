@@ -15,10 +15,7 @@
 #include <io.h>
 #else
 #include <unistd.h>
-#endif
-
-#if POSIX_SPAWN
-#include <spawn.h>
+#include <fcntl.h>
 #endif
 
 #if WINDOWS_NATIVE
@@ -74,32 +71,7 @@ process_create(const char* filename, char* const argv[], fd_type std[3], const c
     fds[1] = 1;
     fds[2] = 2;
   }
-#if POSIX_SPAWN
-  {
-    posix_spawn_file_actions_t actions;
-    posix_spawnattr_t attr;
-
-    posix_spawnattr_setflags(&attr, 0);
-
-    if(std) {
-      posix_spawn_file_actions_init(&actions);
-      posix_spawn_file_actions_adddup2(&actions, std[0], 0);
-      posix_spawn_file_actions_adddup2(&actions, std[1], 1);
-      posix_spawn_file_actions_adddup2(&actions, std[2], 2);
-    }
-
-    if(posix_spawnp(&pid, filename, std ? &actions : 0, &attr, argv, NULL)) {
-      errmsg_warnsys("execvpe error: ", 0);
-      exit(1);
-    }
-  }
-
-#ifdef DEBUG_OUTPUT_
-  buffer_putm_internal(buffer_2, "Spawned '", filename, "' PID = ", NULL);
-  buffer_putlong(buffer_2, pid);
-  buffer_putsflush(buffer_2, "\n");
-#endif
-#elif WINDOWS_NATIVE
+#if WINDOWS_NATIVE
   {
     size_t i;
     int status;
@@ -173,20 +145,32 @@ process_create(const char* filename, char* const argv[], fd_type std[3], const c
     }
   }
 #else
-  {
-    if((pid = fork()) == 0) {
-      for(fd_type i = 0; i <= 2; ++i) {
-        if(fds[i] != i) {
-          dup2(fds[i], i);
-          close(fds[i]);
-        }
-      }
+  if((pid = fork()) == 0) {
+    int i;
 
-      if(execvp(filename, (char* const*)argv) == -1)
-        errmsg_warn("execve failed: ", 0);
-    
-      exit(127);
+    /* a source below 3 is moved away first, the dup2() of another one would
+     * overwrite it */
+    for(i = 0; i < 3; i++)
+      if(fds[i] != i && fds[i] < 3)
+        fds[i] = fcntl(fds[i], F_DUPFD, 3);
+
+    for(i = 0; i < 3; i++)
+      if(fds[i] != i && dup2(fds[i], i) == -1)
+        _exit(127);
+
+    /* only now, one descriptor may serve for several of the three */
+    for(i = 0; i < 3; i++)
+      if(fds[i] > 2)
+        close(fds[i]);
+
+    if(cwd && chdir(cwd) == -1) {
+      errmsg_warnsys("chdir ", cwd, ": ", 0);
+      _exit(127);
     }
+
+    execvp(filename, argv);
+    errmsg_warnsys("execvp ", filename, ": ", 0);
+    _exit(127);
   }
 #endif
   return pid;

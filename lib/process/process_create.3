@@ -21,6 +21,9 @@ array (stdin, stdout, stderr), and working directory can be set using
 .Fa cwd .
 .Sh RETURN VALUES
 Returns the process ID (PID) of the newly created process on success, or -1 on failure.
+On POSIX systems the program is searched in PATH; if it or
+.Fa cwd
+cannot be used the child exits with status 127.
 .Sh SEE ALSO
 .Xr process_wait 3 ,
 .Xr process_executable 3

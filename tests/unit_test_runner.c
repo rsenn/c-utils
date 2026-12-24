@@ -30,6 +30,7 @@ TESTS(unix);
 TESTS(socket);
 TESTS(mmap);
 TESTS(env);
+TESTS(process);
 TESTS(pathmap);
 TESTS(safemult);
 TESTS(open);
@@ -110,6 +111,7 @@ START() {
 #endif
 #if !WINDOWS_NATIVE
   EXEC(env);
+  EXEC(process);
 #endif
   EXEC(pathmap);
   EXEC(safemult);

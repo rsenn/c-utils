@@ -1,5 +1,7 @@
 2026-12-24:
 
+- process_create: cwd is used on POSIX too, one descriptor can serve for
+  several of stdin, stdout and stderr.
 - http: a large request body over TLS is sent completely; the upload stopped
   when the server sent something first, as TLS 1.3 servers do (copenai and
   cgemini with a long prompt hung).
