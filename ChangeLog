@@ -1,5 +1,6 @@
 2026-12-24:
 
+- dnsq, dnsqr, dnstrace: build again and are part of the programs.
 - mediathek-list: fixed garbage appended to the last field of a record.
 - buffer: buffer_get_token finds a delimiter which is the last buffered byte.
 - cpp: a source whose last line is a directive without a newline no longer

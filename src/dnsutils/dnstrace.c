@@ -13,8 +13,11 @@
 #include "../../lib/iopause.h"
 #include "../../lib/alloc.h"
 #include "dnsopt.h"
+#include "dnsprint.h"
+#include "../../lib/array.h"
 #include "../../lib/dns.h"
 #include <errno.h>
+#include <string.h>
 
 #define FATAL "dnstrace: fatal: "
 
@@ -87,39 +90,28 @@ resolve(char* q, char qtype[2], char ip[16]) {
   return 0;
 }
 
+#define AT(a, type, i) (((type*)array_start(&(a)))[i])
+
 struct address {
   char* owner;
   char ip[16];
 };
 
-GEN_ALLOC_typedef(address_alloc, struct address, s, len, a)
-    GEN_ALLOC_readyplus(address_alloc, struct address, s, len, a, i, n, x, 30, address_alloc_readyplus)
-        GEN_ALLOC_append(
-            address_alloc, struct address, s, len, a, i, n, x, 30, address_alloc_readyplus, address_alloc_append)
-
-            static address_alloc address;
+static array address; /* of struct address */
 
 struct ns {
   char* owner;
   char* ns;
 };
 
-GEN_ALLOC_typedef(ns_alloc, struct ns, s, len, a)
-    GEN_ALLOC_readyplus(ns_alloc, struct ns, s, len, a, i, n, x, 30, ns_alloc_readyplus)
-        GEN_ALLOC_append(ns_alloc, struct ns, s, len, a, i, n, x, 30, ns_alloc_readyplus, ns_alloc_append)
-
-            static ns_alloc ns;
+static array ns; /* of struct ns */
 
 struct query {
   char* owner;
   char type[2];
 };
 
-GEN_ALLOC_typedef(query_alloc, struct query, s, len, a)
-    GEN_ALLOC_readyplus(query_alloc, struct query, s, len, a, i, n, x, 30, query_alloc_readyplus)
-        GEN_ALLOC_append(query_alloc, struct query, s, len, a, i, n, x, 30, query_alloc_readyplus, query_alloc_append)
-
-            static query_alloc query;
+static array query; /* of struct query */
 
 struct qt {
   char* owner;
@@ -128,11 +120,36 @@ struct qt {
   char ip[16];
 };
 
-GEN_ALLOC_typedef(qt_alloc, struct qt, s, len, a)
-    GEN_ALLOC_readyplus(qt_alloc, struct qt, s, len, a, i, n, x, 30, qt_alloc_readyplus)
-        GEN_ALLOC_append(qt_alloc, struct qt, s, len, a, i, n, x, 30, qt_alloc_readyplus, qt_alloc_append)
+static array qt; /* of struct qt */
 
-            static qt_alloc qt;
+/* the number of bytes of the address in a name such as 1.2.3.4, -1 if it is
+   none */
+static int
+dd(const char* q, char ip[4]) {
+  int j;
+
+  for(j = 0; j < 4 && *q; j++) {
+    unsigned int x = 0, i;
+
+    if(*q > 3)
+      return -1;
+
+    for(i = 1; i <= (unsigned int)*q; i++) {
+      if(q[i] < '0' || q[i] > '9')
+        return -1;
+
+      x = x * 10 + (q[i] - '0');
+    }
+
+    if(x > 255)
+      return -1;
+
+    ip[j] = x;
+    q += 1 + *q;
+  }
+
+  return *q ? -1 : j;
+}
 
 void
 qt_add(const char* q, const char type[2], const char* control, const char ip[16]) {
@@ -143,15 +160,15 @@ qt_add(const char* q, const char type[2], const char* control, const char ip[16]
     return; /* don't ask the roots about
                our artificial . host */
 
-  for(i = 0; i < qt.len; ++i)
+  for(i = 0; i < (int)array_length(&qt, sizeof(struct qt)); ++i)
 
-    if(dns_domain_equal(qt.s[i].owner, q))
+    if(dns_domain_equal(AT(qt, struct qt, i).owner, q))
 
-      if(dns_domain_equal(qt.s[i].control, control))
+      if(dns_domain_equal(AT(qt, struct qt, i).control, control))
 
-        if(byte_equal(qt.s[i].type, 2, type))
+        if(byte_equal(AT(qt, struct qt, i).type, 2, type))
 
-          if(byte_equal(qt.s[i].ip, 16, ip))
+          if(byte_equal(AT(qt, struct qt, i).ip, 16, ip))
             return;
 
   byte_zero(&x, sizeof x);
@@ -164,7 +181,9 @@ qt_add(const char* q, const char type[2], const char* control, const char ip[16]
   byte_copy(x.type, 2, type);
   byte_copy(x.ip, 16, ip);
 
-  if(!qt_alloc_append(&qt, &x))
+  array_catb(&qt, &x, sizeof(x));
+
+  if(array_failed(&qt))
     nomem();
 }
 
@@ -174,11 +193,11 @@ query_add(const char* owner, const char type[2]) {
   int i;
   int j;
 
-  for(i = 0; i < query.len; ++i)
+  for(i = 0; i < (int)array_length(&query, sizeof(struct query)); ++i)
 
-    if(dns_domain_equal(query.s[i].owner, owner))
+    if(dns_domain_equal(AT(query, struct query, i).owner, owner))
 
-      if(byte_equal(query.s[i].type, 2, type))
+      if(byte_equal(AT(query, struct query, i).type, 2, type))
         return;
 
   byte_zero(&x, sizeof x);
@@ -187,17 +206,19 @@ query_add(const char* owner, const char type[2]) {
     nomem();
   byte_copy(x.type, 2, type);
 
-  if(!query_alloc_append(&query, &x))
+  array_catb(&query, &x, sizeof(x));
+
+  if(array_failed(&query))
     nomem();
 
-  for(i = 0; i < ns.len; ++i)
+  for(i = 0; i < (int)array_length(&ns, sizeof(struct ns)); ++i)
 
-    if(dns_domain_suffix(owner, ns.s[i].owner))
+    if(dns_domain_suffix(owner, AT(ns, struct ns, i).owner))
 
-      for(j = 0; j < address.len; ++j)
+      for(j = 0; j < (int)array_length(&address, sizeof(struct address)); ++j)
 
-        if(dns_domain_equal(ns.s[i].ns, address.s[j].owner))
-          qt_add(owner, type, ns.s[i].owner, address.s[j].ip);
+        if(dns_domain_equal(AT(ns, struct ns, i).ns, AT(address, struct address, j).owner))
+          qt_add(owner, type, AT(ns, struct ns, i).owner, AT(address, struct address, j).ip);
 }
 
 void
@@ -213,11 +234,11 @@ ns_add(const char* owner, const char* server) {
   printdomain(server);
   buffer_puts(buffer_1, "\n");
 
-  for(i = 0; i < ns.len; ++i)
+  for(i = 0; i < (int)array_length(&ns, sizeof(struct ns)); ++i)
 
-    if(dns_domain_equal(ns.s[i].owner, owner))
+    if(dns_domain_equal(AT(ns, struct ns, i).owner, owner))
 
-      if(dns_domain_equal(ns.s[i].ns, server))
+      if(dns_domain_equal(AT(ns, struct ns, i).ns, server))
         return;
 
   query_add(server, DNS_T_A);
@@ -230,17 +251,19 @@ ns_add(const char* owner, const char* server) {
   if(!dns_domain_copy(&x.ns, server))
     nomem();
 
-  if(!ns_alloc_append(&ns, &x))
+  array_catb(&ns, &x, sizeof(x));
+
+  if(array_failed(&ns))
     nomem();
 
-  for(i = 0; i < query.len; ++i)
+  for(i = 0; i < (int)array_length(&query, sizeof(struct query)); ++i)
 
-    if(dns_domain_suffix(query.s[i].owner, owner))
+    if(dns_domain_suffix(AT(query, struct query, i).owner, owner))
 
-      for(j = 0; j < address.len; ++j)
+      for(j = 0; j < (int)array_length(&address, sizeof(struct address)); ++j)
 
-        if(dns_domain_equal(server, address.s[j].owner))
-          qt_add(query.s[i].owner, query.s[i].type, owner, address.s[j].ip);
+        if(dns_domain_equal(server, AT(address, struct address, j).owner))
+          qt_add(AT(query, struct query, i).owner, AT(query, struct query, i).type, owner, AT(address, struct address, j).ip);
 }
 
 void
@@ -260,11 +283,11 @@ address_add(const char* owner, const char ip[16]) {
     buffer_put(buffer_1, ipstr, fmt_ip6(ipstr, ip));
   buffer_puts(buffer_1, "\n");
 
-  for(i = 0; i < address.len; ++i)
+  for(i = 0; i < (int)array_length(&address, sizeof(struct address)); ++i)
 
-    if(dns_domain_equal(address.s[i].owner, owner))
+    if(dns_domain_equal(AT(address, struct address, i).owner, owner))
 
-      if(byte_equal(address.s[i].ip, 16, ip))
+      if(byte_equal(AT(address, struct address, i).ip, 16, ip))
         return;
 
   byte_zero(&x, sizeof x);
@@ -273,17 +296,19 @@ address_add(const char* owner, const char ip[16]) {
     nomem();
   byte_copy(x.ip, 16, ip);
 
-  if(!address_alloc_append(&address, &x))
+  array_catb(&address, &x, sizeof(x));
+
+  if(array_failed(&address))
     nomem();
 
-  for(i = 0; i < ns.len; ++i)
+  for(i = 0; i < (int)array_length(&ns, sizeof(struct ns)); ++i)
 
-    if(dns_domain_equal(ns.s[i].ns, owner))
+    if(dns_domain_equal(AT(ns, struct ns, i).ns, owner))
 
-      for(j = 0; j < query.len; ++j)
+      for(j = 0; j < (int)array_length(&query, sizeof(struct query)); ++j)
 
-        if(dns_domain_suffix(query.s[j].owner, ns.s[i].owner))
-          qt_add(query.s[j].owner, query.s[j].type, ns.s[i].owner, ip);
+        if(dns_domain_suffix(AT(query, struct query, j).owner, AT(ns, struct ns, i).owner))
+          qt_add(AT(query, struct query, j).owner, AT(query, struct query, j).type, AT(ns, struct ns, i).owner, ip);
 }
 
 char seed[128];
@@ -333,7 +358,7 @@ parsepacket(const char* buf, unsigned int len, const char* d, const char dtype[2
   rcode = header[3] & 15;
 
   if(rcode && (rcode != 3)) {
-    errno = error_proto;
+    errno = EPROTO;
     goto DIE;
   } /* impossible */
 
@@ -503,21 +528,15 @@ main(int argc, char** argv) {
   dns_random_init(seed);
   argv += dnsopt_parse(argc, argv, "type name server...") - 1;
 
+  /* these queries go to servers named here, this only reads DNSCACHEPORT */
+  {
+    char unused[256];
+
+    dns_resolvconfip(unused);
+  }
+
   if(!stralloc_copys(&querystr, "0:.:.:start:"))
     nomem();
-
-  if(!address_alloc_readyplus(&address, 1))
-    nomem();
-
-  if(!query_alloc_readyplus(&query, 1))
-    nomem();
-
-  if(!ns_alloc_readyplus(&ns, 1))
-    nomem();
-
-  if(!qt_alloc_readyplus(&qt, 1))
-    nomem();
-
   if(!*argv)
     usage();
 
@@ -547,15 +566,15 @@ main(int argc, char** argv) {
       address_add("", out.s + i);
   }
 
-  for(i = 0; i < qt.len; ++i) {
-    if(!dns_domain_copy(&q, qt.s[i].owner))
+  for(i = 0; i < (int)array_length(&qt, sizeof(struct qt)); ++i) {
+    if(!dns_domain_copy(&q, AT(qt, struct qt, i).owner))
       nomem();
-    control = qt.s[i].control;
+    control = AT(qt, struct qt, i).control;
 
     if(!dns_domain_suffix(q, control))
       continue;
-    byte_copy(type, 2, qt.s[i].type);
-    byte_copy(ip, 16, qt.s[i].ip);
+    byte_copy(type, 2, AT(qt, struct qt, i).type);
+    byte_copy(ip, 16, AT(qt, struct qt, i).ip);
 
     if(!stralloc_copys(&querystr, ""))
       nomem();
@@ -604,10 +623,12 @@ main(int argc, char** argv) {
     if(dns_domain_equal(q, "\011localhost\0")) {
       buffer_put(buffer_1, querystr.s, querystr.len);
       buffer_puts(buffer_1, "ALERT:some caches do not handle localhost internally\n");
-      address_add(q, "\177\0\0\1");
+      address_add(q, "\0\0\0\0\0\0\0\0\0\0\377\377\177\0\0\1");
     }
 
-    if(dd(q, "", ip) == 4) {
+    byte_copy(ip, 12, V4mappedprefix);
+
+    if(dd(q, ip + 12) == 4) {
       buffer_put(buffer_1, querystr.s, querystr.len);
       buffer_puts(buffer_1, "ALERT:some caches do not handle IP addresses internally\n");
       address_add(q, ip);

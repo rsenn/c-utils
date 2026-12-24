@@ -12,11 +12,6 @@
   unless `genmakefile` is ever used as a long-lived/embedded library
   rather than a one-shot CLI.
 
-- dnsq-dnsqr-dnstrace-do-not-compile: `dnsq.c`, `dnsqr.c` and `dnstrace.c` fail to compile
-  (the `X(...)` macro uses at file scope, e.g. `dnsq.c:72`, `d` undeclared at `dnsq.c:145`,
-  `dnstrace.c:98`), which is why their `program()` lines in `CMakeLists.txt` are commented
-  out. They call `dnsopt_parse` already, but this was never built or run.
-
 - redir-does-not-compile: `src/tcp/redir.c` (the imported redir 2.2 tool) needs a port to
   the lib primitives before it builds: `struct option` is unknown (use `struct
   unix_longopt`), `inet_ntoa` is undeclared and line 740 does not parse. Its `program()`

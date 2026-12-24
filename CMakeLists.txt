@@ -980,9 +980,9 @@ program(dnsip6 dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errms
 program(dnsip6q dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
 program(dnsipq dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
 program(dnsmx dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
-#[[program(dnsq dns src/dnsutils/dnsopt.c unix env scan str case stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
-program(dnsqr dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})]]
-# program(dnstrace dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
+program(dnsq dns src/dnsutils/dnsopt.c src/dnsutils/dnsprint.c unix env scan str case stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
+program(dnsqr dns src/dnsutils/dnsopt.c src/dnsutils/dnsprint.c unix env scan str case stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
+program(dnstrace dns src/dnsutils/dnsopt.c src/dnsutils/dnsprint.c array unix env scan str case stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
 program(dnstxt dns src/dnsutils/dnsopt.c unix env scan str stralloc buffer errmsg socket ${LIBIPHLPAPI} ${LIBMSWSOCK})
 
 program(eagle-gen-cmds xml stralloc buffer strarray array byte cb cbmap errmsg

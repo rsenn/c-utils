@@ -84,7 +84,7 @@ dd(const char* q, const char* base, char ip[16], bool ip6) {
     ip[j] = x;
     q += 4;
   }
-  return -1;
+  return dns_domain_equal(q, base) ? iplen : -1;
 }
 
 void
