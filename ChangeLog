@@ -1,5 +1,9 @@
 2026-12-24:
 
+- genmakefile: a build log with only compile commands, or with a different
+  prefix on each line, is read; a link of a single object produces its rule,
+  also with a compiler which is not installed; large logs are read much
+  faster.
 - dnsip and the other dns tools: ask all names and @servers at the same time.
 - added a CI workflow: man pages, warnings in the clean files, unit tests
   under AddressSanitizer and a scaling check.

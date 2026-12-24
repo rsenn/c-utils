@@ -225,7 +225,23 @@ input_process_command(stralloc* cmd, int argc, char* argv[], const char* file, s
     }
   }
 
+  /* a compiler which is not installed here still links: -o and an object */
+  {
+    bool output = false, object = false;
+
+    for(i = 0; i < argc; i++) {
+      if(str_start(argv[i], "-o"))
+        output = true;
+      else if(is_object_b(argv[i], str_len(argv[i])))
+        object = true;
+    }
+
+    if(output && object)
+      link = 2;
+  }
+
   if(compile || link || lib) {
+    link = 0;
   } else if(!is_command_b(cmd->s, cmd->len)) {
     return 0;
   }
@@ -489,7 +505,8 @@ input_process_command(stralloc* cmd, int argc, char* argv[], const char* file, s
       objects++;
 
       if(!compile && !lib) {
-        if(objects > 1) {
+        /* a single object is linked when -o names a program */
+        if(objects > 1 || (out.len && !is_object_b(out.s, str_len(out.s)))) {
           compile = 0;
           link = 1;
           break;
@@ -1266,14 +1283,28 @@ input_process_rules(target* all) {
  */
 static bool
 input_word_is_command(const char* x, size_t n) {
+  /* a search along PATH costs hundreds of system calls, and a log repeats
+   * its words; a word with a slash is a single look, relative to the
+   * directory the log is in at that moment */
+  static set_t found = SET(), missing = SET();
+  bool search = byte_chr(x, n, '/') == n;
   stralloc tmp;
   bool ret;
+
+  if(search && set_has(&found, x, n))
+    return true;
+
+  if(search && set_has(&missing, x, n))
+    return false;
 
   stralloc_init(&tmp);
   stralloc_copyb(&tmp, x, n);
   stralloc_nul(&tmp);
   ret = is_command_b(tmp.s, tmp.len) != 0;
   stralloc_free(&tmp);
+
+  if(search)
+    set_add(ret ? &found : &missing, x, n);
 
   return ret;
 }
@@ -1554,7 +1585,8 @@ input_detect_prefix_pattern(const char* x, size_t n, stralloc* out) {
     size_t len = byte_trimr(p, i, "\r\n", 2);
 
     if(len > 0 && !input_line_skip_uninteresting(p, len)) {
-      size_t split = input_find_command_start(p, len);
+      /* once the pattern is confirmed it gives the split, no search needed */
+      size_t split = validated ? input_match_prefix_pattern(out->s, out->len, p, len) : input_find_command_start(p, len);
 
       if(split != (size_t)-1) {
         line_shape_t shape;
@@ -1592,6 +1624,43 @@ input_detect_prefix_pattern(const char* x, size_t n, stralloc* out) {
 }
 
 /**
+ * @brief      The split of a single line which the pattern of the file does
+ *             not fit: where a compile or link command starts, behind words
+ *             none of which is a flag. So a command of a compiler which is
+ *             not installed here keeps all its arguments.
+ *
+ * @param[in]  x    Line
+ * @param[in]  n    Line length
+ *
+ * @return     Offset of the command, 0 to take the line as it is
+ */
+static size_t
+input_line_split(const char* x, size_t n) {
+  size_t split, i = 0;
+  line_shape_t shape;
+
+  split = input_find_command_start(x, n);
+
+  if(split == (size_t)-1)
+    return 0;
+
+  input_line_classify(x + split, n - split, &shape);
+
+  if(!shape.has_source && !shape.has_object_or_lib)
+    return 0;
+
+  while(i < split) {
+    i += scan_whitenskip_escaped(x + i, split - i);
+
+    if(i < split && x[i] == '-')
+      return 0;
+
+    i += scan_nonwhitenskip_escaped(x + i, split - i);
+  }
+  return split;
+}
+
+/**
  * @brief      Process commands from file
  *
  * @param[in]  infile  Input file
@@ -1611,6 +1680,9 @@ input_process_file(const char* infile, target* all) {
   strlist_nul(&dirs.this);
 
   if((x = mmap_read(infile, &n))) {
+    const char* map = x;
+    size_t size = n;
+
     /* figure out, from the file's own content, whether its lines
      * carry a decoration prefix in front of the actual argument list
      * and if so what shape it follows -- then process the file for
@@ -1669,6 +1741,9 @@ input_process_file(const char* infile, target* all) {
             }
           }
 
+          if(!skip)
+            skip = input_line_split(x, len);
+
           if((ret = input_process_line(x + skip, len - skip, infile, line)) < 0)
             break;
         }
@@ -1679,7 +1754,7 @@ input_process_file(const char* infile, target* all) {
       line += ln;
     }
 
-    mmap_unmap(x, n);
+    mmap_unmap(map, size);
     stralloc_free(&prefix_pattern);
   }
 

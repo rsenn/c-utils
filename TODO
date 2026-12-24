@@ -1,33 +1,6 @@
 TODO
 ====
 
-- input-c-prefix-detection-more-coverage:
-  The decoration prefix detection in src/genmakefile/input.c lets the
-  lines of an --infile carry an arbitrary prefix in front of the real
-  command, such as shell trace markers or logging shim banners. The shape
-  of the decoration is detected from the file itself instead of being
-  hardcoded. It was committed after smoke tests with four samples of one
-  rule each: undecorated, a timestamp and pid style prefix, a set -x style
-  "+ " prefix, and one that deliberately ends in a lone backslash without a
-  newline. All four produced identical rules and none hung under a 2GB
-  ulimit -v.
-
-  Still worth covering is messier real world decoration: log entries that
-  wrap over several lines, decoration containing characters that look like
-  flags or paths, and a file without any compile and link pair, where the
-  pattern is never confirmed. It is also open whether the is_command_b
-  call made for every token on every line is a performance problem on
-  large input files.
-
-  Functions involved:
-    input_word_is_command
-    input_find_command_start
-    input_build_prefix_pattern
-    input_match_prefix_pattern
-    input_line_classify
-    input_detect_prefix_pattern
-    input_process_file
-
 - path-lib-adopt-remaining:
   A survey of 2026-10-17 found much hand rolled path handling that does not
   use lib/path.h yet. The functions path_isname, path_isrel, path_parentlen,
@@ -289,4 +262,15 @@ them with -v when porting a foreign project. Details in
   stralloc, strlist, cpp and textcode. tests/check-manpages.py -v lists them
   among the pages without a prototype. It compares the pages which have one
   with the headers and finds no difference in them; keep it that way.
+
+- genmakefile-many-rules-quadratic:
+  Reading a build log is quadratic in the number of rules it produces:
+  rule_new_sa searches the targets one after another. 4000 compile lines
+  take about a second, 20000 take 37 seconds. A hash map from the name to
+  the rule would fix it.
+
+- genmakefile-infile-wrapped-decoration:
+  An --infile whose logger repeats its prefix on the continuation lines of
+  a wrapped command keeps that prefix in the middle of the command. No such
+  log has been seen yet.
 
