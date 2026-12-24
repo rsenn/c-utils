@@ -43,5 +43,9 @@ int llm_stream_chunk(llm_stream* s, const char* x, size_t n, int escape, int use
 int llm_stream_open(llm_stream* s, const char* url);
 int llm_stream_run(llm_stream* s);
 void llm_stream_close(llm_stream* s);
+/* for a conversation: set h.keepalive before the first llm_stream_open of a
+ * stream which is all zero, the connection then serves the next requests until
+ * this ends it */
+void llm_stream_disconnect(llm_stream* s);
 
 #endif /* defined LLMSTREAM_H */

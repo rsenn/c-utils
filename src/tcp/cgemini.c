@@ -203,6 +203,11 @@ session(buffer* in, buffer* out) {
   stralloc_init(&msg);
   stralloc_zero(&history);
 
+  /* the turns share one connection */
+  http_init(&stream.h, 0, 0);
+  stream.h.version = 11;
+  stream.h.keepalive = 1;
+
   for(;;) {
     int failed;
 
@@ -242,6 +247,7 @@ session(buffer* in, buffer* out) {
       buffer_putsflush(out, failed ? CAN : EOT);
   }
 
+  llm_stream_disconnect(&stream);
   stralloc_free(&msg);
 }
 

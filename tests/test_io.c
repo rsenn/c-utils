@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
+#include <time.h>
 #include "../lib/iopause.h"
 
 /*
@@ -413,6 +414,42 @@ TEST(test_iopause) {
   close(p[1]);
 }
 
+/* asking again for a descriptor which is known to be writable must not wait
+ * for an event of the kernel, which is not asked for one */
+TEST(test_io_wantwrite_known_writable) {
+  int64 sv[2], fd;
+  int found = 0;
+  time_t start;
+
+  ASSERT_NE(0, io_socketpair(sv));
+  ASSERT_NE(0, io_fd(sv[0]));
+
+  /* learn that it is writable, but turn to reading instead */
+  io_wantwrite(sv[0]);
+  io_waituntil2(1000);
+  io_dontwantwrite(sv[0]);
+  io_wantread(sv[0]);
+
+  while(io_canwrite() != -1) {
+  }
+
+  io_waituntil2(10);
+
+  io_wantwrite(sv[0]);
+  start = time(0);
+  io_waituntil2(5000);
+  ASSERT_EQ(1, time(0) - start < 3);
+
+  while((fd = io_canwrite()) != -1)
+    if(fd == sv[0])
+      found = 1;
+
+  ASSERT_EQ(1, found);
+
+  io_close(sv[0]);
+  close(sv[1]);
+}
+
 #define RUN_IO_TESTS() \
   RUN(test_io_dup_flags_wait); \
   RUN(test_io_sendfile_mmapwritefile); \
@@ -428,6 +465,7 @@ TEST(test_iopause) {
   RUN(test_io_cookie); \
   RUN(test_io_timeout); \
   RUN(test_io_eagain); \
-  RUN(test_io_file_open_variants)
+  RUN(test_io_file_open_variants); \
+  RUN(test_io_wantwrite_known_writable)
 
 TESTS(io) { RUN_IO_TESTS(); }

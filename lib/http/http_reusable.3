@@ -1,0 +1,30 @@
+.Dd December 24, 2026
+.Dt HTTP_REUSABLE 3
+.Os
+.Sh NAME
+.Nm http_reusable
+.Nd tell whether a connection can serve the next request
+.Sh SYNOPSIS
+.In http.h
+.Ft int
+.Fn http_reusable "http *h"
+.Sh DESCRIPTION
+With
+.Va h->keepalive
+set,
+.Xr http_get 3 ,
+.Xr http_post 3
+and
+.Xr http_open 3
+send the next request over the connection of the last one when it can take it:
+the response was HTTP/1.1, was read to its end and did not say
+.Dq Connection: close ,
+nothing has arrived since, and host, port and scheme are the same.
+Otherwise the old connection is closed and a new one opened.
+.Pp
+A server may still close an idle connection while the request is on its way,
+the request then fails and is not repeated.
+.Sh RETURN VALUES
+1 if the connection will be used again for the same server, 0 if not.
+.Sh SEE ALSO
+.Xr http_open 3

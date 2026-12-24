@@ -1,5 +1,9 @@
 2026-12-24:
 
+- http: with keepalive set, the next request uses the connection again;
+  cgemini keeps one connection for the turns of a conversation.
+- io: io_wait no longer sleeps over a descriptor which was already known to be
+  ready when it was asked for again.
 - json: jsonarray_feed hands out the elements of a top level array while it
   arrives.
 - sig: sig_watch and sig_read deliver signals through a pipe, so that they can

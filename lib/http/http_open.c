@@ -26,10 +26,16 @@ http_open(http* h, http_req_t type, const char* location) {
   stralloc dns;
   uint32 serial = 0;
   size_t len = byte_chrs(location, str_len(location), "\r\n\0", 3);
+  /* whether the connection there is can serve this request too */
+  int reuse = http_reusable(h);
 
   if(location[0] != '/') {
     size_t pos;
     pos = str_findb(location, "://", 3);
+
+    unsigned tls = h->tls;
+    ipv4port port = h->port;
+    int same;
 
     if(location[pos]) {
       h->tls = len >= 5 && !byte_diff(location, 5, "https");
@@ -37,6 +43,12 @@ http_open(http* h, http_req_t type, const char* location) {
     }
 
     pos = str_chrs(location, "/:", 2);
+    same = h->host.len >= pos && !byte_diff(h->host.s, pos, location) && (h->host.len == pos || !h->host.s[pos]);
+
+    /* the address of another host has to be looked up again */
+    if(h->host.len && !same)
+      byte_zero(&h->addr, sizeof(ipv4addr));
+
     stralloc_copyb(&h->host, location, pos);
 
     if(location[pos] == ':') {
@@ -47,6 +59,9 @@ http_open(http* h, http_req_t type, const char* location) {
     }
 
     location += pos;
+
+    if(!same || h->port != port || h->tls != tls)
+      reuse = 0;
   }
 
   if(byte_equal(&h->addr, sizeof(ipv4addr), &IPV4ADDR_ANY)) {
@@ -72,6 +87,25 @@ http_open(http* h, http_req_t type, const char* location) {
 #endif
   }
 
+  /* what belongs to the earlier requests is not needed any more */
+  if(h->keepalive) {
+    http_request* r;
+    http_response* s;
+
+    while((r = h->request)) {
+      h->request = r->next;
+      stralloc_free(&r->location);
+      stralloc_free(&r->headers);
+      stralloc_free(&r->body);
+      alloc_free(r);
+    }
+
+    while((s = h->response)) {
+      h->response = s->next;
+      http_response_free(s);
+    }
+  }
+
   {
     http_request* req = http_request_new(h);
 
@@ -88,8 +122,21 @@ http_open(http* h, http_req_t type, const char* location) {
 
   http_response_new(h);
 
-  h->connected = 0;
   h->sent = 0;
+
+  if(reuse) {
+    io_onlywantwrite(h->sock);
+    return 1;
+  }
+
+  /* a kept connection which cannot be used */
+  if(h->keepalive && h->sock != -1) {
+    http_close(h);
+    h->sock = -1;
+  }
+
+  h->connected = 0;
+  h->q.in.p = h->q.in.n = h->q.out.p = 0;
 
 #ifdef DEBUG_HTTP
   buffer_putspad(buffer_2, "\x1b[1;34mhttp_get\x1b[0m", 30);

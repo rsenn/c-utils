@@ -410,6 +410,11 @@ io_waituntil2(int64 milliseconds) {
     int n;
     struct epoll_event y[100];
 
+    /* io_wantread() and io_wantwrite() queue a descriptor which is already
+     * known to be ready, there may be no event left to wake up for it */
+    if(first_readable != -1 || first_writeable != -1)
+      milliseconds = 0;
+
     if((n = epoll_wait(io_master, y, 100, milliseconds)) == -1)
       return -1;
 

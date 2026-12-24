@@ -166,12 +166,19 @@ drain(llm_stream* s) {
 
 int
 llm_stream_open(llm_stream* s, const char* url) {
+  http h = s->h;
+  int keep = s->h.keepalive;
+
   byte_zero(s, sizeof(llm_stream));
   sse_init(&s->parser);
   ndjson_init(&s->nd);
 
-  http_init(&s->h, 0, 0);
-  s->h.version = 11;
+  if(keep) {
+    s->h = h;
+  } else {
+    http_init(&s->h, 0, 0);
+    s->h.version = 11;
+  }
 
   return http_post(&s->h, url);
 }
@@ -228,9 +235,20 @@ llm_stream_run(llm_stream* s) {
 }
 
 void
-llm_stream_close(llm_stream* s) {
-  http_close(&s->h);
+llm_stream_disconnect(llm_stream* s) {
+  if(s->h.sock != -1)
+    http_close(&s->h);
+
   http_free(&s->h);
+  s->h.keepalive = 0;
+}
+
+void
+llm_stream_close(llm_stream* s) {
+  /* a kept connection stays open for the next request, see llmstream.h */
+  if(!s->h.keepalive)
+    llm_stream_disconnect(s);
+
   sse_free(&s->parser);
   ndjson_free(&s->nd);
   stralloc_free(&s->error_body);

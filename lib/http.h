@@ -107,6 +107,8 @@ typedef struct http_s {
 ssize_t http_canread(http* h, void (*wantread)(fd_type), void (*wantwrite)(fd_type));
 ssize_t http_canwrite(http* h, void (*wantread)(fd_type), void (*wantwrite)(fd_type));
 void http_close(http* h);
+/* 1 if the next http_get or http_post can use the connection again */
+int http_reusable(http* h);
 void http_free(http* h);
 
 void http_dump(http*);

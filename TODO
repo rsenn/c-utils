@@ -237,12 +237,6 @@ preprocessor scan and add them to the libraries of the program, and show
 them with -v when porting a foreign project. Details in
 .ai-context/genmakefile-idea-pragma-comment-lib.md.
 
-- http-keepalive-streams:
-  The streaming clients open a connection for every request and send
-  Connection: close. A conversation of many turns pays the TCP and TLS
-  handshake each time. http_recv knows where a response ends, so a reuse
-  of the connection for the next request is possible when keepalive is set.
-
 - one-ordered-map:
   The tree has hashmap, hmap, set, cbmap, cb and bmap, and map.h picks one of
   two at compile time with a define at the top of each file. Four of them do
