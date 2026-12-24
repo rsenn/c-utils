@@ -30,9 +30,12 @@ int dnsopt_parse(int argc, char* const argv[], const char* args);
  * -1 after it reported a failure with dnsopt_warn. */
 typedef int dnsopt_fn(const char* name);
 
-/* dnsopt_run calls fn for each name in turn, and for each name once per
- * @server, selecting the server first. A failure does not stop the run.
- * Returns 0, or 111 if any lookup failed. */
+/* dnsopt_run calls fn for each name, and for each name once per @server,
+ * selecting the server first. Several lookups run at the same time, each in a
+ * child process, so fn must not leave anything behind for the next one; the
+ * output keeps the order of the command line. On Windows they run one after
+ * another. A failure does not stop the run. Returns 0, or 111 if any lookup
+ * failed. */
 int dnsopt_run(char* const names[], dnsopt_fn* fn);
 
 /* dnsopt_prefix puts "server: " to b when more than one @server was given,

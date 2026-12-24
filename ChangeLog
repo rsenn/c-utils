@@ -1,5 +1,6 @@
 2026-12-24:
 
+- dnsip and the other dns tools: ask all names and @servers at the same time.
 - added a CI workflow: man pages, warnings in the clean files, unit tests
   under AddressSanitizer and a scaling check.
 - cb: fixed reading past the end of a key when another key continues it.

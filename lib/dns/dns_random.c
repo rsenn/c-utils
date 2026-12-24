@@ -74,6 +74,7 @@ dns_random_init(const char data[128]) {
   in[8] = getpid();
   in[9] = getppid();
 #endif
+  outleft = 0; /* nothing left over from before, as after a fork */
   /* more space in 10 and 11, but this is probably enough */
 }
 

@@ -12,6 +12,13 @@
 #include "../../lib/scan.h"
 #include "../../lib/str.h"
 
+#if !WINDOWS_NATIVE
+#include <errno.h>
+#include <poll.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
+
 #define MAXSERVERS 16
 
 static struct {
@@ -204,23 +211,149 @@ select_server(size_t i) {
   dns_resolvconfip_reset();
 }
 
-int
-dnsopt_run(char* const names[], dnsopt_fn* fn) {
-  int failed = 0;
-  size_t i;
+/* one name asked at one server, or with the resolver in effect */
+static int
+lookup_one(dnsopt_fn* fn, const char* name, size_t server) {
+  if(nservers)
+    select_server(server);
+  return fn(name) ? 1 : 0;
+}
 
-  for(; *names; ++names) {
-    if(!nservers) {
-      if(fn(*names))
-        failed = 1;
-      continue;
+#if !WINDOWS_NATIVE
+#define PARALLEL 32 /* lookups running at a time */
+
+struct job {
+  pid_t pid;
+  int fd[2]; /* its stdout and stderr, -1 once at the end */
+  stralloc text[2];
+};
+
+/* starts the lookup in a child, which keeps the resolver state to itself */
+static int
+job_start(struct job* j, dnsopt_fn* fn, const char* name, size_t server) {
+  static const char seed[128];
+  int out[2], err[2];
+
+  if(pipe(out) == -1)
+    return 0;
+
+  if(pipe(err) == -1) {
+    close(out[0]);
+    close(out[1]);
+    return 0;
+  }
+
+  if((j->pid = fork()) == -1) {
+    close(out[0]);
+    close(out[1]);
+    close(err[0]);
+    close(err[1]);
+    return 0;
+  }
+
+  if(j->pid == 0) {
+    int status;
+
+    dup2(out[1], 1);
+    dup2(err[1], 2);
+    close(out[0]);
+    close(out[1]);
+    close(err[0]);
+    close(err[1]);
+    dns_random_init(seed); /* ids and ports of its own */
+    status = lookup_one(fn, name, server);
+    buffer_flush(buffer_1);
+    buffer_flush(buffer_2);
+    _exit(status);
+  }
+
+  close(out[1]);
+  close(err[1]);
+  j->fd[0] = out[0];
+  j->fd[1] = err[0];
+  j->text[0].len = j->text[1].len = 0;
+  return 1;
+}
+
+/* collects the output of one job, prints it and returns 1 if it failed */
+static int
+job_finish(struct job* j) {
+  struct pollfd p[2];
+  char buf[4096];
+  int i, status;
+  ssize_t n;
+
+  while(j->fd[0] != -1 || j->fd[1] != -1) {
+    for(i = 0; i < 2; i++) {
+      p[i].fd = j->fd[i];
+      p[i].events = POLLIN;
+      p[i].revents = 0;
     }
-    for(i = 0; i < nservers; ++i) {
-      select_server(i);
-      if(fn(*names))
-        failed = 1;
+
+    if(poll(p, 2, -1) == -1) {
+      if(errno == EINTR)
+        continue;
+      diesys(111, "poll", 0);
+    }
+
+    for(i = 0; i < 2; i++) {
+      if(!p[i].revents)
+        continue;
+
+      if((n = read(j->fd[i], buf, sizeof(buf))) > 0) {
+        if(!stralloc_catb(&j->text[i], buf, n))
+          die(111, "out of memory", 0);
+      } else if(n == 0 || errno != EINTR) {
+        close(j->fd[i]);
+        j->fd[i] = -1;
+      }
     }
   }
+
+  while(waitpid(j->pid, &status, 0) == -1)
+    if(errno != EINTR)
+      diesys(111, "waitpid", 0);
+
+  buffer_put(buffer_2, j->text[1].s, j->text[1].len);
+  buffer_flush(buffer_2);
+  buffer_put(buffer_1, j->text[0].s, j->text[0].len);
+  buffer_flush(buffer_1);
+  return !WIFEXITED(status) || WEXITSTATUS(status);
+}
+#endif
+
+int
+dnsopt_run(char* const names[], dnsopt_fn* fn) {
+  size_t n = 0, per = nservers ? nservers : 1, total, next;
+  int failed = 0;
+
+  while(names[n])
+    n++;
+  total = n * per;
+
+#if !WINDOWS_NATIVE
+  /* all at once, printed in the order of the command line */
+  if(total > 1) {
+    static struct job jobs[PARALLEL];
+    size_t done = 0;
+
+    for(next = 0; done < total; done++) {
+      while(next < total && next - done < PARALLEL &&
+            job_start(&jobs[next % PARALLEL], fn, names[next / per], next % per))
+        next++;
+
+      if(next == done)
+        diesys(111, "unable to start a lookup", 0);
+
+      failed |= job_finish(&jobs[done % PARALLEL]);
+    }
+    return failed ? 111 : 0;
+  }
+#endif
+
+  for(next = 0; next < total; next++)
+    failed |= lookup_one(fn, names[next / per], next % per);
+
   buffer_flush(buffer_1);
   return failed ? 111 : 0;
 }
