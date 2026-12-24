@@ -1,5 +1,6 @@
 2026-12-24:
 
+- redir: builds and is part of the programs; logs to syslog again.
 - cpp: running out of memory ends the preprocessor with a message instead of
   following a NULL pointer.
 - slist: slist_pushs returns 0 when the string cannot be copied.

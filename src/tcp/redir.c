@@ -19,18 +19,28 @@
  *
  */
 
-#include <stdio.h>
-#include <unistd.h>
+#include "../../lib/alloc.h"
+#include "../../lib/buffer.h"
+#include "../../lib/byte.h"
+#include "../../lib/case.h"
 #include <stdlib.h>
-#include <string.h>
-#include <signal.h>
+#include "../../lib/fmt.h"
+#include "../../lib/scan.h"
+#include "../../lib/str.h"
+#include "../../lib/uint32.h"
 #include "../../lib/unix.h"
+#include <signal.h>
+#include <unistd.h>
 #define SYSLOG_NAMES
 #include <syslog.h>
 #include <sys/types.h>
 // #include <sys/socket.h>
 #include <sys/time.h>
 #include <time.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 // #include <sys/wait.h>
 // #include <netinet/in.h>
 // #include <arpa/inet.h>
@@ -75,7 +85,7 @@ int wait_in = 1;
 int wait_out = 1;
 #endif
 
-size_t bufsize = BUFSIZ;
+size_t bufsize = 8192;
 char* connect_str = NULL; /* CONNECT string passed to
                              proxy */
 char* ident = NULL;
@@ -107,9 +117,8 @@ redir_write(int fd, const void* buf, size_t size, int in) {
 
     FD_ZERO(&empty);
 
-    rand_time = rand() % (random_wait * 2);
-    // syslog(LOG_DEBUG, "random wait:
-    // %u", rand_time);
+    rand_time = uint32_random() % (random_wait * 2);
+    syslog(LOG_DEBUG, "random wait: %u", rand_time);
     waitbw.tv_sec = rand_time / 1000;
     waitbw.tv_usec = (rand_time % 1000) * 1000;
 
@@ -128,9 +137,7 @@ redir_write(int fd, const void* buf, size_t size, int in) {
     /* wait to be sure tu be below the
      * allowed bandwidth */
     bits = size * 8;
-    // syslog(LOG_DEBUG, "bandwidth
-    // wait: %lu", 1000 * bits /
-    // max_bandwidth);
+    syslog(LOG_DEBUG, "bandwidth wait: %lu", 1000 * bits / max_bandwidth);
     waitbw.tv_sec = bits / max_bandwidth;
     waitbw.tv_usec = (1000000 * (bits % max_bandwidth)) / max_bandwidth;
 
@@ -147,58 +154,50 @@ redir_write(int fd, const void* buf, size_t size, int in) {
 
 static int
 usage(const char* prognm, int code) {
-  fprintf(stdout,
-          "\n"
-          "Usage: %s [-hinspv] [-b IP]  [-f TYPE] [-I NAME] [-l LEVEL] [-t SEC]\n"
-          "                       [-x STR] [-m BPS] [-o FLAG] [-w MSEC] [-z BYTES]\n"
-          "                       [SRC]:PORT [DST]:PORT\n",
-          prognm);
-  fprintf(stdout,
-          "\n"
-          "Options:\n"
-          " -b, --bind=IP            Force specific IP to bind() to when listening for\n"
-          "                          incoming connections.  Not applicable with -p\n"
+  buffer_putm_internal(
+      buffer_1,
+      "\nUsage: ",
+      prognm,
+      " [-hinspv] [-b IP] [-f TYPE] [-I NAME] [-l LEVEL] [-t SEC]\n"
+      "             [-x STR] [-m BPS] [-o FLAG] [-w MSEC] [-z BYTES]\n"
+      "             [SRC]:PORT [DST]:PORT\n"
+      "\nOptions:\n"
+      " -b, --bind=IP            Force specific IP to bind() to when listening for\n"
+      "                          incoming connections.  Not applicable with -p\n"
 #ifndef NO_FTP
-          " -f, --ftp=TYPE           Redirect FTP connections.  Where type is\n"
-          "                          one of: 'port', 'pasv', or 'both'\n"
+      " -f, --ftp=TYPE           Redirect FTP connections.  Where type is\n"
+      "                          one of: 'port', 'pasv', or 'both'\n"
 #endif
-          " -h, --help               Show this help text\n"
-          " -i, --inetd              Run from inetd, SRC:PORT comes from stdin\n"
-          "                          Usage: %s [OPTIONS] [DST]:PORT\n"
-          " -I, --ident=NAME         Identity, tag syslog messages with NAME\n"
-#ifdef USE_TCP_WRAPPERS
-          "                          Also used as service name for TCP wrappers\n"
-#endif
-          " -l, --loglevel=LEVEL     Set log level: none, err, notice*, info, debug\n"
-          " -n, --foreground         Run in foreground, do not detach from terminal\n"
-          " -p, --transproxy         Run in Linux's transparent proxy mode\n"
-          " -s, --syslog             Log messages to syslog\n"
-          " -t, --timeout=SEC        Set timeout to SEC seconds, default off (0)\n"
-          " -v, --version            Show program version\n"
-          " -x, --connect=STR        CONNECT string passed to proxy server\n"
-#ifdef COMPAT_OPTIONS
-          "\n"
-          "Compatibility options:\n"
-          "     --lport=PORT         Local port (when not running from inetd)\n"
-          "     --laddr=ADDRESS      Local address (when not running from inetd)\n"
-          "     --cport=PORT         Remote port to redirect traffic to\n"
-          "     --caddr=ADDRESS      Remote address to redirect traffic to\n"
-#endif
+      " -h, --help               Show this help text\n"
+      " -i, --inetd              Run from inetd, SRC:PORT comes from stdin\n"
+      " -I, --ident=NAME         Identity, tag syslog messages with NAME\n"
+      " -l, --loglevel=LEVEL     Set log level: none, err, notice*, info, debug\n"
+      " -n, --foreground         Run in foreground, do not detach from terminal\n"
+      " -p, --transproxy         Run in Linux's transparent proxy mode\n"
+      " -s, --syslog             Log messages to syslog\n"
+      " -t, --timeout=SEC        Set timeout to SEC seconds, default off (0)\n"
+      " -v, --version            Show program version\n"
+      " -x, --connect=STR        CONNECT string passed to proxy server\n"
 #ifndef NO_SHAPER
-          "\n"
-          "Traffic Shaping:\n"
-          " -m, --max-bandwidth=BPS  Limit the bandwidth to BPS bits/second\n"
-          " -o, --wait-in-out=FLAG   Wait for in(1), out(2), or in&out(3)\n"
-          " -w, --random-wait=MSEC   Wait MSEC milliseconds before each packet\n"
-          " -z, --bufsize=BYTES      Size of the traffic shaping buffer\n"
+      "\nTraffic Shaping:\n"
+      " -m, --max-bandwidth=BPS  Limit the bandwidth to BPS bits/second\n"
+      " -o, --wait-in-out=FLAG   Wait for in(1), out(2), or in&out(3)\n"
+      " -w, --random-wait=MSEC   Wait MSEC milliseconds before each packet\n"
+      " -z, --bufsize=BYTES      Size of the traffic shaping buffer\n"
 #endif
-          "\n"
-          "SRC and DST are optional, %s will revert to use 0.0.0.0 (ANY)\n"
-          "\n",
-          prognm,
-          prognm);
-
+      "\nSRC and DST are optional, the default is 0.0.0.0 (ANY)\n\n",
+      NULL);
+  buffer_flush(buffer_1);
   return code;
+}
+
+/* the number at the start of s, 0 without one */
+static long
+number(const char* s) {
+  long n = 0;
+
+  scan_long(s, &n);
+  return n;
 }
 
 static int
@@ -206,95 +205,76 @@ loglvl(char* level) {
   int i;
 
   for(i = 0; prioritynames[i].c_name; i++) {
-    if(!strcmp(prioritynames[i].c_name, level))
+    if(str_equal(prioritynames[i].c_name, level))
       return prioritynames[i].c_val;
   }
 
-  return atoi(level);
+  return number(level);
 }
 
 static int
 parse_port(char* arg) {
-  int port;
   struct servent* s;
 
-  s = getservbyname(arg, "tcp");
+  if((s = getservbyname(arg, "tcp")))
+    return ntohs(s->s_port);
 
-  if(s != NULL)
-    port = ntohs(s->s_port);
-  else
-    port = atoi(arg);
-
-  return port;
+  return number(arg);
 }
 
 static int
 parse_ipport(char* arg, char* buf, size_t len) {
-  char* port;
+  size_t i;
 
   if(!arg || !buf || !len)
     return -1;
 
-  port = strchr(arg, ':');
+  i = str_chr(arg, ':');
 
-  if(!port)
+  if(!arg[i])
     return -1;
-  *port++ = 0;
 
-  snprintf(buf, len, "%s", arg);
+  arg[i] = 0;
+  str_copyn(buf, arg, len);
 
-  return parse_port(port);
-}
-
-static char*
-progname(char* arg0) {
-  char* nm;
-
-  nm = strrchr(arg0, '/');
-
-  if(nm)
-    nm++;
-  else
-    nm = arg0;
-
-  return nm;
+  return parse_port(arg + i + 1);
 }
 
 static void
 parse_args(int argc, char* argv[]) {
-  static struct option long_options[] = {{"help", no_argument, 0, 'h'},
-                                         {"bind_addr", required_argument, 0, 'b'},
-                                         {"bind", required_argument, 0, 'b'},
-                                         {"timeout", required_argument, 0, 't'},
-                                         {"inetd", no_argument, 0, 'i'},
-                                         {"ident", required_argument, 0, 'I'},
-                                         {"loglevel", required_argument, 0, 'l'},
-                                         {"name", required_argument, 0, 'I'},
-                                         {"syslog", no_argument, 0, 's'},
-                                         {"connect", required_argument, 0, 'x'},
+  static const struct unix_longopt long_options[] = {{"help", 0, 0, 'h'},
+                                         {"bind_addr", 1, 0, 'b'},
+                                         {"bind", 1, 0, 'b'},
+                                         {"timeout", 1, 0, 't'},
+                                         {"inetd", 0, 0, 'i'},
+                                         {"ident", 1, 0, 'I'},
+                                         {"loglevel", 1, 0, 'l'},
+                                         {"name", 1, 0, 'I'},
+                                         {"syslog", 0, 0, 's'},
+                                         {"foreground", 0, 0, 'n'},
+                                         {"connect", 1, 0, 'x'},
 #ifndef NO_FTP
-                                         {"ftp", required_argument, 0, 'f'},
+                                         {"ftp", 1, 0, 'f'},
 #endif
-                                         {"transproxy", no_argument, 0, 'p'},
+                                         {"transproxy", 0, 0, 'p'},
 #ifndef NO_SHAPER
-                                         {"bufsize", required_argument, 0, 'z'},
-                                         {"max_bandwidth", required_argument, 0, 'm'}, /* compat */
-                                         {"max-bandwidth", required_argument, 0, 'm'},
-                                         {"random_wait", required_argument, 0, 'w'}, /* compat */
-                                         {"random-wait", required_argument, 0, 'w'},
-                                         {"wait_in_out", required_argument, 0, 'o'}, /* compat */
-                                         {"wait-in-out", required_argument, 0, 'o'},
+                                         {"bufsize", 1, 0, 'z'},
+                                         {"max_bandwidth", 1, 0, 'm'}, /* compat */
+                                         {"max-bandwidth", 1, 0, 'm'},
+                                         {"random_wait", 1, 0, 'w'}, /* compat */
+                                         {"random-wait", 1, 0, 'w'},
+                                         {"wait_in_out", 1, 0, 'o'}, /* compat */
+                                         {"wait-in-out", 1, 0, 'o'},
 #endif
 #ifdef COMPAT_OPTIONS
-                                         {"caddr", required_argument, 0, 128},
-                                         {"cport", required_argument, 0, 129},
-                                         {"laddr", required_argument, 0, 130},
-                                         {"lport", required_argument, 0, 131},
+                                         {"caddr", 1, 0, 128},
+                                         {"cport", 1, 0, 129},
+                                         {"laddr", 1, 0, 130},
+                                         {"lport", 1, 0, 131},
 #endif
-                                         {"version", no_argument, 0, 'v'},
+                                         {"version", 0, 0, 'v'},
                                          {0, 0, 0, 0}};
 
-  extern int unix_optind;
   int opt, compat = 0;
   char src[INET6_ADDRSTRLEN] = "", dst[INET6_ADDRSTRLEN] = "";
 #ifndef NO_FTP
@@ -309,7 +289,7 @@ parse_args(int argc, char* argv[]) {
 #else
 #define SHAPER_OPTS ""
 #endif
-  const char* prognm = progname(argv[0]);
+  const char* prognm = str_basename(argv[0]);
 
   while((opt = unix_getopt_long(argc, argv, "b:hiI:l:npst:vx:" FTP_OPTS SHAPER_OPTS, long_options, NULL)) != -1) {
     switch(opt) {
@@ -351,38 +331,35 @@ parse_args(int argc, char* argv[]) {
 
       case 's': do_syslog++; break;
 
-      case 't': timeout = atol(unix_optarg); break;
+      case 't': timeout = number(unix_optarg); break;
 
 #ifndef NO_SHAPER
-      case 'm': max_bandwidth = atol(unix_optarg); break;
+      case 'm': max_bandwidth = number(unix_optarg); break;
 
       case 'o':
-        wait_in_out = atol(unix_optarg);
+        wait_in_out = number(unix_optarg);
         wait_in = wait_in_out & 1;
         wait_out = wait_in_out & 2;
         break;
 
-      case 'w': random_wait = atol(unix_optarg); break;
+      case 'w': random_wait = number(unix_optarg); break;
 
       case 'z':
-        bufsize = (unsigned int)atol(unix_optarg);
+        bufsize = (unsigned int)number(unix_optarg);
 
         if(bufsize < 256) {
-          // syslog(LOG_ERR, "Too small
-          // buffer (%zd), must be at
-          // least 256 bytes!",
-          // bufsize);
+          syslog(LOG_ERR, "Too small buffer (%zd), must be at least 256 bytes!", bufsize);
           exit(usage(prognm, 1));
         }
         break;
 #endif
-      case 'v': fprintf(stdout, "%s\n", "1.0"); exit(0);
+      case 'v': buffer_putsflush(buffer_1, "1.0\n"); exit(0);
 
       case 'x': connect_str = unix_optarg; break;
 #ifdef COMPAT_OPTIONS
       case 128: /* --caddr=1.2.3.4 */
         compat = 1;
-        target_addr = strdup(unix_optarg);
+        target_addr = str_dup(unix_optarg);
         break;
 
       case 129: /* --cport=80 */
@@ -392,7 +369,7 @@ parse_args(int argc, char* argv[]) {
 
       case 130: /* --laddr=127.0.0.1 */
         compat = 1;
-        local_addr = strdup(unix_optarg);
+        local_addr = str_dup(unix_optarg);
         break;
 
       case 131: /* --lport=8080 */
@@ -419,8 +396,8 @@ parse_args(int argc, char* argv[]) {
      * src=stdin to dst:port */
     target_port = parse_ipport(argv[unix_optind], dst, sizeof(dst));
 
-    if(strlen(dst) > 1)
-      target_addr = strdup(dst);
+    if(str_len(dst) > 1)
+      target_addr = str_dup(dst);
   } else {
     /* We need at least [src]:port, if
      * src is left out we listen to any
@@ -430,13 +407,13 @@ parse_args(int argc, char* argv[]) {
     if(-1 == local_port)
       exit(usage(prognm, 3));
 
-    if(strlen(src) > 1)
-      local_addr = strdup(src);
+    if(str_len(src) > 1)
+      local_addr = str_dup(src);
 
     target_port = parse_ipport(argv[unix_optind], dst, sizeof(dst));
 
-    if(strlen(dst) > 1)
-      target_addr = strdup(dst);
+    if(str_len(dst) > 1)
+      target_addr = str_dup(dst);
   }
 
 done:
@@ -449,11 +426,11 @@ done:
    */
 
   if(ftp_type) {
-    if(!strncasecmp(ftp_type, "port", 4))
+    if(str_len(ftp_type) >= 4 && !case_diffb(ftp_type, 4, "port"))
       ftp = FTP_PORT;
-    else if(!strncasecmp(ftp_type, "pasv", 4))
+    else if(str_len(ftp_type) >= 4 && !case_diffb(ftp_type, 4, "pasv"))
       ftp = FTP_PASV;
-    else if(!strncasecmp(ftp_type, "both", 4))
+    else if(str_len(ftp_type) >= 4 && !case_diffb(ftp_type, 4, "both"))
       ftp = FTP_PORT | FTP_PASV;
     else
       exit(usage(prognm, 1));
@@ -470,121 +447,142 @@ done:
    the client accept the
    dataconnection */
 
+/* "(a,b,c,d,e,f" or " a,b,c,d,e,f", six numbers below 256 */
+static int
+scan_address(const char* s, unsigned long addr[6]) {
+  size_t n;
+  int i;
+
+  if(*s)
+    s++;
+
+  for(i = 0; i < 6; i++) {
+    if(i && *s++ != ',')
+      return 0;
+
+    if(!(n = scan_ulong(s, &addr[i])) || addr[i] > 255)
+      return 0;
+
+    s += n;
+  }
+
+  return 1;
+}
+
+/* "a,b,c,d,e,f" of the address of sockname, returns the length */
+static size_t
+fmt_address(char* dest, const struct sockaddr_in* sockname) {
+  const unsigned char* ip = (const unsigned char*)&sockname->sin_addr;
+  const unsigned char* port = (const unsigned char*)&sockname->sin_port;
+  size_t n = 0;
+  int i;
+
+  for(i = 0; i < 6; i++) {
+    if(i)
+      dest[n++] = ',';
+
+    n += fmt_ulong(dest + n, i < 4 ? ip[i] : port[i - 4]);
+  }
+
+  return n;
+}
+
 void
 ftp_clean(int send, char* buf, ssize_t* bytes, int ftpsrv) {
   char* port_start;
-  int rporthi, lporthi;
-  int lportlo, rportlo;
+  unsigned long addr[6];
   int lport, rport;
-  int remip[4];
   int sd;
   socklen_t socksize = sizeof(struct sockaddr_in);
   struct sockaddr_in newsession;
   struct sockaddr_in sockname;
 
-  if(ftpsrv == 0) {
-    /* is this a port commando ? */
+  /* a PORT command of the client or the passive mode reply of the server */
+  if(*bytes < 4 || byte_diff(buf, ftpsrv ? 3 : 4, ftpsrv ? "227" : "PORT")) {
+    redir_write(send, buf, (*bytes), REDIR_OUT);
+    return;
+  }
 
-    if(strncmp(buf, "PORT", 4)) {
-      redir_write(send, buf, (*bytes), REDIR_OUT);
-      return;
-    }
-    /* parse the old address out of the
-     * buffer */
-    port_start = strchr(buf, ' ');
+  port_start = buf + str_chr(buf, ftpsrv ? '(' : ' ');
 
-    sscanf(port_start, " %d,%d,%d,%d,%d,%d", &remip[0], &remip[1], &remip[2], &remip[3], &rporthi, &rportlo);
-  } else {
-    /* is this a passive mode return ?
-     */
-
-    if(strncmp(buf, "227", 3)) {
-      redir_write(send, buf, (*bytes), REDIR_OUT);
-      return;
-    }
-
-    /* parse the old address out of the
-     * buffer */
-    port_start = strchr(buf, '(');
-
-    sscanf(port_start, "(%d,%d,%d,%d,%d,%d", &remip[0], &remip[1], &remip[2], &remip[3], &rporthi, &rportlo);
+  /* parse the old address out of the buffer */
+  if(!scan_address(port_start, addr)) {
+    redir_write(send, buf, (*bytes), REDIR_OUT);
+    return;
   }
 
   /* get the outside interface so we can
    * listen */
 
   if(getsockname(send, (struct sockaddr*)&sockname, &socksize) != 0) {
-    // syslog(LOG_ERR, "Failed
-    // getsockname(): %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed getsockname(): %m");
     exit(1);
   }
 
-  rport = (rporthi << 8) | rportlo;
+  rport = (addr[4] << 8) | addr[5];
 
   /* we need to listen on a port for the
      incoming connection. we will use
      the port 0, so let the system pick
      one. */
-  sd = server_socket(inet_ntoa(sockname.sin_addr), 0, 1);
+  {
+    char ip[FMT_ULONG * 4];
+    size_t n = 0;
+    int i;
+
+    for(i = 0; i < 4; i++) {
+      if(i)
+        ip[n++] = '.';
+
+      n += fmt_ulong(ip + n, ((const unsigned char*)&sockname.sin_addr)[i]);
+    }
+
+    ip[n] = 0;
+    sd = server_socket(ip, 0, 1);
+  }
 
   if(sd == -1) {
-    // syslog(LOG_ERR, "Failed creating
-    // server socket: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed creating server socket: %m");
     exit(1);
   }
 
   /* get the real info */
 
   if(getsockname(sd, (struct sockaddr*)&sockname, &socksize) < 0) {
-    // syslog(LOG_ERR, "Failed
-    // getsockname(): %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed getsockname(): %m");
     exit(1);
   }
 
   lport = ntohs(sockname.sin_port);
-  lporthi = (lport >> 8) & 0xff;
-  lportlo = lport & 0xff;
 
-  if(ftpsrv == 0) {
-    /* send the new port and ipaddress
-     * to the server */
-    (*bytes) = sprintf(buf,
-                       "PORT %d,%d,%d,%d,%d,%d\n",
-                       sockname.sin_addr.s_addr & 0xff,
-                       (sockname.sin_addr.s_addr >> 8) & 0xff,
-                       (sockname.sin_addr.s_addr >> 16) & 0xff,
-                       sockname.sin_addr.s_addr >> 24,
-                       lporthi,
-                       lportlo);
-  } else {
-    /* send the new port and ipaddress
-     * to the client */
-    (*bytes) = sprintf(buf,
-                       "227 Entering Passive Mode (%d,%d,%d,%d,%d,%d)\n",
-                       sockname.sin_addr.s_addr & 0xff,
-                       (sockname.sin_addr.s_addr >> 8) & 0xff,
-                       (sockname.sin_addr.s_addr >> 16) & 0xff,
-                       sockname.sin_addr.s_addr >> 24,
-                       lporthi,
-                       lportlo);
+  /* send the new port and address on */
+  {
+    size_t n = str_copy(buf, ftpsrv ? "227 Entering Passive Mode (" : "PORT ");
+
+    n += fmt_address(buf + n, &sockname);
+
+    if(ftpsrv)
+      buf[n++] = ')';
+
+    buf[n++] = '\r';
+    buf[n++] = '\n';
+    *bytes = n;
   }
+
   newsession.sin_port = htons(rport);
   newsession.sin_family = AF_INET;
-  newsession.sin_addr.s_addr = remip[0] | (remip[1] << 8) | (remip[2] << 16) | (remip[3] << 24);
+  {
+    unsigned char* ip = (unsigned char*)&newsession.sin_addr;
+    int i;
 
-  // syslog(LOG_DEBUG, "ftpdata server
-  // ip: %s",
-  // inet_ntoa(newsession.sin_addr));
-  // syslog(LOG_DEBUG, "ftpdata server
-  // port: %d", rport);
-  // syslog(LOG_DEBUG, "listening for
-  // ftpdata on port %d", lport);
-  // syslog(LOG_DEBUG, "listening for
-  // ftpdata on addr %s",
-  // inet_ntoa(sockname.sin_addr));
+    for(i = 0; i < 4; i++)
+      ip[i] = addr[i];
+  }
+
+  syslog(LOG_DEBUG, "ftpdata server ip: %s", inet_ntoa(newsession.sin_addr));
+  syslog(LOG_DEBUG, "ftpdata server port: %d", rport);
+  syslog(LOG_DEBUG, "listening for ftpdata on port %d", lport);
+  syslog(LOG_DEBUG, "listening for ftpdata on addr %s", inet_ntoa(sockname.sin_addr));
 
   /* now that we're bound and listening,
      we can safely send the new string
@@ -604,7 +602,7 @@ ftp_clean(int send, char* buf, ssize_t* bytes, int ftpsrv) {
      the client.*/
 
   switch(fork()) {
-    case -1: /* Error */ syslog(LOG_ERR, "Failed calling fork(): %s", strerror(errno)); exit(1);
+    case -1: /* Error */ syslog(LOG_ERR, "Failed calling fork(): %m"); exit(1);
 
     case 0: /* Child */
       /* turn off ftp checking while the
@@ -638,18 +636,14 @@ copyloop(int insock, int outsock, int timeout_secs) {
   else
     max_fd = outsock;
 
-  buf = malloc(bufsize);
+  buf = alloc(bufsize + 128);
 
   if(!buf) {
-    // syslog(LOG_ERR, "Failed
-    // allocating session buffer: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed allocating session buffer: %m");
     goto no_mem;
   }
 
-  // syslog(LOG_DEBUG, "Entering
-  // copyloop() - timeout is %d",
-  // timeout_secs);
+  syslog(LOG_DEBUG, "Entering copyloop() - timeout is %d", timeout_secs);
 
   for(;;) {
     fd_set iofds;
@@ -666,14 +660,12 @@ copyloop(int insock, int outsock, int timeout_secs) {
     timeout.tv_usec = 0;
 
     if(select(max_fd + 1, &iofds, NULL, NULL, (timeout_secs ? &timeout : NULL)) <= 0) {
-      // syslog(LOG_DEBUG, "Connection
-      // timeout: %d sec",
-      // timeout_secs);
+      syslog(LOG_DEBUG, "Connection timeout: %d sec", timeout_secs);
       break;
     }
 
     if(FD_ISSET(insock, &iofds)) {
-      bytes = read(insock, buf, bufsize);
+      bytes = read(insock, buf, bufsize - 1);
 
       if(bytes <= 0)
         break;
@@ -700,7 +692,7 @@ copyloop(int insock, int outsock, int timeout_secs) {
     }
 
     if(FD_ISSET(outsock, &iofds)) {
-      bytes = read(outsock, buf, bufsize);
+      bytes = read(outsock, buf, bufsize - 1);
 
       if(bytes <= 0)
         break;
@@ -726,32 +718,33 @@ copyloop(int insock, int outsock, int timeout_secs) {
       bytes_in += bytes;
     }
   }
-  free(buf);
+  alloc_free(buf);
 no_mem:
   shutdown(insock, SHUT_RDWR);
   shutdown(outsock, SHUT_RDWR);
   close(insock);
   close(outsock);
   end_time = (unsigned int)time(NULL);
-  // syslog(LOG_INFO,
-         "Disconnect after %d sec, %ld bytes in, %ld bytes out",
-         (end_time - start_time),
-         bytes_in,
-         bytes_out);
+  syslog(LOG_INFO, "Disconnect after %d sec, %ld bytes in, %ld bytes out", (end_time - start_time), bytes_in, bytes_out);
 }
 
 void
 doproxyconnect(int socket) {
   int x;
   char buf[128];
+  size_t n;
+
+  if(str_len(connect_str) > sizeof(buf) - 32)
+    exit(1);
 
   /* write CONNECT string to proxy */
-  sprintf((char*)&buf, "CONNECT %s HTTP/1.0\n\n", connect_str);
-  x = write(socket, (char*)&buf, strlen(buf));
+  n = str_copy(buf, "CONNECT ");
+  n += str_copy(buf + n, connect_str);
+  n += str_copy(buf + n, " HTTP/1.0\r\n\r\n");
+  x = write(socket, buf, n);
 
   if(x < 1) {
-    // syslog(LOG_ERR, "Failed writing
-    // to proxy: %s", strerror(errno));
+    syslog(LOG_ERR, "Failed writing to proxy: %m");
     exit(1);
   }
 
@@ -759,9 +752,7 @@ doproxyconnect(int socket) {
   x = read(socket, (char*)&buf, sizeof(buf));
 
   if(x < 1) {
-    // syslog(LOG_ERR, "Failed reading
-    // reply from proxy: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed reading reply from proxy: %m");
     exit(1);
   }
   /* no more error checking for now --
@@ -781,15 +772,12 @@ verify_request(int sd) {
   sock_hostaddr(ri.client);
 
   if(!hosts_access(&ri)) {
-    // syslog(LOG_WARNING, "Connection
-    // from %s DENIED",
-    // eval_client(&ri));
+    syslog(LOG_WARNING, "Connection from %s DENIED", eval_client(&ri));
     refuse(&ri);
     return -1;
   }
 
-  // syslog(LOG_INFO, "Connection from
-  // %s ALLOWED", eval_client(&ri));
+  syslog(LOG_INFO, "Connection from %s ALLOWED", eval_client(&ri));
 
   return 0;
 }
@@ -806,17 +794,14 @@ target_init(char* addr, int port, struct sockaddr_in* target) {
     hp = gethostbyname(addr);
 
     if(!hp) {
-      // syslog(LOG_ERR, "Unknown host
-      // %s", addr);
+      syslog(LOG_ERR, "Unknown host %s", addr);
       return -1;
     }
 
-    // syslog(LOG_DEBUG, "target is
-    // %s:%d", addr, port);
-    memcpy(&target->sin_addr, hp->h_addr, hp->h_length);
+    syslog(LOG_DEBUG, "target is %s:%d", addr, port);
+    byte_copy(&target->sin_addr, hp->h_length, hp->h_addr);
   } else {
-    // syslog(LOG_DEBUG, "target is
-    // default, 0.0.0.0:%d", port);
+    syslog(LOG_DEBUG, "target is default, 0.0.0.0:%d", port);
     target->sin_addr.s_addr = htonl(inet_addr("0.0.0.0"));
   }
 
@@ -829,8 +814,8 @@ target_connect(int client, struct sockaddr_in* target) {
   struct sockaddr_in peer, addr_out;
   socklen_t peerlen = sizeof(peer);
 
-  memset(&peer, 0, sizeof(peer));
-  memset(&addr_out, 0, sizeof(addr_out));
+  byte_zero(&peer, sizeof(peer));
+  byte_zero(&addr_out, sizeof(addr_out));
 
 #ifdef USE_TCP_WRAPPERS
   if(verify_request(client))
@@ -838,20 +823,15 @@ target_connect(int client, struct sockaddr_in* target) {
 #endif /* USE_TCP_WRAPPERS */
 
   if(!getpeername(client, (struct sockaddr*)&peer, &peerlen)) {
-    // syslog(LOG_DEBUG, "peer IP is
-    // %s", inet_ntoa(peer.sin_addr));
-    // syslog(LOG_DEBUG, "peer socket is
-    // %d", ntohs(peer.sin_port));
+    syslog(LOG_DEBUG, "peer IP is %s", inet_ntoa(peer.sin_addr));
+    syslog(LOG_DEBUG, "peer socket is %d", ntohs(peer.sin_port));
   }
 
-  // syslog(LOG_DEBUG, "target IP
-  // address is %s",
-  // inet_ntoa(target->sin_addr));
-  // syslog(LOG_DEBUG, "target port is
-  // %d", ntohs(target->sin_port));
+  syslog(LOG_DEBUG, "target IP address is %s", inet_ntoa(target->sin_addr));
+  syslog(LOG_DEBUG, "target port is %d", ntohs(target->sin_port));
 
   if(transproxy) {
-    memcpy(&addr_out, &peer, sizeof(struct sockaddr_in));
+    byte_copy(&addr_out, sizeof(struct sockaddr_in), &peer);
     addr_out.sin_port = 0;
   }
 
@@ -866,53 +846,36 @@ target_connect(int client, struct sockaddr_in* target) {
     hp = gethostbyname(bind_addr);
 
     if(!hp) {
-      // syslog(LOG_ERR, "Failed
-      // resolving outbound IP address,
-      // %s: %s", bind_addr,
-      // strerror(errno));
+      syslog(LOG_ERR, "Failed resolving outbound IP address, %s: %m", bind_addr);
       return -1;
     }
 
-    memcpy(&addr_out.sin_addr, hp->h_addr, hp->h_length);
-    // syslog(LOG_DEBUG, "IP address for
-    // target is %s",
-    // inet_ntoa(addr_out.sin_addr));
+    byte_copy(&addr_out.sin_addr, hp->h_length, hp->h_addr);
+    syslog(LOG_DEBUG, "IP address for target is %s", inet_ntoa(addr_out.sin_addr));
   }
 
   sd = socket(AF_INET, SOCK_STREAM, 0);
 
   if(sd < 0) {
-    // syslog(LOG_ERR, "Failed creating
-    // target socket: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed creating target socket: %m");
     return -1;
   }
 
   if(bind_addr || transproxy) {
     if(bind(sd, (struct sockaddr*)&addr_out, sizeof(addr_out)) < 0) {
-      // syslog(LOG_ERR, "Failed binding
-      // to outbound address: %s",
-      // strerror(errno));
+      syslog(LOG_ERR, "Failed binding to outbound address: %m");
       close(sd);
       return -1;
     }
   }
 
   if(connect(sd, (struct sockaddr*)target, sizeof(*target)) < 0) {
-    // syslog(LOG_ERR,
-           "Failed connecting to target %s: %s",
-           inet_ntoa(target->sin_addr),
-           strerror(errno));
+    syslog(LOG_ERR, "Failed connecting to target %s: %m", inet_ntoa(target->sin_addr));
            close(sd);
            return -1;
   }
 
-  // syslog(LOG_INFO,
-         "Connecting %s:%d to %s:%d",
-         inet_ntoa(peer.sin_addr),
-         ntohs(peer.sin_port),
-         inet_ntoa(target->sin_addr),
-         ntohs(target->sin_port));
+  syslog(LOG_INFO, "Connecting %s:%d to %s:%d", inet_ntoa(peer.sin_addr), ntohs(peer.sin_port), inet_ntoa(target->sin_addr), ntohs(target->sin_port));
 
          return sd;
 }
@@ -921,14 +884,11 @@ static int
 client_accept(int sd, struct sockaddr_in* target) {
   int client, status;
 
-  // syslog(LOG_DEBUG, "Waiting for
-  // client to connect on server socket
-  // ...");
+  syslog(LOG_DEBUG, "Waiting for client to connect on server socket ...");
   client = accept(sd, NULL, NULL);
 
   if(client < 0) {
-    // syslog(LOG_ERR, "Failed calling
-    // accept(): %s", strerror(errno));
+    syslog(LOG_ERR, "Failed calling accept(): %m");
 
     switch(errno) {
       case EHOSTUNREACH:
@@ -956,8 +916,7 @@ client_accept(int sd, struct sockaddr_in* target) {
 
   switch(fork()) {
     case -1: /* Error */
-      // syslog(LOG_ERR, "Server failed
-      // fork(): %s", strerror(errno));
+      syslog(LOG_ERR, "Server failed fork(): %m");
       close(client);
       return 1;
 
@@ -978,7 +937,7 @@ client_accept(int sd, struct sockaddr_in* target) {
    * again and exit */
 
   switch(fork()) {
-    case -1: /* Error */ syslog(LOG_ERR, "Failed duoble fork(): %s", strerror(errno)); exit(1);
+    case -1: /* Error */ syslog(LOG_ERR, "Failed duoble fork(): %m"); exit(1);
 
     case 0: /* Child */ break;
 
@@ -1002,7 +961,7 @@ client_accept(int sd, struct sockaddr_in* target) {
    * necessary */
 
   if(random_wait > 0)
-    srand(getpid());
+    uint32_seed(0, 0);
 #endif
 
   copyloop(client, sd, timeout);
@@ -1040,13 +999,11 @@ server_socket(char* addr, int port, int fail) {
     if(fail)
       return -1;
 
-    // syslog(LOG_ERR, "Failed creating
-    // server socket: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed creating server socket: %m");
     exit(1);
   }
 
-  memset(&server, 0, sizeof(server));
+  byte_zero(&server, sizeof(server));
   server.sin_family = AF_INET;
   server.sin_port = htons(port);
 
@@ -1061,19 +1018,14 @@ server_socket(char* addr, int port, int fail) {
         return -1;
       }
 
-      // syslog(LOG_ERR, "Cannot resolve
-      // hostname %s: %s", addr,
-      // strerror(errno));
+      syslog(LOG_ERR, "Cannot resolve hostname %s: %m", addr);
       exit(1);
     }
 
-    // syslog(LOG_DEBUG, "listening on
-    // %s:%d", addr, port);
-    memcpy(&server.sin_addr, hp->h_addr, hp->h_length);
+    syslog(LOG_DEBUG, "listening on %s:%d", addr, port);
+    byte_copy(&server.sin_addr, hp->h_length, hp->h_addr);
   } else {
-    // syslog(LOG_DEBUG, "local IP is
-    // default, listening on
-    // 0.0.0.0:%d", port);
+    syslog(LOG_DEBUG, "local IP is default, listening on 0.0.0.0:%d", port);
     server.sin_addr.s_addr = htonl(inet_addr("0.0.0.0"));
   }
 
@@ -1085,9 +1037,7 @@ server_socket(char* addr, int port, int fail) {
       return -1;
     }
 
-    // syslog(LOG_ERR, "Failed setting
-    // socket option SO_REUSEADDR: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed setting socket option SO_REUSEADDR: %m");
     exit(1);
   }
 
@@ -1099,9 +1049,7 @@ server_socket(char* addr, int port, int fail) {
       return -1;
     }
 
-    // syslog(LOG_ERR, "Failed setting
-    // socket option SO_LINGER: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed setting socket option SO_LINGER: %m");
     exit(1);
   }
 
@@ -1116,9 +1064,7 @@ server_socket(char* addr, int port, int fail) {
       return -1;
     }
 
-    // syslog(LOG_ERR, "Failed binding
-    // server socket: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed binding server socket: %m");
     exit(1);
   }
 
@@ -1132,9 +1078,7 @@ server_socket(char* addr, int port, int fail) {
       return -1;
     }
 
-    // syslog(LOG_ERR, "Failed calling
-    // listen() on server socket: %s",
-    // strerror(errno));
+    syslog(LOG_ERR, "Failed calling listen() on server socket: %m");
     exit(1);
   }
 
@@ -1197,7 +1141,7 @@ main(int argc, char* argv[]) {
     int sd;
     struct sockaddr_in target;
 
-    memset(&target, 0, sizeof(target));
+    byte_zero(&target, sizeof(target));
 
     if(target_init(target_addr, target_port, &target))
       return 1;
@@ -1212,13 +1156,10 @@ main(int argc, char* argv[]) {
     int sd;
 
     if(background) {
-      // syslog(LOG_DEBUG, "Daemonizing
-      // ...");
+      syslog(LOG_DEBUG, "Daemonizing ...");
 
       if(-1 == daemonize(0, 0)) {
-        // syslog(LOG_ERR, "Failed
-        // daemonizing: %s",
-        // strerror(errno));
+        syslog(LOG_ERR, "Failed daemonizing: %m");
         return 1;
       }
     }
@@ -1226,16 +1167,14 @@ main(int argc, char* argv[]) {
     sd = server_socket(local_addr, local_port, 0);
 
     if(sd == -1) {
-      // syslog(LOG_ERR, "Failed
-      // server_socket(): %s",
-      // strerror(errno));
+      syslog(LOG_ERR, "Failed server_socket(): %m");
       return 1;
     }
 
     for(;;) {
       struct sockaddr_in target;
 
-      memset(&target, 0, sizeof(target));
+      byte_zero(&target, sizeof(target));
 
       if(target_init(target_addr, target_port, &target))
         return 1;

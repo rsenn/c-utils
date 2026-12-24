@@ -1112,7 +1112,7 @@ program(tinyproxy debug process unix path wait range dns taia tai hmap env ndela
 link_program(tinyproxy ${LIBMSWSOCK})
 # if(NOT WIN32) program(tcpproxy http io errmsg buffer open ) endif(NOT WIN32)
 
-# program(redir http io ${LIBCOMPAT})
+program(redir alloc buffer byte case fmt scan str uint32 unix)
 
 program(parse unix strlist errmsg)
 program(setuidgid errmsg path stralloc mmap open scan str)
