@@ -1,5 +1,7 @@
 2026-12-24:
 
+- cmake: finds alloca, if_indextoname and sendfile on Linux again, so those
+  code paths are built in a new build directory.
 - montty: uses the lib primitives; the tty lock is now refused while another
   process holds it, and a lock of a dead process is taken over.
 - cofflist, omflist, macho32list: refuse files with offsets, counts or names

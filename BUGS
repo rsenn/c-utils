@@ -73,12 +73,6 @@
   the code offset is the same. Build from the project directory when the hex
   has to be reproducible.
 
-- cmake-probes-fail-under-strict-c-standard: the configure adds `-std=c2x` to
-  `CMAKE_C_FLAGS`, so the probes `HAVE_ALLOCA`, `HAVE_N2I`, `HAVE_SENDFILE` and
-  `HAVE_BSDSENDFILE` in `CMakeLists.txt` fail on Linux (no `alloca`,
-  `IFNAMSIZ` or `open` declared without `_GNU_SOURCE`). Defining the macro in
-  the probes would switch on code paths which were never built here.
-
 - cmake-build-shared-static-compression: with `-DBUILD_SHARED=ON` the combined
   `lib/c-utils.so` does not link when the zlib or bzip2 found are static
   archives (`/usr/lib/x86_64-linux-gnu/libz.a` is built without `-fPIC`). The
