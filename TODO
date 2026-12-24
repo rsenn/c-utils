@@ -203,12 +203,6 @@ or leave brotli to bcc102.
   among the pages without a prototype. It compares the pages which have one
   with the headers and finds no difference in them; keep it that way.
 
-- genmakefile-many-rules-quadratic:
-  Reading a build log is quadratic in the number of rules it produces:
-  rule_new_sa searches the targets one after another. 4000 compile lines
-  take about a second, 20000 take 37 seconds. A hash map from the name to
-  the rule would fix it.
-
 - genmakefile-infile-wrapped-decoration:
   An --infile whose logger repeats its prefix on the continuation lines of
   a wrapped command keeps that prefix in the middle of the command. No such

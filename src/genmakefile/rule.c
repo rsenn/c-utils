@@ -97,19 +97,10 @@ rule_get_b(const char* name, size_t len) {
  */
 target*
 rule_find(const char* needle) {
-  MAP_PAIR_T t;
+  MAP_PAIR_T t = 0;
 
-  MAP_FOREACH(rule_map, t) {
-    const char* name = MAP_ITER_KEY(t);
-
-    if(str_equal(name, needle))
-      return MAP_ITER_VALUE(t);
-
-    /*if(str_equal(path_basename_s((char*)name), path_basename_s((char*)needle)))
-      return MAP_ITER_VALUE(t);*/
-  }
-
-  return 0;
+  /* the keys are the names with their NUL */
+  return MAP_SEARCH(rule_map, needle, str_len(needle) + 1, &t) ? (target*)MAP_ITER_VALUE(t) : 0;
 }
 
 /**
@@ -121,17 +112,15 @@ rule_find(const char* needle) {
  */
 target*
 rule_find_b(const char* needle, size_t nlen) {
-  MAP_PAIR_T t;
+  stralloc name;
+  target* ret;
 
-  MAP_FOREACH(rule_map, t) {
-    const char* name = MAP_ITER_KEY(t);
-    size_t namelen = str_len(name);
-
-    if(namelen == nlen && byte_equal(name, nlen, needle))
-      return MAP_ITER_VALUE(t);
-  }
-
-  return 0;
+  stralloc_init(&name);
+  stralloc_copyb(&name, needle, nlen);
+  stralloc_nul(&name);
+  ret = rule_find(name.s);
+  stralloc_free(&name);
+  return ret;
 }
 
 /**

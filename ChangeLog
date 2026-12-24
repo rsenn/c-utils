@@ -1,5 +1,7 @@
 2026-12-24:
 
+- genmakefile: a build log with many commands is read much faster (20000
+  compile lines took 37 seconds, now under one).
 - cosmopolitan: the whole tree builds again with cosmocc; the bundled
   compression libraries and LibreSSL are used there, not the host's.
 - scan_iso8601: always reads the time as UTC (it gave a different one where
