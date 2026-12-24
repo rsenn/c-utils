@@ -2,8 +2,6 @@
 #include "../byte.h"
 #include "../scan.h"
 
-#include <string.h> /* for memccpy */
-
 ssize_t
 buffer_get_token(buffer* b, char* x, size_t n, const char* charset, size_t setlen) {
   size_t bytes;
@@ -15,7 +13,6 @@ buffer_get_token(buffer* b, char* x, size_t n, const char* charset, size_t setle
   if(setlen == 1) {
     for(bytes = 0; bytes < n;) {
       ssize_t i;
-      char* d;
 
       if((r = buffer_feed(b)) <= 0)
         return r < 0 ? -1 : bytes;
@@ -23,14 +20,13 @@ buffer_get_token(buffer* b, char* x, size_t n, const char* charset, size_t setle
       if(r > (ssize_t)(n - bytes))
         r = n - bytes;
 
-      if((i = byte_ccopy(x + bytes, r, buffer_PEEK(b), (unsigned char)charset[0])) < r) {
-        d = x + bytes + i;
+      /* byte_ccopy() counts the delimiter it stopped at, which may be the
+         last byte of what is buffered */
+      i = byte_ccopy(x + bytes, r, buffer_PEEK(b), (unsigned char)charset[0]);
 
-        /* memccpy returns a pointer to the next char after matching
-         * char or NULL if it copied all r it was asked for */
+      if(i > 0 && x[bytes + i - 1] == charset[0]) {
         buffer_SKIP(b, i);
-
-        return d - x;
+        return bytes + i;
       }
 
       bytes += r;

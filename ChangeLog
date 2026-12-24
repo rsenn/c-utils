@@ -1,5 +1,7 @@
 2026-12-24:
 
+- mediathek-list: fixed garbage appended to the last field of a record.
+- buffer: buffer_get_token finds a delimiter which is the last buffered byte.
 - cpp: a source whose last line is a directive without a newline no longer
   gets an "extra token" message and lost dependencies.
 - iom: added a poll() backend for systems without epoll and kqueue, where the

@@ -479,6 +479,17 @@ TEST(test_buffer_get_token) {
   buffer_frombuf(&in, "foo,bar,baz", 11);
   ASSERT_EQ(4, buffer_get_token(&in, out, sizeof(out), ",", 1));
   ASSERT_EQ(0, byte_diff(out, 4, "foo,"));
+
+  /* the delimiter is the last byte which is buffered */
+  buffer_frombuf(&in, "foo,", 4);
+  ASSERT_EQ(4, buffer_get_token(&in, out, sizeof(out), ",", 1));
+  ASSERT_EQ(0, buffer_get_token(&in, out, sizeof(out), ",", 1));
+
+  /* and the last one which fits into the destination */
+  buffer_frombuf(&in, "foo,bar,", 8);
+  ASSERT_EQ(4, buffer_get_token(&in, out, 4, ",", 1));
+  ASSERT_EQ(4, buffer_get_token(&in, out, sizeof(out), ",", 1));
+  ASSERT_EQ(0, byte_diff(out, 4, "bar,"));
 }
 
 /*

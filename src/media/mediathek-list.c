@@ -868,6 +868,8 @@ parse_mediathek_list(buffer* inbuf, buffer* outbuf) {
 
     strlist_zero(&sl);
     split_fields(&sl, &prev, buf2, ret + ret2);
+    /* the fields are read as strings, the last one has no NUL of its own */
+    stralloc_nul(&sl.sa);
 
     if((e = parse_entry(&sl))) {
       total++;
@@ -892,6 +894,7 @@ parse_mediathek_list(buffer* inbuf, buffer* outbuf) {
     }
 
     strlist_copy(&prev, &sl);
+    stralloc_nul(&prev.sa);
   }
 
 #ifdef DEBUG_OUTPUT
