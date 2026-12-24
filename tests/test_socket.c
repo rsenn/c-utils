@@ -108,7 +108,9 @@ TEST(test_socket_v6only) {
   if(s < 0)
     return; /* no IPv6 in this environment */
   if(socket_is6(s)) {
-    ASSERT_EQ(0, socket_v6only(s, 1));
+    /* returns the previous setting, whose default depends on the host */
+    ASSERT_NE(-1, socket_v6only(s, 1));
+    ASSERT_EQ(1, socket_v6only(s, 0));
     ASSERT_EQ(0, socket_v6only(s, 0));
   }
   socket_close(s);

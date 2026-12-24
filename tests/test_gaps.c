@@ -975,7 +975,8 @@ TEST(test_cdb_successor_tokenizer_rewind) {
   ASSERT_EQ(first, again); /* reading starts over */
 }
 
-static int hits;
+/* volatile: raise() is a leaf function to the optimizer */
+static volatile int hits;
 static void
 on_usr1(int sig) {
   (void)sig;

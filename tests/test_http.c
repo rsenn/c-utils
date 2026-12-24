@@ -70,11 +70,12 @@ TEST(test_buffer_chunked_truncated) {
   buffer_frombuf(&in, text, sizeof(text) - 1);
   buffer_chunked(&dec, &in);
 
-  while((n = buffer_get(&dec, out, sizeof(out))) > 0)
+  /* one byte at a time: an error drops what the same buffer_get had copied */
+  while((n = buffer_get(&dec, out, 1)) > 0)
     total += n;
 
   ASSERT_LT(n, 0);
-  ASSERT_GT(total, 0);
+  ASSERT_EQ(3, total);
   buffer_close(&dec);
 }
 
