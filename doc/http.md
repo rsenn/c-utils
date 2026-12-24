@@ -246,9 +246,10 @@ require. Writes use `SSL_MODE_ENABLE_PARTIAL_WRITE` and
 `SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER`, so a write that is retried after
 `WANT_WRITE` may come from a queue that grew or moved.
 
-**The certificate of the server is not verified** (`tls_context` uses
-`SSL_VERIFY_NONE`, see `BUGS`). Do not send secrets over a network you do not
-trust.
+A client checks the certificate chain of the server against the store of the
+system (`SSL_CERT_FILE` and `SSL_CERT_DIR` name another one) and the name
+against the host of the URL. `tls_trust` adds a certificate or turns the
+check off.
 
 ## Streaming APIs
 
@@ -365,7 +366,6 @@ says otherwise, and everyone who can connect spends your quota.
 
 ## Limitations
 
-* The certificate of a TLS server is not verified.
 * The host name is resolved with a blocking call, IPv4 only.
 * One request per connection: `Connection: close` is sent unless
   `keepalive` is set, and nothing reuses the connection afterwards
