@@ -1,8 +1,10 @@
 /* feeds random input to the parsers, each input in a heap buffer of exactly
  * its size, so AddressSanitizer sees a read past its end.
  *
- *   fuzz [-v] [name [iterations [seed]]]
+ *   fuzz [-v] [name [iterations [seed [file]]]]
  *
+ * With a file the inputs are copies of it with a few bytes changed, which
+ * reaches what random bytes do not get to behind the checks of elf and pe.
  * The same seed gives the same inputs; -v writes every input to stderr in hex
  * before it is parsed, the last one is the one which crashed. */
 #include "lib/alloc.h"
@@ -10,9 +12,11 @@
 #include "lib/byte.h"
 #include "lib/coff.h"
 #include "lib/elf.h"
+#include "lib/errmsg.h"
 #include "lib/http.h"
 #include "lib/ini.h"
 #include "lib/json.h"
+#include "lib/mmap.h"
 #include "lib/pe.h"
 #include "lib/scan.h"
 #include "lib/sse.h"
@@ -154,15 +158,88 @@ fuzz_http_header(char* x, size_t n) {
   return 0;
 }
 
+/* reads every byte, so AddressSanitizer sees a range outside the input */
+static volatile unsigned sink;
+
+static void
+touch(const void* p, size_t len) {
+  const unsigned char* x = p;
+  size_t i;
+
+  for(i = 0; p && i < len; i++)
+    sink += x[i];
+}
+
 static int
 fuzz_elf(char* x, size_t n) {
-  elf_check(x, n);
+  range sections, map, r;
+  size_t len;
+  char *p, *s;
+  int i = 0;
+
+  if(elf_check(x, n))
+    return 0;
+
+  map.start = x;
+  map.end = x + n;
+  map.elem_size = 1;
+
+  sections = elf_section_headers(x);
+
+  range_foreach(&sections, s) {
+    const char* name = elf_section_name(x, i);
+
+    touch(name, str_len(name));
+
+    if(uint32_get(ELF_ADDR(x, s, shdr, sh_type)) != ELF_SHT_NOBITS && uint32_get(ELF_ADDR(x, s, shdr, sh_type)))
+      touch(elf_section_offset(x, i), elf_section_size(x, i));
+    ++i;
+  }
+
+  elf_section_find(x, ".text");
+  r = elf_get_symtab_r(x);
+  touch(r.start, r.end - r.start);
+  /* whole entries only */
+  for(s = r.start; r.elem_size && s && r.end - s >= (ptrdiff_t)r.elem_size; s += r.elem_size) {
+    range code = elf_symbol_r(x, s);
+
+    touch(code.start, code.end - code.start);
+  }
+  r = elf_dynamic_section(x);
+  touch(r.start, r.end - r.start);
+  p = elf_get_section(x, ".interp", &len);
+  touch(p, len);
+  elf_find_segment_offset(map, rnd(MAXLEN));
+  elf_offset_to_addr(map, rnd(MAXLEN));
+  elf_address_to_offset(map, rnd(MAXLEN));
   return 0;
 }
 
 static int
 fuzz_pe(char* x, size_t n) {
-  pe_check(x, n);
+  pe_section_header* sec;
+  uint16 i, nsec;
+  uint32 num;
+
+  if(pe_check(x, n))
+    return 0;
+
+  sec = pe_header_sections(x, &nsec);
+
+  for(i = 0; i < nsec; i++)
+    if(sec[i].size_of_raw_data)
+      touch(x + sec[i].pointer_to_raw_data, sec[i].size_of_raw_data);
+
+  pe_get_section(x, ".text");
+  pe_get_datadir(x, &num);
+  pe_rva2offset(x, rnd(0x10000));
+  pe_offset2rva((uint8*)x, rnd(0x10000));
+  {
+    char* name = pe_dllname((uint8*)x);
+
+    if(name && name >= x && name < x + n)
+      touch(name, str_len(name));
+  }
   return 0;
 }
 
@@ -240,6 +317,27 @@ generate(const struct target* t, char* x) {
   return n;
 }
 
+/* a copy of the file with some bytes changed, in the headers more often */
+static size_t
+mutate(const char* file, size_t n, char* x) {
+  size_t changes = 1 + rnd(6), pos;
+
+  byte_copy(x, n, file);
+
+  while(changes--) {
+    pos = rnd(2) ? rnd(n < 4096 ? n : 4096) : n - 1 - rnd(n < 2048 ? n : 2048);
+
+    switch(rnd(4)) {
+      case 0: x[pos] = (char)rnd(256); break;
+      case 1: x[pos] = 0; break;
+      case 2: x[pos] = (char)0xff; break;
+      default: x[pos] ^= 1 << rnd(8); break;
+    }
+  }
+
+  return rnd(16) ? n : rnd(n);
+}
+
 static void
 show(const char* name, const char* x, size_t n) {
   size_t i;
@@ -257,8 +355,9 @@ main(int argc, char** argv) {
   unsigned long iterations = 20000, seed = 1, it;
   int verbose = 0, ret = 0;
   const char* only = 0;
-  char tmp[MAXLEN], *x;
-  size_t i, n;
+  char tmp[MAXLEN], *x, *copy = 0;
+  const char* file = 0;
+  size_t i, n, filesize = 0;
 
   if(argc > 1 && str_equal(argv[1], "-v")) {
     verbose = 1;
@@ -275,6 +374,13 @@ main(int argc, char** argv) {
   if(argc > 3)
     scan_ulong(argv[3], &seed);
 
+  if(argc > 4) {
+    if(!(file = mmap_read(argv[4], &filesize)) || !filesize || !(copy = alloc(filesize))) {
+      errmsg_warnsys("cannot read ", argv[4], 0);
+      return 1;
+    }
+  }
+
   for(i = 0; i < sizeof(targets) / sizeof(targets[0]); i++) {
     const struct target* t = &targets[i];
     int decoder = str_start(t->name, "scan_");
@@ -287,9 +393,9 @@ main(int argc, char** argv) {
     state = seed * 0x9e3779b97f4a7c15ul + 1;
 
     for(it = 0; it < iterations; it++) {
-      n = generate(t, tmp);
+      n = file ? mutate(file, filesize, copy) : generate(t, tmp);
       x = alloc(n + decoder);
-      byte_copy(x, n, tmp);
+      byte_copy(x, n, file ? copy : tmp);
 
       if(decoder)
         x[n] = 0;
@@ -305,6 +411,11 @@ main(int argc, char** argv) {
       }
       alloc_free(x);
     }
+  }
+
+  if(file) {
+    alloc_free(copy);
+    mmap_unmap((void*)file, filesize);
   }
   return ret;
 }

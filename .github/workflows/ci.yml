@@ -48,6 +48,9 @@ jobs:
         run: |
           cmake --build build -j"$(nproc)" --target fuzz
           build/tests/fuzz
+          # a real binary with bytes changed gets past elf_check()
+          echo 'int counter; int get(int x) { return counter += x; }' | cc -shared -fPIC -x c - -o build/seed.so
+          build/tests/fuzz elf 100000 1 build/seed.so
 
       - name: Operations scale linearly
         run: |

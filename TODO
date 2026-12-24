@@ -193,9 +193,9 @@ or leave brotli to bcc102.
   UTF-8 path instead of the find data, which is unchecked there.
 
 - fuzz-targets:
-  tests/fuzz.c covers the decoders and most parsers. Left are the lib/cpp
-  tokenizer, which ends the program on an error, the accessors behind
-  elf_check and pe_check, and seed files of real binaries for those.
+  tests/fuzz.c covers the decoders, the parsers and the ELF and PE accessors.
+  Left is the lib/cpp tokenizer, which ends the program on an error. PE only
+  has a seeded run here, CI has no mingw to make a seed file.
 
 - man-page-stubs:
   About 270 pages in lib/ are a .TH line without any text, most of them in

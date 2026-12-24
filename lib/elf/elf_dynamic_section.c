@@ -5,12 +5,14 @@
 range
 elf_dynamic_section(void* elf) {
   range dyn;
-  int di = elf_section_find(elf, ".dynamic");
+  size_t size;
+  char* p = elf_get_section(elf, ".dynamic", &size);
+
   byte_zero(&dyn, sizeof(range));
 
-  if(di != -1) {
-    dyn.start = elf_section_offset(elf, di);
-    dyn.end = dyn.start + elf_section_size(elf, di);
+  if(p) {
+    dyn.start = p;
+    dyn.end = p + size;
     dyn.elem_size = ELF_BITS(elf) == 64 ? sizeof(elf64_dyn) : sizeof(elf32_dyn);
   }
   return dyn;

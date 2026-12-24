@@ -273,21 +273,23 @@ elf_dump_symbols(range map, range section, range text, const char* stname, int b
   buffer_putnlflush(buffer_1);*/
 
   range_foreach(&symtab, symbol) {
-    range code = elf_symbol_r(map.start, symbol);
+    uint64 value = ELF_GET(map.start, symbol, sym, st_value);
+    int defined = ELF_GET(map.start, symbol, sym, st_shndx) != 0;
 
     uint32 name = ELF_GET(map.start, symbol, sym, st_name);
     uint8 info = ELF_GET(map.start, symbol, sym, st_info);
 
-    if(!strtab[name])
+    /* like nm, leave out the names of the source files */
+    if(!strtab[name] || (info & 0xf) == 4)
       continue;
 
     if(binding > -1 && ELF_ELF32_ST_BIND(info) != binding)
       continue;
 
-    if(range_empty(&code) && !list_undefined)
+    if(!defined && !list_undefined)
       continue;
 
-    if(!range_empty(&code) && !list_defined)
+    if(defined && !list_defined)
       continue;
 
     elf_print_prefix(buffer_1);
@@ -295,15 +297,17 @@ elf_dump_symbols(range map, range section, range text, const char* stname, int b
     int bits = ELF_BITS(map.start);
     buffer_putptr_size_2 = bits / 4 + 2 + 1;
 
-    if(!range_empty(&code))
-      buffer_putptr(buffer_1, (char*)(ptrdiff_t)(code.start - map.start));
+    if(defined) {
+      buffer_puts(buffer_1, "0x");
+      buffer_putxlong0(buffer_1, value, bits / 4);
+    }
     else
       buffer_putnspace(buffer_1, buffer_putptr_size_2);
 
     if(ELF_ELF32_ST_BIND(info) == ELF_STB_GLOBAL)
-      buffer_puts(buffer_1, !range_empty(&code) ? " T " : " U ");
+      buffer_puts(buffer_1, defined ? " T " : " U ");
     else
-      buffer_puts(buffer_1, !range_empty(&code) ? " t " : " u ");
+      buffer_puts(buffer_1, defined ? " t " : " u ");
 
     buffer_putspad(buffer_1, &(strtab[name]), 32);
 
@@ -603,6 +607,7 @@ main(int argc, char** argv) {
 
   for(i = unix_optind; argv[i]; ++i) {
     const char* interp;
+    size_t interp_size;
     range symtab, text;
 
     filename = argv[i];
@@ -662,7 +667,7 @@ main(int argc, char** argv) {
     if(dump_file_header)
       elf_dump_header(buffer_1, map);
 
-    interp = elf_get_section(map.start, ".interp", NULL);
+    interp = elf_get_section(map.start, ".interp", &interp_size);
 
     if(dump_sections)
       elf_dump_sections(map);
@@ -672,7 +677,9 @@ main(int argc, char** argv) {
     elf_dump_dynamic(map);
 
     if(interp) {
-      buffer_putm_internal(buffer_1, "Interpreter: ", interp, NULL);
+      /* the section need not end in a NUL */
+      buffer_puts(buffer_1, "Interpreter: ");
+      buffer_put(buffer_1, interp, byte_chr(interp, interp_size, '\0'));
       buffer_putnlflush(buffer_1);
     }
 

@@ -1,5 +1,11 @@
 2026-12-24:
 
+- elflist: symbol addresses are the same as nm shows (they had the offset of
+  .text added), source file names are left out.
+- elf: elf_symbol_r, elf_get_section and elf_dynamic_section no longer give a
+  range outside the file for .bss or a file stripped to its debug data.
+- pe: fixed a crash of pe_dllname on a file without exports.
+- tests: fuzz takes a file and feeds changed copies of it to a parser.
 - genmakefile: a build log with many commands is read much faster (20000
   compile lines took 37 seconds, now under one).
 - cosmopolitan: the whole tree builds again with cosmocc; the bundled

@@ -301,6 +301,42 @@ TEST(test_elf_dynamic_none) {
   ASSERT_EQ(1, d.start == d.end);
 }
 
+/*
+ * elf_symbol_r, elf_get_section, elf_dynamic_section
+ */
+TEST(test_elf_symbol_and_section_bytes) {
+  unsigned char x[IMG];
+  elf64_shdr* sh = (elf64_shdr*)(x + 256);
+  elf64_sym* sym = (elf64_sym*)(x + 160) + 1;
+  range r;
+  size_t len;
+
+  build(x);
+  sym->st_shndx = 2; /* 4 bytes at 0x1001 in a section at 0x1000 */
+  sym->st_value = 0x1001;
+  sym->st_size = 4;
+  sh[2].sh_addr = 0x1000;
+
+  r = elf_symbol_r(x, sym);
+  ASSERT_EQ(129, (unsigned char*)r.start - x);
+  ASSERT_EQ(4, r.end - r.start);
+
+  sym->st_size = 100; /* past its section */
+  r = elf_symbol_r(x, sym);
+  ASSERT_EQ(1, r.start == r.end);
+
+  sym->st_size = 4;
+  sh[2].sh_type = ELF_SHT_NOBITS;
+  r = elf_symbol_r(x, sym);
+  ASSERT_EQ(1, r.start == r.end);
+  ASSERT_EQ(NULL, elf_get_section(x, ".strtab", &len));
+  ASSERT_EQ(0, len);
+
+  sym->st_shndx = 0; /* undefined */
+  r = elf_symbol_r(x, sym);
+  ASSERT_EQ(1, r.start == r.end);
+}
+
 #define RUN_ELF_TESTS() \
   RUN(test_elf_sections); \
   RUN(test_elf_section_typename); \
@@ -311,6 +347,7 @@ TEST(test_elf_dynamic_none) {
   RUN(test_elf_check_tables); \
   RUN(test_elf_check_symbols); \
   RUN(test_elf_check_program_headers); \
-  RUN(test_elf_check_no_sections)
+  RUN(test_elf_check_no_sections); \
+  RUN(test_elf_symbol_and_section_bytes)
 
 TESTS(elf) { RUN_ELF_TESTS(); }

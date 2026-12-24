@@ -5,7 +5,7 @@ pe_rva2section(void* base, uint32 rva) {
   uint16 i, n;
   pe_section_header* sections = pe_header_sections(base, &n);
 
-  if(rva < sections[0].virtual_address)
+  if(!n || rva < sections[0].virtual_address)
     return -1;
 
   for(i = 0; i < n; i++) {
