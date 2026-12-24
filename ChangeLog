@@ -1,5 +1,7 @@
 2026-12-24:
 
+- genmakefile: the makefiles for the Borland compilers leave out the units
+  which need unistd.h or sys/socket.h, -v names them.
 - genmakefile: libraries named with #pragma comment(lib) or #pragma link are
   shown with -v and linked by the makefiles for bcc55 and bcc56.
 - genmakefile: a build log with only compile commands, or with a different

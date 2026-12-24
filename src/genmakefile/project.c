@@ -31,6 +31,7 @@ typedef struct {
   char* base;    /* src without ".c" */
   char* libname; /* module name when below the lib directory, else NULL */
   int has_main;
+  int unbuildable; /* includes a Unix header the compiler does not have */
   strarray deps;   /* every header reached, existing files only */
   strarray hdrs;   /* project headers named by the unit or by project headers */
   strarray libs;   /* lib modules named like that */
@@ -156,6 +157,9 @@ scan_unit_inproc(unit* u, strarray* incs) {
   strarray_foreach(&pp.defined_names, p) strarray_push_unique(&u->defd, *p);
   strarray_foreach(&pp.lib_pragmas, p) strarray_push_unique(&u->syslibs, *p);
 
+  /* only Windows compilers are scanned: without these they cannot compile it */
+  strarray_foreach(&pp.inc_missing, p) if(!str_diff(*p, "unistd.h") || !str_diff(*p, "sys/socket.h")) u->unbuildable = 1;
+
   for(i = 0; i < strarray_size(&pp.inc_array); ++i) {
     const char* path = strarray_AT(&pp.inc_array, i);
     const char* by = hashmap_get(&pp.inc_list, path);
@@ -186,7 +190,7 @@ scan_unit_inproc(unit* u, strarray* incs) {
    "D" every header reached, "H" a project header, "L" a lib module, "Q" a name
    tested for being defined, "V" a name used by value, neither ever defined,
    "C" of the latter one used as more than a truth value, "F" the name of a
-   #define, "P" a library named by a pragma */
+   #define, "P" a library named by a pragma, "X" that it cannot be built */
 static void
 scan_unit(unit* u, strarray* incs) {
 #if WINDOWS_NATIVE
@@ -217,6 +221,9 @@ scan_unit(unit* u, strarray* incs) {
     strarray_foreach(&u->cmp, p) buffer_putm_internal(&b, "C", *p, "\n", 0);
     strarray_foreach(&u->defd, p) buffer_putm_internal(&b, "F", *p, "\n", 0);
     strarray_foreach(&u->syslibs, p) buffer_putm_internal(&b, "P", *p, "\n", 0);
+
+    if(u->unbuildable)
+      buffer_puts(&b, "X-\n");
     buffer_flush(&b);
     _exit(0);
   } else {
@@ -235,6 +242,12 @@ scan_unit(unit* u, strarray* incs) {
 
       if(line.len < 2)
         continue;
+
+      if(line.s[0] == 'X') {
+        u->unbuildable = 1;
+        stralloc_zero(&line);
+        continue;
+      }
 
       strarray_push_unique(line.s[0] == 'D'   ? &u->deps
                            : line.s[0] == 'H' ? &u->hdrs
@@ -445,7 +458,7 @@ lib_rule(const char* name, target* all) {
     for(j = 0; j < n_units; ++j) {
       unit* u = units[j];
 
-      if(u->libname && !str_diff(u->libname, name)) {
+      if(!u->unbuildable && u->libname && !str_diff(u->libname, name)) {
         out_name(&p, u->src, exts.obj, 0);
         set_adds(&rule->prereq, p.s);
       }
@@ -534,7 +547,7 @@ program_rule(unit* u, target* all) {
       stralloc_cats(&c, ".c");
       stralloc_nul(&c);
 
-      if((cu = hashmap_get(&unit_map, c.s)) && !cu->has_main && !cu->libname)
+      if((cu = hashmap_get(&unit_map, c.s)) && !cu->has_main && !cu->libname && !cu->unbuildable)
         strarray_push_unique(&objs, cu->src);
 
       stralloc_free(&c);
@@ -577,6 +590,10 @@ program_rule(unit* u, target* all) {
 
     strarray_foreach(&closure, h) {
       stralloc rel;
+
+      if(!strarray_contains(&lib_names, *h))
+        continue;
+
 
       stralloc_init(&rel);
       stralloc_catm(&rel, "lib/", *h);
@@ -850,6 +867,9 @@ project_generate(strarray* args, strarray* includes, int bins, int libs) {
     strarray_foreach(&u->cmp, l) strarray_push_unique(&project_cmp, *l);
     strarray_foreach(&u->defd, l) strarray_push_unique(&project_defd, *l);
 
+    if(u->unbuildable)
+      LOG(1, "left out, the compiler lacks a header it includes: ", u->src);
+
     if(u->libname && is_module(u->libname)) {
       strarray* needs = hashmap_get(&lib_map, u->libname);
       char** l;
@@ -857,8 +877,10 @@ project_generate(strarray* args, strarray* includes, int bins, int libs) {
       if(!needs) {
         needs = alloc_zero(sizeof(strarray));
         hashmap_put(&lib_map, u->libname, needs);
-        strarray_push_unique(&lib_names, u->libname);
       }
+
+      if(!u->unbuildable)
+        strarray_push_unique(&lib_names, u->libname);
 
       strarray_foreach(&u->libs, l) if(str_diff(*l, u->libname) && is_module(*l)) strarray_push_unique(needs, *l);
     }
@@ -896,7 +918,7 @@ project_generate(strarray* args, strarray* includes, int bins, int libs) {
   for(i = 0; i < n_units; ++i) {
     unit* u = units[i];
 
-    if(u->libname && !is_module(u->libname))
+    if(u->unbuildable || (u->libname && !is_module(u->libname)))
       continue;
 
     /* the objects of a matrix point belong to the program that links them */
@@ -913,7 +935,7 @@ project_generate(strarray* args, strarray* includes, int bins, int libs) {
 
   if(bins)
     for(i = 0; i < n_units; ++i)
-      if(units[i]->has_main && !units[i]->libname)
+      if(units[i]->has_main && !units[i]->libname && !units[i]->unbuildable)
         program_rule(units[i], all);
 
   if(inst_libs || inst_bins)

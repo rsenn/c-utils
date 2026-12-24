@@ -139,16 +139,6 @@ Places found:
 Patch the vendored tree or carry the changes as a patch file; decide which,
 or leave brotli to bcc102.
 
-genmakefile-skip-unbuildable-units:
-A unit whose preprocessor scan records a missing include, unistd.h or
-sys/socket.h for a Windows compiler, cannot be built for that compiler.
-Today the compile fails and make goes on with -i. The Unix-only programs
-(ftp, dnsutils, serial, tcp) are the bulk of the 224 error lines left with
-bcc102. genmakefile could leave such a unit out and say so with -v.
-
-Portable files that lack a guard must still be fixed in the source, so the
-skip should list what it left out.
-
 - one-ordered-map:
   The tree has hashmap, hmap, set, cbmap, cb and bmap, and map.h picks one of
   two at compile time with a define at the top of each file. Four of them do
