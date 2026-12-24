@@ -12,6 +12,7 @@
 #include "../../lib/alloc.h"
 #include "../../lib/buffer.h"
 #include "../../lib/byte.h"
+#include "../../lib/case.h"
 #include "../../lib/cpp.h"
 #include "../../lib/cpp_internal.h"
 #include "../../lib/hashmap.h"
@@ -33,6 +34,7 @@ typedef struct {
   strarray deps;   /* every header reached, existing files only */
   strarray hdrs;   /* project headers named by the unit or by project headers */
   strarray libs;   /* lib modules named like that */
+  strarray syslibs; /* named by #pragma comment(lib) or #pragma link */
   strarray tested; /* names asked about with #ifdef, #ifndef, defined(), never defined */
   strarray valued; /* names used by value in an #if or #elif, never defined */
   strarray cmp;    /* of those, the names used as more than a truth value */
@@ -152,6 +154,7 @@ scan_unit_inproc(unit* u, strarray* incs) {
   strarray_foreach(&pp.undef_valued, p) if(!hashmap_get(&pp.macros, *p)) strarray_push_unique(&u->valued, *p);
   strarray_foreach(&pp.undef_cmp, p) strarray_push_unique(&u->cmp, *p);
   strarray_foreach(&pp.defined_names, p) strarray_push_unique(&u->defd, *p);
+  strarray_foreach(&pp.lib_pragmas, p) strarray_push_unique(&u->syslibs, *p);
 
   for(i = 0; i < strarray_size(&pp.inc_array); ++i) {
     const char* path = strarray_AT(&pp.inc_array, i);
@@ -183,7 +186,7 @@ scan_unit_inproc(unit* u, strarray* incs) {
    "D" every header reached, "H" a project header, "L" a lib module, "Q" a name
    tested for being defined, "V" a name used by value, neither ever defined,
    "C" of the latter one used as more than a truth value, "F" the name of a
-   #define */
+   #define, "P" a library named by a pragma */
 static void
 scan_unit(unit* u, strarray* incs) {
 #if WINDOWS_NATIVE
@@ -213,6 +216,7 @@ scan_unit(unit* u, strarray* incs) {
     strarray_foreach(&u->valued, p) buffer_putm_internal(&b, "V", *p, "\n", 0);
     strarray_foreach(&u->cmp, p) buffer_putm_internal(&b, "C", *p, "\n", 0);
     strarray_foreach(&u->defd, p) buffer_putm_internal(&b, "F", *p, "\n", 0);
+    strarray_foreach(&u->syslibs, p) buffer_putm_internal(&b, "P", *p, "\n", 0);
     buffer_flush(&b);
     _exit(0);
   } else {
@@ -238,6 +242,7 @@ scan_unit(unit* u, strarray* incs) {
                            : line.s[0] == 'V' ? &u->valued
                            : line.s[0] == 'C' ? &u->cmp
                            : line.s[0] == 'F' ? &u->defd
+                           : line.s[0] == 'P' ? &u->syslibs
                                               : &u->libs,
                            line.s + 1);
       stralloc_zero(&line);
@@ -453,6 +458,39 @@ lib_rule(const char* name, target* all) {
   stralloc_free(&p);
   stralloc_free(&rel);
   stralloc_free(&lib);
+}
+
+/* logs the libraries the sources name with a pragma, and puts them into LIBS
+   for the classic Borland compilers, which would not link them */
+static void
+pragma_libs(void) {
+  strarray names;
+  size_t i;
+  char** p;
+
+  strarray_init(&names);
+
+  for(i = 0; i < n_units; ++i)
+    strarray_foreach(&units[i]->syslibs, p) {
+      size_t len = str_len(*p);
+      char* name;
+
+      if(len > 4 && !case_diffs(*p + len - 4, ".lib"))
+        len -= 4;
+
+      name = str_ndup(*p, len);
+      strarray_push_unique(&names, name);
+      alloc_free(name);
+    }
+
+  strarray_foreach(&names, p) {
+    LOG(1, "library named by a pragma: ", *p);
+
+    if(str_start(tools.compiler, "bcc55") || str_start(tools.compiler, "bcc56"))
+      push_lib("LIBS", *p);
+  }
+
+  strarray_free(&names);
 }
 
 static void
@@ -869,6 +907,9 @@ project_generate(strarray* args, strarray* includes, int bins, int libs) {
   if(libs)
     for(i = 0; i < strarray_size(&lib_names); ++i)
       lib_rule(strarray_AT(&lib_names, i), all);
+
+  if(bins)
+    pragma_libs();
 
   if(bins)
     for(i = 0; i < n_units; ++i)

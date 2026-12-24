@@ -9,6 +9,22 @@
 static cpp_token* include_file(cpp_ctx* pp, cpp_token* tok, char* path, cpp_token* filename_tok);
 
 /* skips a branch that is not taken, noting what is in it */
+/* notes the library of `#pragma comment(lib, "x.lib")` (MSVC and others) or
+   `#pragma link "x.lib"` (Borland); tok is the word after pragma */
+static void
+read_lib_pragma(cpp_ctx* pp, cpp_token* tok) {
+  if(cpp_equal(tok, "comment") && cpp_equal(tok->next, "(") && cpp_equal(tok->next->next, "lib") &&
+     cpp_equal(tok->next->next->next, ","))
+    tok = tok->next->next->next->next;
+  else if(cpp_equal(tok, "link"))
+    tok = tok->next;
+  else
+    return;
+
+  if(tok->kind == TK_STR && !tok->at_bol)
+    strarray_push_unique(&pp->lib_pragmas, tok->str);
+}
+
 static cpp_token*
 skip_branch(cpp_ctx* pp, cpp_token* tok) {
   cpp_token* end = cpp_skip_cond_incl(tok);
@@ -203,6 +219,8 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
     }
 
     if(cpp_equal(tok, "pragma")) {
+      read_lib_pragma(pp, tok->next);
+
       do
         tok = tok->next;
       while(!tok->at_bol);

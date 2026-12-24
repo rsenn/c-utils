@@ -12,4 +12,5 @@ cpp_free(cpp_ctx* pp) {
   strarray_free(&pp->undef_valued);
   strarray_free(&pp->undef_cmp);
   strarray_free(&pp->defined_names);
+  strarray_free(&pp->lib_pragmas);
 }

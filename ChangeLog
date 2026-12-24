@@ -1,5 +1,7 @@
 2026-12-24:
 
+- genmakefile: libraries named with #pragma comment(lib) or #pragma link are
+  shown with -v and linked by the makefiles for bcc55 and bcc56.
 - genmakefile: a build log with only compile commands, or with a different
   prefix on each line, is read; a link of a single object produces its rule,
   also with a compiler which is not installed; large logs are read much

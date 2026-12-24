@@ -193,6 +193,23 @@ TEST(test_cpp_include_guard_pragma_once) {
   unlink(HDR);
 }
 
+/* #pragma comment(lib, ...) and #pragma link are noted, in active code only */
+TEST(test_cpp_lib_pragmas) {
+  cpp_ctx pp;
+
+  put_file(SRC,
+           "#pragma comment(lib, \"a.lib\")\n#pragma link \"b.lib\"\n#pragma comment(user, \"c\")\n"
+           "#if 0\n#pragma link \"d.lib\"\n#endif\n#pragma link\n");
+  cpp_init(&pp);
+  cpp_init_macros(&pp);
+  cpp_preprocess(&pp, cpp_tokenize_file(&pp, SRC));
+  ASSERT_EQ(2, strarray_size(&pp.lib_pragmas));
+  ASSERT_STR_EQUAL("a.lib", strarray_AT(&pp.lib_pragmas, 0));
+  ASSERT_STR_EQUAL("b.lib", strarray_AT(&pp.lib_pragmas, 1));
+  cpp_free(&pp);
+  unlink(SRC);
+}
+
 TEST(test_cpp_recursion_stops) {
   char out[512];
 
@@ -657,6 +674,7 @@ TEST(test_cpp_include_builtin_subst) {
   RUN(test_cpp_predefined); \
   RUN(test_cpp_include); \
   RUN(test_cpp_include_guard_pragma_once); \
+  RUN(test_cpp_lib_pragmas); \
   RUN(test_cpp_recursion_stops); \
   RUN(test_cpp_define_api); \
   RUN(test_cpp_comments_and_continuations); \

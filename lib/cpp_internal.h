@@ -364,6 +364,7 @@ struct cpp_ctx {
      skipped, #error is ignored, and the gcc macros of this host are not
      defined (the caller defines those of the target) */
   int scan_only;
+  strarray lib_pragmas; /* libraries named by #pragma comment(lib) and #pragma link */
   strarray inc_missing;
   strarray inc_system; /* scan_only: headers below these directories are not read */
 
