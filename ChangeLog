@@ -1,5 +1,7 @@
 2026-12-24:
 
+- cpp: running out of memory ends the preprocessor with a message instead of
+  following a NULL pointer.
 - slist: slist_pushs returns 0 when the string cannot be copied.
 - cbmap: keys which differ only by zero bytes at their end are kept apart;
   cbmap_visit_prefix no longer reads past a key shorter than the prefix.

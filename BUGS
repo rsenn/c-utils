@@ -11,6 +11,7 @@
   hygiene, not a correctness or stability issue. Not worth chasing
   unless `genmakefile` is ever used as a long-lived/embedded library
   rather than a one-shot CLI.
+  Skipped: deliberate, see above.
 
 - redir-does-not-compile: `src/tcp/redir.c` (the imported redir 2.2 tool) needs a port to
   the lib primitives before it builds: `struct option` is unknown (use `struct
@@ -28,16 +29,6 @@
 - eagle-tools-are-scratch-quality: `eagle-init-brd` and the other `eagle`
   tools have no usage text and no tests.
 
-- `http.key` stays in the git history: the RSA key and the expired certificate
-  (subject starlottery, 2019) were removed from the tree and are still in older
-  commits. They protected nothing, but a history rewrite or a note is due.
-
-- `cpp` has 148 `-Wswitch` warnings and no unit tests: `lib/cpp/*.c` switch over
-  the token and node kinds without handling all of them, and the module is only
-  exercised through `cpre` and `genmakefile`. The analyzer reports possible null
-  dereferences in `cpp_hideset_intersection`, `cpp_hideset_union` and
-  `cpp_token_append` when an allocation fails.
-
 - no-license-file: the repository has no top-level `LICENSE` or `COPYING`; only
   `lib/cbmap/LICENSE` exists. Large parts descend from libowfat 0.32, which is
   licensed GPL version 2 only (`lib/cdb/`, `lib/critbit/`, the `fmt_pb_*`,
@@ -45,6 +36,7 @@
   and the headers marked "this header file comes from libowfat"). Until the
   project license is chosen and the file added, the terms of the whole tree are
   unclear, and `third_party/` carries its own licenses on top.
+  Blocked: choosing the license is the decision of the owner.
 
 - libowfat-longlong-types: `fmt_ulonglong`, `fmt_longlong`, `fmt_xlonglong`,
   `fmt_8longlong`, `fmt_human`, `fmt_humank`, `fmt_asn1derlength` and
@@ -52,6 +44,7 @@
   `unsigned long long`. Calls are unaffected, but taking the address of one into
   a function pointer of libowfat's type warns on LP64 Linux. Change the
   declarations in `lib/fmt.h` and the definitions together if it ever matters.
+  Skipped: nothing takes such a pointer.
 
 - genmakefile-xc8cc-hex-depends-on-source-path: the `.hex` of an xc8-cc build
   is not the same when the sources are named by absolute paths (an output file
@@ -62,4 +55,5 @@
   hex files, so it is the compiler and not the backends. The stub area below
   the code offset is the same. Build from the project directory when the hex
   has to be reproducible.
+  Skipped: behaviour of the compiler, nothing to change here.
 

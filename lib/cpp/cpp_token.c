@@ -1,5 +1,7 @@
 #include "../cpp_internal.h"
 #include "../alloc.h"
+#include "../errmsg.h"
+#include <stdlib.h>
 
 /* Create a new token. */
 cpp_token*
@@ -47,15 +49,18 @@ cpp_token*
 cpp_token_copy(cpp_token* tok) {
   cpp_token* t;
 
-  if((t = alloc_zero(sizeof(cpp_token)))) {
-    *t = *tok;
-
-    if(t->file)
-      cpp_file_dup(t->file);
-
-    t->next = NULL;
+  /* the callers chain the result: like cpp_error() this ends the program */
+  if(!(t = alloc_zero(sizeof(cpp_token)))) {
+    errmsg_warnsys("out of memory", (char*)0);
+    exit(1);
   }
 
+  *t = *tok;
+
+  if(t->file)
+    cpp_file_dup(t->file);
+
+  t->next = NULL;
   return t;
 }
 

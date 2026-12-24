@@ -249,4 +249,8 @@ c-utils -- where this code comes from
 
   The unit tests for the libraries (ini, uri, strarray, walk, binfmt, xml, json, tokenizer, buffer, ...) are in tests/.
 
+  Commits before 2026-12 contain a file http.key with an RSA key and an expired
+  certificate from 2019. They were test material which protected nothing; do
+  not use them.
+
 
