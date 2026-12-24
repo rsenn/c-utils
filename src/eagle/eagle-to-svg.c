@@ -142,7 +142,7 @@ main(int argc, char* argv[]) {
   MAP_PAIR_T t;
   int output_fd = 1;
   int argi = 1;
-  const char* input_file = "/home/roman/Dokumente/Sources/pictest/eagle/PIC18F2550-USB+ICSP-Board.brd";
+  const char* input_file = NULL;
   const char* output_file = NULL;
 
   if(argv[argi])
@@ -150,6 +150,12 @@ main(int argc, char* argv[]) {
 
   if(argv[argi])
     output_file = argv[argi++];
+
+  if(!input_file) {
+    buffer_putm_internal(buffer_2, "usage: ", argv[0], " <board.brd> [output.svg]\n", NULL);
+    buffer_flush(buffer_2);
+    return 1;
+  }
 
   if(output_file)
     output_fd = open_trunc(output_file);

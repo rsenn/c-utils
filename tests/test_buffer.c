@@ -1541,6 +1541,7 @@ TEST(test_buffer_inflate) {
  * int buffer_bzip_fd(buffer*, fd_type fd, int level);
  */
 TEST(test_buffer_gunzip) {
+#if HAVE_ZLIB
   buffer b;
   char out[32];
 
@@ -1550,8 +1551,10 @@ TEST(test_buffer_gunzip) {
   ASSERT_EQ(20, buffer_get(&b, out, 32));
   ASSERT_EQ(0, byte_diff(out, 20, "plain text, not gzip"));
   buffer_close(&b);
+#endif
 }
 TEST(test_buffer_gunzip_fd) {
+#if HAVE_ZLIB
   buffer b;
   int fd;
   char out[64];
@@ -1567,8 +1570,10 @@ TEST(test_buffer_gunzip_fd) {
   buffer_close(&b);
   close(fd);
   unlink(TESTFILE ".gz");
+#endif
 }
 TEST(test_buffer_gzip) {
+#if HAVE_ZLIB
   buffer b;
   char out[64];
   ssize_t n;
@@ -1583,8 +1588,10 @@ TEST(test_buffer_gzip) {
   ASSERT_EQ(0, byte_diff(out, 35, "compress me compress me compress me"));
   buffer_close(&b);
   unlink(TESTFILE ".gz");
+#endif
 }
 TEST(test_buffer_gzip_fd) {
+#if HAVE_ZLIB
   buffer b;
   int fd = open_trunc(TESTFILE ".gz");
   char out[64];
@@ -1598,6 +1605,7 @@ TEST(test_buffer_gzip_fd) {
   ASSERT_EQ(9, buffer_get(&b, out, 64));
   buffer_close(&b);
   unlink(TESTFILE ".gz");
+#endif
 }
 TEST(test_buffer_bunzip) {
   /* decompression is checked together with buffer_bzip */

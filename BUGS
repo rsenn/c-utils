@@ -27,11 +27,8 @@
   program or module, has no tests and trips `bugprone-sizeof-expression` in
   `bmap_set`. It duplicates `hashmap`, `hmap`, `set` and `cbmap`.
 
-- `eagle-to-svg` default input is a path on the author's machine:
-  `src/eagle/eagle-to-svg.c` opens
-  `/home/roman/Dokumente/Sources/pictest/eagle/PIC18F2550-USB+ICSP-Board.brd`
-  when no argument is given. `eagle-init-brd` and the other `eagle` tools are
-  scratch quality (no usage text, no tests).
+- eagle-tools-are-scratch-quality: `eagle-init-brd` and the other `eagle`
+  tools have no usage text and no tests.
 
 - `cofflist`, `omflist`, `macho32list` have no format validator: `elf_check` and
   `pe_check` stand in front of the ELF and PE tools, the other three formats
@@ -93,7 +90,4 @@
   `lib/c-utils.so` does not link when the zlib or bzip2 found are static
   archives (`/usr/lib/x86_64-linux-gnu/libz.a` is built without `-fPIC`). The
   shims and the programs build.
-
-- test-buffer-without-zlib: `tests/test_buffer.c` calls `buffer_gzip` and
-  `buffer_gunzip` even with `-DUSE_ZLIB=OFF`, so `all_tests` does not link.
 
