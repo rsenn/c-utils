@@ -296,6 +296,44 @@ TEST(test_buffer_read_fd) {
 /*
  * int buffer_flush(buffer* b);
  */
+static char flush_seen[32];
+static size_t flush_len, flush_room;
+
+/* takes flush_room bytes, then would block */
+static ssize_t
+flush_some(fd_type fd, void* x, size_t n, void* b) {
+  if(!flush_room) {
+    errno = EAGAIN;
+    return -1;
+  }
+
+  if(n > flush_room)
+    n = flush_room;
+
+  byte_copy(flush_seen + flush_len, n, x);
+  flush_len += n;
+  flush_room -= n;
+  return n;
+}
+
+TEST(test_buffer_flush_again) {
+  char x[16];
+  buffer b;
+
+  buffer_init(&b, (buffer_op_proto*)(void*)&flush_some, 1, x, sizeof(x));
+  flush_len = 0;
+  flush_room = 3;
+  ASSERT_EQ(0, buffer_put(&b, "abcdefgh", 8));
+  ASSERT_EQ(-1, buffer_flush(&b));
+  ASSERT_EQ(5, b.p);
+
+  flush_room = 100;
+  ASSERT_EQ(0, buffer_flush(&b));
+  ASSERT_EQ(0, b.p);
+  ASSERT_EQ(8, flush_len);
+  ASSERT_EQ(0, byte_diff(flush_seen, 8, "abcdefgh"));
+}
+
 TEST(test_buffer_flush) {
   OUTBUF(b);
 
@@ -1764,6 +1802,7 @@ TEST(test_buffer_line_column) {
   RUN(test_buffer_close); \
   RUN(test_buffer_read_fd); \
   RUN(test_buffer_flush); \
+  RUN(test_buffer_flush_again); \
   RUN(test_buffer_put); \
   RUN(test_buffer_putalign); \
   RUN(test_buffer_putflush); \

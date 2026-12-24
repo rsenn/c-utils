@@ -1,5 +1,7 @@
 2026-12-24:
 
+- buffer: a failed buffer_flush keeps the unwritten bytes, a later flush writes
+  them; buffer_putflush writes the whole string after a partial write.
 - http: http_canread no longer takes body bytes into the response, the body is
   always left for http_read or http_recv; removed the field http.stream.
 - dnsq, dnsqr, dnstrace: build again and are part of the programs.

@@ -6,8 +6,8 @@
 /* Writes what http_body, http_chunk and http_chunk_end queued, as far as the
  * socket takes it. Returns 1 when everything is out, 0 when the socket is
  * full and it has to be called again when it is writable, -1 on an error.
- * The data is written straight to the socket since buffer_flush forgets what
- * a non blocking socket did not take. */
+ * The data is written straight to the socket, it does not have to be copied
+ * through the output buffer. */
 ssize_t
 http_body_flush(http* h) {
   http_request* req = h->request;

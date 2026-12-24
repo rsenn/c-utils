@@ -22,6 +22,8 @@ something other than EINTR; buffer_flush will pass the error to the
 caller.
 
 On success, buffer_flush returns 0. On error, buffer_flush returns -1,
-setting \fIerrno\fR appropriately.
+setting \fIerrno\fR appropriately. The bytes which \fBop\fR did not take
+stay in the buffer, so after EAGAIN on a non-blocking descriptor a later
+call writes the rest.
 .SH "SEE ALSO"
 buffer_init(3)

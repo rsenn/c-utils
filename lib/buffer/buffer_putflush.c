@@ -54,7 +54,7 @@ buffer_putflush(buffer* b, const char* x, size_t n) {
       if((size_t)w < v[0].iov_len) {
         if(buffer_stubborn(b->op, b->fd, (char*)v[0].iov_base + w, v[0].iov_len - w, b) ||
 
-           buffer_stubborn(b->op, b->fd, (char*)v[1].iov_base, v[0].iov_len, b))
+           buffer_stubborn(b->op, b->fd, (char*)v[1].iov_base, v[1].iov_len, b))
           return -1;
       } else {
         w -= v[0].iov_len;
