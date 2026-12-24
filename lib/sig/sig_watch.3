@@ -1,0 +1,32 @@
+.Dd December 24, 2026
+.Dt SIG_WATCH 3
+.Os
+.Sh NAME
+.Nm sig_watch
+.Nd receive a signal in an event loop
+.Sh SYNOPSIS
+.In sig.h
+.Ft int
+.Fn sig_watch "int sig"
+.Sh DESCRIPTION
+.Fn sig_watch
+catches
+.Fa sig
+with a handler which writes its number into a pipe of the module.
+The read end of that pipe becomes readable and can be waited on with
+.Xr select 2 ,
+.Xr poll 2
+or the
+.Xr io_wait 3
+family; the numbers are taken out with
+.Xr sig_read 3 .
+All watched signals share one pipe.
+Use
+.Fn sig_restore
+to stop watching a signal.
+.Sh RETURN VALUES
+The descriptor to read from, or -1 on error.
+It is always -1 on native Windows.
+.Sh SEE ALSO
+.Xr sig_read 3 ,
+.Xr sig_catch 3

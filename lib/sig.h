@@ -104,6 +104,10 @@ int sig_number(char const*);
 void sig_pause(void);
 int sig_pop(int sig);
 int sig_push(int, sighandler_t_ref);
+/* queues sig in a pipe and returns the end to wait on, see doc/sig.md */
+int sig_watch(int sig);
+/* the next queued signal, 0 if there is none, -1 on error */
+int sig_read(int fd);
 int sig_pusha(int sig, struct sigaction const* ssa);
 void sig_restoreto(const sigset_t*, unsigned int);
 int sig_unblock(int);

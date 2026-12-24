@@ -1,4 +1,5 @@
 #include "unit_test.h"
+#include <poll.h>
 #include "../lib/sig.h"
 #include <errno.h>
 #include <signal.h>
@@ -192,7 +193,34 @@ TEST(test_sig_sigsegv_sigfpe) {
   sig_restore(SIGFPE);
 }
 
+/*
+ * int sig_watch(int);
+ * int sig_read(int);
+ */
+TEST(test_sig_watch) {
+  struct pollfd p;
+  int fd;
+
+  ASSERT_EQ(1, (fd = sig_watch(SIGUSR1)) >= 0);
+  ASSERT_EQ(fd, sig_watch(SIGUSR2));
+  ASSERT_EQ(0, sig_read(fd));
+
+  raise(SIGUSR1);
+  raise(SIGUSR2);
+
+  p.fd = fd;
+  p.events = POLLIN;
+  ASSERT_EQ(1, poll(&p, 1, 1000));
+  ASSERT_EQ(SIGUSR1, sig_read(fd));
+  ASSERT_EQ(SIGUSR2, sig_read(fd));
+  ASSERT_EQ(0, sig_read(fd));
+
+  sig_restore(SIGUSR1);
+  sig_restore(SIGUSR2);
+}
+
 #define RUN_SIG_TESTS() \
+  RUN(test_sig_watch); \
   RUN(test_sig_name_number); \
   RUN(test_sig_catch_restore); \
   RUN(test_sig_action); \

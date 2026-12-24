@@ -1,17 +1,6 @@
 TODO
 ====
 
-- sig-event-loop-integration:
-  The sig module has no self-pipe or signalfd support. A handler installed
-  with sig_catch or sig_action has to do its work from signal handler
-  context or hand off some other way. There is no built-in way to turn a
-  caught signal into something that a select, poll or epoll loop can wait
-  on.
-
-  This was noticed while making the module more generally reusable, see
-  doc/sig.md. It is usually the actual reason a server oriented program
-  reaches for a signal library.
-
 - input-c-prefix-detection-more-coverage:
   The decoration prefix detection in src/genmakefile/input.c lets the
   lines of an --infile carry an arbitrary prefix in front of the real

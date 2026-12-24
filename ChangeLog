@@ -1,5 +1,7 @@
 2026-12-24:
 
+- sig: sig_watch and sig_read deliver signals through a pipe, so that they can
+  be waited for in a select, poll or epoll loop.
 - exec-intercept: a redirected system() ignores SIGINT and SIGQUIT and blocks
   SIGCHLD like the libc one; a redirected popen() does not leak the streams of
   earlier calls into the command.

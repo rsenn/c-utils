@@ -1,0 +1,20 @@
+.Dd December 24, 2026
+.Dt SIG_READ 3
+.Os
+.Sh NAME
+.Nm sig_read
+.Nd take the next watched signal
+.Sh SYNOPSIS
+.In sig.h
+.Ft int
+.Fn sig_read "int fd"
+.Sh DESCRIPTION
+.Fn sig_read
+reads one signal number from the descriptor returned by
+.Xr sig_watch 3 .
+It does not block.
+A signal which arrived while the pipe was full is not queued.
+.Sh RETURN VALUES
+The signal number, 0 when there is none, -1 on error.
+.Sh SEE ALSO
+.Xr sig_watch 3

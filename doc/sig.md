@@ -52,6 +52,28 @@ extern struct sigaction const sig_dfl; /* {.sa_handler = SIG_DFL} */
 extern struct sigaction const sig_ign; /* {.sa_handler = SIG_IGN} */
 ```
 
+## Signals in an event loop
+
+```c
+int sig_watch(int sig);
+int sig_read(int fd);
+```
+
+`sig_watch` catches `sig` with a handler that writes its number into a pipe
+(the self-pipe trick) and returns the read end, the same descriptor for every
+watched signal. Wait on it with `select`, `poll` or `io_wait`, then call
+`sig_read` until it returns 0:
+
+```c
+int fd = sig_watch(SIGINT);
+sig_watch(SIGTERM);
+/* ... fd is readable ... */
+while((sig = sig_read(fd)) > 0)
+  handle(sig);
+```
+
+`sig_restore` ends the watching of a signal. Both functions need POSIX.
+
 ## Handler stack
 
 ```c
