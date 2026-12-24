@@ -20,34 +20,6 @@
   nothing (`iom_add` falls off the end of a non-void function). A `poll`
   based fallback is missing.
 
-- genmakefile-objdir-flag-unused: `-R`/`--objdir` is parsed in `main()`'s
-  getopt loop (`case 'R': objdir = arg; break;`) but the `objdir` local is
-  never read anywhere afterward -- the flag silently accepts a value and
-  does nothing with it. Also missing from the `-h` usage text. Not fixed.
-
-- genmakefile-sources2-leak: in `generate_all_rules()` (`genmakefile.c`,
-  factored out of `main()`'s former `if(!infile) {...}` block),
-  `sources2` (a `strarray` copy of the discovered source list, iterated
-  for `sourcedir_addsource()`) is never freed -- a leak on every run that
-  doesn't use `-f/--input-file`. Present in the original inline code
-  before the refactor too; not fixed (preserved as-is to keep the
-  refactor behavior-identical).
-
-- genmakefile-getopt-optstring-duplicate-and-unhandled: `main()`'s
-  `unix_getopt_long()` optstring
-  (`"ha:bo:O:B:E:d:t:m:n:D:l:I:c:s:p:P:R:S:if:CW:w:L:O:T:X:x:"`) lists
-  `O:` twice and declares `E:` (an option requiring an argument) with no
-  corresponding `case 'E':` or long-option mapping -- passing `-E foo`
-  consumes an argument via getopt and then falls through to `default:`
-  ("No such option"). Not fixed.
-
-- genmakefile-lcc-dead-link-command: `set_compiler_type()`'s `lcc` branch
-  (`genmakefile.c`, ~line 951) assigns `commands.link` twice in a row with
-  no condition between them -- the first `stralloc_copys(&commands.link,
-  "$(CC) ... -o $@ $^ ...")` is unconditionally overwritten by the second
-  (`"$(LINK) ..."`) immediately after. The first assignment is a dead
-  store. Not fixed.
-
 - mediathek-list-header-row-trailing-garbage: the header record's last field
   (`"neu"`) consistently gets a few bytes of binary garbage appended after it,
   e.g. `"neu ;\x60^\xe4}"` -- observed identically shaped (though not

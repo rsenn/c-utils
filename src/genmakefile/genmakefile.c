@@ -495,7 +495,6 @@ usage(const char* argv0) {
       "  -x FILE                   write the debug log to FILE\n"
       "  -i, --install             create installation rule_map\n"
       "\n"
-      //"  -R, --objdir   DIR        object directory\n"
       "  -O, --outdir   DIR        output directory\n"
       "  -d, --builddir DIR        build directory\n"
       "  -k, --bindir   DIR        binary directory (defaults to --builddir)\n"
@@ -1691,11 +1690,6 @@ pair_header_sources(strarray* sources) {
  *             rules for every program, wiring the results into `all`.
  *             Only called when no `-f/--input-file` was given.
  *
- *             NB: `sources2` (the copy iterated for
- *             sourcedir_addsource()) is never freed here -- neither was
- *             it in the original code. See BUGS
- *             (genmakefile-sources2-leak); not fixed in this refactor.
- *
  * @param      sources  The discovered, sorted source file list --
  *                       consumed: freed by this function via
  *                       sourcedir_populate()+strarray_free()
@@ -1714,6 +1708,7 @@ generate_all_rules(strarray* sources, target* all) {
   strarray_copy(&sources2, sources);
 
   strarray_foreach(&sources2, ptr) { sourcedir_addsource(*ptr, sources, &progs, &bins, pathsep_make); }
+  strarray_free(&sources2);
 
   sourcedir_populate(sources);
   strarray_free(sources);
@@ -2077,11 +2072,11 @@ static int
 parse_target_options(
     int argc, char* argv[], struct unix_longopt* opts, strarray* libs, strarray* libdirs, strarray* includes) {
   int c, index = 0;
-  const char *arg, *objdir = NULL;
+  const char* arg;
 
   for(; (c = unix_getopt_long(argc,
                               argv,
-                              "hvGe:j:H:U:Z:Q:K:a:bo:O:B:E:d:k:t:m:n:D:l:I:c:s:p:P:R:S:if:CW:w:L:O:T:X:x:M:Y:",
+                              "hvGe:j:H:U:Z:Q:K:a:bo:O:B:d:k:t:m:n:D:l:I:c:s:p:P:S:if:CW:w:L:T:X:x:M:Y:",
                               opts,
                               &index)) != -1;) {
     if(c == 0)
@@ -2144,11 +2139,6 @@ parse_target_options(
 
       case 'k': {
         stralloc_copys(&dirs.bin.sa, arg);
-        break;
-      }
-
-      case 'R': {
-        objdir = arg;
         break;
       }
 
@@ -3186,7 +3176,6 @@ main(int argc, char* argv[]) {
       {"no-pair-headers", 0, &pair_headers, 0},
       {"include-path", 0, 0, 'I'},
       {"library-path", 0, 0, 'L'},
-      {"objdir", 1, 0, 'R'},
       {"outdir", 1, 0, 'O'},
       {"builddir", 1, 0, 'd'},
       {"bindir", 1, 0, 'k'},

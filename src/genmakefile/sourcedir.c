@@ -8,11 +8,8 @@
 MAP_T sourcedir_map;
 const char* sourcedir_varname = "DISTDIR";
 
-static const char tok_charset[] = {
-    '_', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
-    'U', 'V', 'W', 'X', 'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o',
-    'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
-};
+static const char tok_charset[] = "_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                                  "abcdefghijklmnopqrstuvwxyz0123456789";
 
 /**
  * @brief      Determines whether the specified ch is newline.
@@ -107,7 +104,7 @@ extract_pptok(const char* x, size_t n, set_t* tokens) {
 
           while(len > 0 && len < n) {
             if(x[len - 1] == '\\') {
-              if(x[len] == '\r' && x[len + 1] == '\n')
+              if(x[len] == '\r' && len + 1 < n && x[len + 1] == '\n')
                 len++;
 
               if(len + 1 < n) {

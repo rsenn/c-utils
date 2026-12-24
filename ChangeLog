@@ -1,5 +1,8 @@
 2026-12-24:
 
+- genmakefile: removed the options -R/--objdir and -E, which did nothing; fixed
+  a memory leak of the source list and a read past the end of a table in the
+  source scanner.
 - str: fixed str_triml (it trimmed nothing) and str_istr (the first character
   was compared case-sensitively).
 - least: following a growing file or pipe no longer redraws or scrolls the
