@@ -52,7 +52,10 @@
 #define _GNU_SOURCE 1
 
 #include <dlfcn.h>
+#include <errno.h>
 #include <limits.h>
+#include <pthread.h>
+#include <signal.h>
 #include <spawn.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -742,6 +745,68 @@ posix_spawnp(pid_t* pid,
   return libc_posix_spawnp(pid, file, file_actions, attrp, argv, envp);
 }
 
+/* what POSIX asks of system(): while a child runs the caller ignores SIGINT
+ * and SIGQUIT and blocks SIGCHLD. The dispositions are the process's, so only
+ * the first of several running calls saves them and the last puts them back */
+static pthread_mutex_t signal_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct sigaction old_int, old_quit;
+static __thread sigset_t thread_mask;
+static int signal_users;
+
+static void
+block_signals(void) {
+  sigset_t chld;
+  struct sigaction ignore = {0};
+
+  ignore.sa_handler = SIG_IGN;
+  sigemptyset(&ignore.sa_mask);
+
+  pthread_mutex_lock(&signal_lock);
+
+  if(signal_users++ == 0) {
+    sigaction(SIGINT, &ignore, &old_int);
+    sigaction(SIGQUIT, &ignore, &old_quit);
+  }
+
+  pthread_mutex_unlock(&signal_lock);
+
+  sigemptyset(&chld);
+  sigaddset(&chld, SIGCHLD);
+  pthread_sigmask(SIG_BLOCK, &chld, &thread_mask);
+}
+
+static void
+unblock_signals(void) {
+  pthread_mutex_lock(&signal_lock);
+
+  if(--signal_users == 0) {
+    sigaction(SIGINT, &old_int, NULL);
+    sigaction(SIGQUIT, &old_quit, NULL);
+  }
+
+  pthread_mutex_unlock(&signal_lock);
+  pthread_sigmask(SIG_SETMASK, &thread_mask, NULL);
+}
+
+/* the command gets what the caller had before */
+static void
+restore_child_signals(void) {
+  sigaction(SIGINT, &old_int, NULL);
+  sigaction(SIGQUIT, &old_quit, NULL);
+  sigprocmask(SIG_SETMASK, &thread_mask, NULL);
+}
+
+static int
+wait_child(pid_t pid) {
+  int status;
+
+  while(waitpid(pid, &status, 0) < 0)
+    if(errno != EINTR)
+      return -1;
+
+  return status;
+}
+
 VISIBLE int
 system(const char* command) {
   const remap_t* r;
@@ -759,16 +824,16 @@ system(const char* command) {
     if(r->to && *r->to) {
       char* const argv[] = {(char*)r->to, "-c", (char*)command, NULL};
 
+      block_signals();
+
       if((pid = fork()) == 0) {
+        restore_child_signals();
         libc_execve(r->to, argv, environ);
         _exit(127);
       }
 
-      if(pid < 0)
-        return -1;
-
-      if(waitpid(pid, &status, 0) < 0)
-        return -1;
+      status = pid < 0 ? -1 : wait_child(pid);
+      unblock_signals();
 
       return status;
     }
@@ -802,6 +867,10 @@ popen(const char* command, const char* type) {
 
   if((pid = fork()) == 0) {
     char* const argv[] = {(char*)r->to, "-c", (char*)command, NULL};
+
+    /* the streams of earlier popen() calls are not the command's */
+    for(int i = 0; i < npopens; i++)
+      close(fileno(popens[i].fp));
 
     if(read_mode) {
       close(pipefd[0]);
@@ -847,8 +916,6 @@ popen(const char* command, const char* type) {
 
 VISIBLE int
 pclose(FILE* fp) {
-  int status;
-
   for(int i = 0; i < npopens; i++) {
     if(popens[i].fp == fp) {
       pid_t pid = popens[i].pid;
@@ -856,10 +923,7 @@ pclose(FILE* fp) {
       popens[i] = popens[--npopens];
       fclose(fp);
 
-      if(waitpid(pid, &status, 0) < 0)
-        return -1;
-
-      return status;
+      return wait_child(pid);
     }
   }
 

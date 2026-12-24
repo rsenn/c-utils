@@ -12,18 +12,6 @@ TODO
   doc/sig.md. It is usually the actual reason a server oriented program
   reaches for a signal library.
 
-- exec-intercept-system-signal-semantics:
-  The system and popen overrides in exec-intercept.c are used when the map
-  redirects sh or /bin/sh to another shell. They reimplement the fork, exec
-  and wait sequence directly instead of calling the libc functions. That
-  skips the signal handling POSIX requires around the child: SIGINT and
-  SIGQUIT ignored and SIGCHLD blocked in the parent for the duration of
-  the call.
-
-  This is fine for the compatibility testing the tool targets. A caller
-  that relies on that signal behavior around system or popen would see a
-  difference when the shell is redirected.
-
 - input-c-prefix-detection-more-coverage:
   The decoration prefix detection in src/genmakefile/input.c lets the
   lines of an --infile carry an arbitrary prefix in front of the real

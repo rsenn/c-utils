@@ -1,5 +1,8 @@
 2026-12-24:
 
+- exec-intercept: a redirected system() ignores SIGINT and SIGQUIT and blocks
+  SIGCHLD like the libc one; a redirected popen() does not leak the streams of
+  earlier calls into the command.
 - iob: iob_write no longer drops the rest of a batch half way; iob_send takes
   more than 1024 buffers and does not release buffers the kernel still reads
   (MSG_ZEROCOPY is not used any more).

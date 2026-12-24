@@ -1303,7 +1303,7 @@ if(NOT WINDOWS_NATIVE AND BUILD_SHARED)
     target_compile_definitions(exec-intercept PRIVATE HAVE_VISIBILITY=0)
   endif(F_VISIBILITY)
 
-  target_link_libraries(exec-intercept PUBLIC dl)
+  target_link_libraries(exec-intercept PUBLIC dl pthread)
 
   install(TARGETS exec-intercept DESTINATION "lib")
 
