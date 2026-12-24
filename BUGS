@@ -1,3 +1,5 @@
+
+
 - socket-intercept-unconditional-logging: every intercepted libc call in
   `socket-intercept.c` (socket, listen, bind, connect, accept, send*,
   recv*, read/write/readv/writev, getsockopt, setsockopt, close,
@@ -11,89 +13,12 @@
   a log line (with buffer contents via `fmt_buf`/`fmt_sockaddr`) for
   every single socket operation.
 
-- byte-equal-notimingattack-unimplemented: `byte_equal_notimingattack()`
-  is declared in `lib/byte.h` (with `__pure__`, no less) but has no
-  implementation anywhere in the tree -- no
-  `lib/byte/byte_equal_notimingattack.c`, no inline definition. Any
-  caller would fail to link. Found while writing `tests/test_byte.c`;
-  left that test as an empty stub rather than calling a function that
-  doesn't exist.
-
-- array-shift-chop-unimplemented: `array_shift()` and `array_chop()` are
-  declared in `lib/array.h` but have no implementation anywhere in the
-  tree (no `lib/array/array_shift.c` or `array_chop.c`). Any caller
-  would fail to link. Found while writing `tests/test_array.c`; left
-  those tests as empty stubs.
-
-- buffer-mmapshared-unimplemented: `buffer_mmapshared()` (the
-  filename-taking variant) has no implementation anywhere in the tree --
-  only `buffer_mmapshared_fd` exists. Its siblings
-  `buffer_mmapread`/`buffer_mmapprivate` both have a real filename-based
-  implementation (open + call the `_fd` form, or call
-  `mmap_read`/`mmap_private` directly) in addition to their `_fd`
-  counterpart; `buffer_mmapshared` is missing that half. Any caller
-  would fail to link. Found while writing `tests/test_buffer.c`; left
-  that test as an empty stub.
-
-- fmt-escapecharhtml-undeclared: `fmt_escapecharhtml()` is defined (as a
-  GNU `__attribute__((alias))` to `fmt_escapecharxml` in
-  `lib/fmt/fmt_escapecharxml.c`, or directly in
-  `lib/fmt/fmt_escapecharhtml.c` for non-GNUC compilers) but is never
-  declared in `lib/fmt.h`, unlike every other `fmt_*` function. Any
-  caller outside the `fmt` module needs its own forward declaration to
-  use it without an implicit-declaration warning/error. Found while
-  writing `tests/test_fmt.c`.
-
 - iom-no-fallback-without-epoll-kqueue: `lib/iom/*.c` is written against
   `HAVE_EPOLL` and `HAVE_KQUEUE` only. On Linux (epoll) it works and is
   covered by `tests/test_iom.c`; the kqueue branch is untested; on any other
   system `iom_init`, `iom_add` and `iom_wait` compile to a `#warning` and do
   nothing (`iom_add` falls off the end of a non-void function). A `poll`
   based fallback is missing.
-
-- str-str-unimplemented: `str_str()` is declared in `lib/str.h` (with
-  `__pure__`) but has no implementation anywhere in the tree -- no
-  `lib/str/str_str.c`, no inline definition. Any caller would fail to
-  link. Found while writing `tests/test_str.c`; left that test as an
-  empty stub rather than calling a function that doesn't exist.
-
-- str-decamelize-unimplemented: `str_decamelize()` is declared in
-  `lib/str.h` but has no implementation anywhere in the tree -- no
-  `lib/str/str_decamelize.c`, no inline definition. Any caller would fail
-  to link. Found while writing `tests/test_str.c`; left that test as an
-  empty stub rather than calling a function that doesn't exist.
-
-- mmap-anon-unimplemented: `mmap_anon()` is declared in `lib/mmap.h` but
-  has no implementation anywhere in the tree -- no `lib/mmap/mmap_anon.c`,
-  no inline definition. Any caller would fail to link. Found while
-  writing `tests/test_mmap.c`; left that test as an empty stub rather
-  than calling a function that doesn't exist.
-
-- env-unset-desyncs-env-init-bookkeeping (fixed, for the record):
-  `env_unset()` (`lib/env/env_unset.c`) was a thin wrapper around plain
-  `unsetenv()`, but the rest of the `env` module (`env_put`/`env_put2`/
-  `env_putb` and friends, in `lib/env/env_put.c`) manages `environ`
-  itself once `env_init()` has run: it tracks the array's used/allocated
-  slot counts in file-static `en` and `ea`, and `env_add()` relies on
-  those counts staying accurate to decide whether to grow the array
-  before appending (`environ[en++] = s; environ[en] = 0;`). Calling
-  `env_unset()` after `env_init()` had already taken over `environ`
-  shrunk the array via `unsetenv()` without telling `env_add()`, so `en`
-  ended up one too high. The next `env_put*()` call then wrote past the
-  array's real last element, silently dropping the NUL terminator every
-  `for(e = environ; *e; e++)` scan (`env_get()`, `env_get_b()`, etc.)
-  depends on to stop -- causing an out-of-bounds read and segfault soon
-  after. The module already had its own correctly-bookkept unset
-  (`_env_unset()`/`env_unsetlen()` in `env_put.c`), it just wasn't
-  reachable from anywhere -- `env_unset()` never called it. Fixed by
-  exposing it as `env_unset_internal()` (declared in `env.h`, `static`
-  dropped) and having `env_unset()` call it instead of `unsetenv()` on
-  the POSIX branch (the Windows branch, `SetEnvironmentVariable`, was
-  already correct -- `env_init()` is a no-op there, it never shadows
-  `environ`). `tests/test_env.c`'s `test_env_unset` now exercises the
-  actual desync sequence (`env_init()`, `env_set()`, `env_unset()`,
-  then another `env_set()` that must still find a correctly terminated
-  array) instead of working around it.
 
 - str-triml-inverted-condition: `str_triml()` (`lib/str/str_triml.c`)
   breaks out of its skip loop with `if(byte_chr(charset, charsetlen, *s)
@@ -106,40 +31,6 @@
   `s` unchanged whenever `s[0]` is one of the characters to trim. Found
   while writing `tests/test_str.c`; the test documents the current
   (no-op) behavior instead of the intended trim.
-
-- dir-size-windows-only: `dir_size()` (`lib/dir/dir_size.c`) initializes
-  its result to -1 and only ever overwrites it inside `#if !USE_READDIR
-  && WINDOWS`. On POSIX builds (`USE_READDIR`, i.e. anything using
-  `opendir`/`readdir`), that branch never compiles in, so `dir_size()`
-  unconditionally returns -1 regardless of the entry's actual size --
-  there is no `fstatat`/`stat`-based fallback for the readdir path. Found
-  while writing `tests/test_dir.c`; the test only checks the Windows
-  branch is skipped (`dir_size` returns -1) rather than asserting an
-  actual size on this platform.
-
-- dir-path-missing-directory-prefix (fixed, for the record): `dir_path()`
-  (`lib/dir/dir_path.c`) is supposed to build the full path of the
-  current directory entry into `sa`, but on the `USE_READDIR` (POSIX)
-  branch the only line that would populate the directory portion was
-  commented out (`// stralloc_copys(sa, dh->__d_dirname);` --
-  `__d_dirname` is a glibc-private `DIR` field anyway, not something to
-  rely on). As written, `dir_path()` on Linux/POSIX appended just the
-  entry's basename (via `dir_NAME(d)`), so `sa` ended up holding only
-  the filename instead of `dir/file`. Fixed by copying from
-  `dir_INTERNAL(d)->dir_path` instead -- the path `dir_open()` was
-  given, already stashed there via `str_dup(p)` for exactly this
-  purpose (see `dir_open.c`, and `dir_time.c`'s identical read of the
-  same field) -- plus a `/` separator before the entry name, since
-  (unlike the Windows branch, whose stored path always ends in `\*`)
-  the POSIX path has no guaranteed trailing separator. `tests/test_dir.c`'s
-  `test_dir_path` (previously asserting the broken basename-only
-  result) now asserts the full `dir/file` path.
-
-- taia-fmtfrac-unimplemented: `taia_fmtfrac()` is declared in
-  `lib/taia.h` but has no implementation anywhere in the tree -- no
-  `lib/taia/taia_fmtfrac.c`, no inline definition. Any caller would fail
-  to link. Found while writing `tests/test_taia.c`; left that test as an
-  empty stub rather than calling a function that doesn't exist.
 
 - str-istr-first-char-case-sensitive: `str_istr()` in
   `lib/str/str_istr.c` is meant to be a case-insensitive substring search
@@ -179,32 +70,6 @@
   (`"$(LINK) ..."`) immediately after. The first assignment is a dead
   store. Not fixed.
 
-- genmakefile-srcdir-lib-rule-dead-dep-check (fixed, for the record):
-  `generate_srcdir_lib_rule()`'s non-gmake/PIC branch (i.e. every plain
-  `make`/`nmake`/`bmake`/`shell`/`batch` build, or *any* build tool for
-  PIC/embedded toolchains -- `cfg.mach.arch == PIC` forces this branch
-  unconditionally, so `sdcc`/`xc8`/`xc8-cc` always went through it) did
-  `dep = generate_simple_compile_rules(...); if(dep) array_catb(&objs,
-  &dep, sizeof(target*));` but `generate_simple_compile_rules()`'s only
-  `return` statement was `return 0;` -- `dep` was always NULL, so the
-  `if(dep)` never fired, and every call fell through to the plain
-  `else` branch below it in the caller instead of getting the same
-  `objs`/`rule->objs` multi-file-recipe treatment the gmake/non-PIC path
-  (`generate_srcdir_compile_rules()`) already gets, via that function's
-  own `objs_out` output-array parameter. Fixed by giving
-  `generate_simple_compile_rules()` the identical `array* objs_out`
-  parameter (both call sites updated: the one in `generate.c` now
-  passes `&objs` directly instead of manually pushing the always-NULL
-  `dep`; the other, in `genmakefile.c`'s non-`--create-libs` path,
-  passes `NULL` since it doesn't need the array) -- each per-file
-  compile rule is now appended to it as it's created, and the function
-  returns the last one processed (truthy whenever any file was
-  compiled) instead of an unconditional `0`, matching
-  `generate_srcdir_compile_rules()`'s contract exactly. Verified no
-  regressions: `tests/genmakefile/testsuite.sh --all` still passes
-  200/200 non-environment-dependent cases under both the release and
-  ASan builds.
-
 - mediathek-list-header-row-trailing-garbage: the header record's last field
   (`"neu"`) consistently gets a few bytes of binary garbage appended after it,
   e.g. `"neu ;\x60^\xe4}"` -- observed identically shaped (though not
@@ -222,275 +87,6 @@
   first iteration (before `prev`/state from a previous record could mask
   it). Not fixed -- would need instrumenting that loop's byte counts against
   the first record specifically to confirm.
-
-  (Fixed, for the record: `output_entry()` not escaping backslashes or
-  control characters, and `split_fields()`/`push_unescaped()` not resolving
-  the upstream data's own `\"` escapes before re-emitting them -- see git
-  history for `mediathek-list.c`. That combination was producing >25% of all
-  entries with mis-split, spliced-in-from-a-different-record fields whenever
-  a Beschreibung contained a quoted phrase or an embedded literal newline;
-  confirmed down to <0.1% (residual is truncation artifacts, not this tool)
-  against live fetches after the fix.)
-
-- genmakefile-vars-map-insert-undersized (fixed, for the record):
-  `var_list()` (`src/genmakefile/var.c:92`) inserted a `var_t var;`
-  local (`{ strlist value; uint32 serial; }`) into the `vars` map via
-  `MAP_INSERT2(vars, name, ..., &var, sizeof(strlist))` -- sizing the
-  copy by `sizeof(strlist)` instead of `sizeof(var_t)`, silently
-  dropping the trailing `serial` field from what actually got
-  allocated/copied by the hashmap. Any later read of `var->serial`
-  (e.g. `output_var()`, `src/genmakefile/output.c:60`) was an
-  out-of-bounds heap read. Caught by AddressSanitizer
-  (`heap-buffer-overflow ... READ of size 4 ... 0 bytes after 33-byte
-  region`, in `output_var` via `var_set`/`set_compiler_type`/
-  `resolve_toolchain`). Fixed by inserting `sizeof(var_t)` instead.
-
-  This was one of six real memory-safety bugs (see git history for the
-  fixes, all found via AddressSanitizer against a real 6066-line/4.3MB
-  `exec-intercept.c` build log fed through `genmakefile -f`) that
-  together were the actual cause of a since-superseded bug report in
-  this file (`genmakefile-dual-root-source-path-explosion`) that
-  guessed the wrong root cause: apparent non-deterministic 0.7s-vs-60s
-  runtime on identical input, believed at the time to be a `qsort`
-  comparator blowup from un-canonicalized dual-mount source paths. The
-  real cause was `path_collapse()` (`lib/path/path_collapse.c`)
-  underflowing a `size_t` index (`x[--i]` with no `i > 0` guard, and a
-  separate `n = i + (n - l)` underflow when a collapsed `..` sat at the
-  very end of the string) and reading/writing adjacent heap memory --
-  ASLR-dependent heap layout is exactly why the timing was
-  non-deterministic on identical input. That, plus a heap-use-after-
-  free in `input_process_path_b()` (`src/genmakefile/input.c`, the
-  relative-path branch passed `out->s` as `path_relative_to()`'s
-  source while `out` was also its destination, so the source pointer
-  went stale mid-call when the destination reallocated), plus three
-  `x + 3`-past-a-2-byte-token overreads in `-D`/`-I`/`-L`/`-MF`
-  argument parsing (should have advanced to the next argv token via
-  `*++p`, matching the already-correct `-o` handling a few lines
-  above), plus a `stralloc_copys()` call on a non-NUL-terminated
-  `path_basename2()` slice into a `strlist`'s packed buffer, plus this
-  `var_t`/`sizeof(strlist)` bug -- fed each other via corrupted,
-  wildly-long strings landing in `sources_set`, which is what actually
-  blew up the sort. Verified fixed: 20/20 repeated runs against the
-  real log now complete in ~1.7-2.0s with identical (order aside)
-  output, and a full AddressSanitizer pass (leak detection aside --
-  see below) is clean.
-
-- genmakefile-path-collapse-strlist-at-u8len-chain (fixed, for the record):
-  a follow-up investigation into a missing-leading-slash bug in generated
-  Makefile paths (`-f exec.log1 -O withdirs -d withdirs/build`, ASan build)
-  found a chain of three further real bugs downstream of each other:
-
-  1. `path_collapse()` (`lib/path/path_collapse.c`) cancelled a "real"
-     path component against a following `..` without checking whether the
-     component being eliminated was itself `.`/`..` -- so a leading run
-     of N `..` components (e.g. `"../../foo"`) got collapsed pairwise
-     instead of surviving intact, wrongly eating path segments that must
-     stay put for `../`-relative output to be correct.
-
-  2. `strlist_at(sl, i)` (`lib/strlist/strlist_at.c`) mishandled the
-     "one past the last item" boundary query (used by e.g.
-     `strlist_range()`'s exclusive upper bound): it compared the
-     separator count `l` directly against `i` (`if(l == i) return ...`)
-     instead of `l + 1 == i` (separator count is `item_count - 1`, not
-     `item_count`), so querying one past the end returned NULL/garbage
-     instead of the one-past-the-end pointer. This fed a `dirs.out.sa`
-     stralloc whose `.len` field claimed 4096 bytes when only ~113 were
-     real, into...
-
-  3. Six `lib/path/*.c` functions (`path_skip_component`, `path_getsep`,
-     `path_len`, `path_len_s`, `path_skips` (first loop), `path_trim_b`)
-     looping `for(i = ...; i += len)` with `len = u8_len(&s[i], 1)` and no
-     guard against `u8_len()` returning 0 -- which it does on any byte
-     that isn't a valid UTF-8 lead byte, e.g. the ASan-poisoned `0xBE`
-     garbage past bug 2's phantom `.len`. `i` never advanced, looping
-     forever and driving RSS up without bound. Caught live via gdb (FIFO-
-     stdin-attach technique, since gdb needs to be the direct parent for
-     `ptrace_scope=1` to allow the attach) on the hung process, which
-     showed `path_skip_component()` spinning with `len=0` at a fixed `i`.
-     Fixed all six with `if((len = u8_len(...)) == 0) len = 1;` (treat an
-     invalid lead byte as one raw byte and keep advancing).
-
-  A related but more severe bug was found and fixed in the same audit:
-  `path_quote_spaces_b()`/`path_quote_spaces()` (`lib/path/path_quote_spaces_b.c`,
-  `path_quote_spaces.c`) never incremented their loop index at all --
-  `i`/`len` were computed but `i` was never advanced by `len`, so the
-  loop spun forever on the first character of *any* non-space-starting
-  input of length > 0, valid UTF-8 or not. Fixed by adding `i += len ?
-  len : 1;` at the end of each loop body.
-
-  `path_skip_separator.c`, `path_skip.c`, and `path_is_separator.c` were
-  audited too and found not to need a fix: the first two only ever break
-  out or return via a condition that's already false-safe when `len==0`
-  (an invalid lead byte, always >= 0x80, can never equal a literal
-  separator byte, always < 0x80), and the third has no loop at all.
-
-  Verified: ASan build clean (no crash/hang, `halt_on_error=1`) across
-  10/10 repeated runs of the original repro (`exec.log1 -O . -d build`)
-  and one full pass of the real 6066-line `exec.log`; release build
-  clean and stable across 20/20 repeated runs of the repro and 5/5 runs
-  of the full log (~1.7-1.8s each, identical output); generated Makefile
-  paths spot-checked for the originally-reported missing-leading-slash
-  symptom -- none found, all absolute-source paths now correctly
-  `../`-prefixed with no dropped separator.
-
-- genmakefile-shell-mode-var-ref-wrongly-lowercased (fixed, for the
-  record): `output_var()` (`src/genmakefile/output.c:105`)
-  unconditionally called `transform_subst_sa(&u, &v, "$", "", 1)`
-  (to_lower=1) to lower a variable's own `$(NAME)`-referencing value
-  for BOTH `TOOL_NINJA` and `TOOL_SHELL` -- but shell-mode variable
-  *names* themselves are never lowercased (that's gated `if(tool ==
-  TOOL_NINJA) stralloc_lower(&v);` a few lines above, `output.c:68`,
-  shell keeps them uppercase, e.g. `CHIP="..."`/`MACH="..."`). So a
-  `CFLAGS` template containing a nested reference, e.g. `sdcc`'s
-  `"-m$(MACH) -p$(CHIP)"` (`genmakefile.c:1131`) or `xc8`'s
-  `"--chip=$(CHIP)"` (`genmakefile.c:1191`/`1289`), got lowered to
-  `-m$mach -p$chip` / `--chip=$chip` in the emitted shell script,
-  referencing shell variables that were never defined (only the
-  uppercase `MACH`/`CHIP` were) -- they expanded to empty, and the
-  actual compiler invocation lost the flag's value entirely. Contrast
-  with `rule_command_subst()` (`src/genmakefile/rule.c:311`, used for a
-  rule's own recipe, e.g. `$(CC) $(CFLAGS) ...`), which correctly
-  preserved case for `TOOL_SHELL` (`stralloc_catb(out, &in->s[i],
-  vlen)`, no lowering) -- only `output_var()`'s nested-reference
-  lowering had the bug. Fixed by making the `to_lower` argument at
-  `output.c:105` `tool == TOOL_NINJA` instead of the hardcoded `1`,
-  matching `rule_command_subst()`'s shell-preserves-case behavior.
-
-- genmakefile-shell-mode-archive-mkdir-ordering (fixed, for the
-  record): in `-m shell` output, the *first* archive (`--create-libs`)
-  rule whose output directory hasn't been created yet could run its
-  `ar`/`gcc-ar`/... command before the `mkdir -p` for that directory,
-  e.g. (`gcc-shell-build-out-same`):
-  ```
-  + gcc-ar rcs _out/w/extra.a ../bo/bar.o
-  /usr/bin/ar: _out/w/extra.a: No such file or directory
-  + mkdir -p _out/w
-  ```
-  Root cause: `generate_auxiliary_rules()` (`genmakefile.c`) adds every
-  directory's mkdir rule only as a *sibling* prerequisite of `all`, not
-  as a real dependency edge of the rule(s) that actually write into
-  that directory -- a real edge there would corrupt `rule_command()`'s
-  reuse of `rule->prereq` as the recipe's own input-file list (e.g. an
-  archive rule's `$^`). `make`/`ninja` never hit this because they
-  resolve build order from their own dependency-graph scheduling
-  regardless of `all`'s prereq order; `output_script()` (the shell/
-  batch emitter, `src/genmakefile/output.c`) has no such mechanism --
-  its only ordering signal between two siblings under `all` is
-  `set_foreach()`'s unspecified (hash-order) iteration, so the first
-  rule to write into a given directory could run before that
-  directory's mkdir, non-deterministically (varying with each
-  process's hash seed). Fixed by having `output_script()`'s top-level
-  call emit every `commands.mkdir`-recipe rule up front, before the
-  normal recursive `all`-prereq walk, guaranteeing every directory
-  exists before anything can write into it.
-
-- genmakefile-shell-mode-archive-link-order (fixed, for the record):
-  found while re-verifying the mkdir-ordering fix above -- with mkdirs
-  no longer failing, a *different*, previously-masked bug surfaced:
-  `rule_command()` (`src/genmakefile/rule.c:398`) collected a rule's
-  prerequisites for `$^`/`$<`/the archive-splitting loop via a plain
-  (hash-order) `set_foreach()`, unlike every other prereq-consuming
-  emitter (`output_make_rule()`, `output_ninja_target()`), which both
-  use the deterministic `set_foreach_ordered()` for the exact same
-  `rule->prereq` set. For `make`/`gmake` this didn't matter (real make
-  ignores `rule_command()`'s own ordering for `$^` -- it re-expands
-  `$^` itself from the Makefile's `set_foreach_ordered()`-written
-  prerequisite list at build time), but for `-m shell`/`-m batch`,
-  `rule_command()`'s hash-ordered prereq list is what actually gets
-  written into the script. For a link rule with both object files and
-  static-library prerequisites, this could place an archive before an
-  object file that references a symbol in it, e.g.:
-  ```
-  + gcc -O2 -o ../b/main _out/wo/lib.a ../b/main.o _out/wo/extra.a
-  /usr/bin/ld: ../b/main.o: in function `main': undefined reference to `foo'
-  ```
-  (`ld` only pulls in an archive member to satisfy an undefined
-  reference seen *before* that archive on the command line -- an
-  archive placed ahead of the object that needs it is invisible to the
-  linker.) Fixed by switching `rule_command()`'s prereq-collection loop
-  to `set_foreach_ordered()`, matching the other emitters. Verified:
-  `tests/genmakefile/testsuite.sh --all` (release build) passes 200/200
-  non-environment-dependent cases across two independent full runs (the
-  remaining 4 distinct failures are `xc8cc`'s missing device-support
-  files on this machine, unrelated -- see
-  `genmakefile-exits-without-freeing` below for context on what "this
-  machine" issues look like); `make`/`gmake`/`ninja`/`batch` output
-  unaffected (already using the ordered iterator).
-
-- stralloc-ready-weak-alias-overread (fixed, for the record): the real
-  root cause of what was first reported as
-  `genmakefile-sdcc-xc8cc-link-recipe-heap-overflow`. `stralloc_ready()`
-  (`lib/stralloc/stralloc_ready.c`) handles the "not owned, but not
-  NULL either" case (`sa->a == 0 && sa->s != NULL` -- genmakefile's own
-  `stralloc_weak()` puts a stralloc in exactly this state to alias
-  another one's buffer without copying) by mallocing a new, bigger
-  buffer and calling `byte_copy(tmp, len, sa->s)` -- but `len` there is
-  the *newly requested target size*, not how much of `sa->s` is
-  actually valid/readable. Growing a weak-aliased stralloc (e.g. via
-  `stralloc_nul()`'s `+1`) therefore read past the end of the buffer it
-  was only borrowing. Reproduced via `genmakefile -t sdcc -m make
-  --create-bins --create-libs -a pic18 -p 18f25k50 --debug` (also
-  `-t xc8-cc`), which crashed with a heap-buffer-overflow in
-  `generate_program_rule()` (`src/genmakefile/generate.c:821`,
-  `stralloc_weak(&rule->recipe, &commands.link);
-  stralloc_nul(&rule->recipe);`) before any output was written --
-  100% reproducible, not order/hash-seed dependent. Fixed by copying
-  `sa->len` bytes (the borrowed buffer's actual valid length) instead
-  of `len` (the target capacity); the general `lib/stralloc` module was
-  the actual bug, not anything genmakefile-specific. Verified: both
-  `-t sdcc`/`-t xc8-cc` repros now exit 0 clean under ASan;
-  `tests/genmakefile/testsuite.sh --all` passes 200/200
-  non-environment-dependent cases under both the release and the ASan
-  build (previously the ASan build hadn't been run against this test
-  matrix at all -- only `exec.log`/`exec.log1` had been ASan-verified).
-
-- path-skips-resets-position (fixed, for the record): `path_skips()`
-  (`lib/path/path_skips.c`) is supposed to skip one path component (a
-  run of non-separator chars) plus its trailing separator run,
-  cumulatively -- e.g. repeated calls over `"//blah/la/lumpur"` should
-  land at offsets 2, 7, 10. It always returned 0 unless the string
-  started with a separator, and even then only ever returned the
-  length of a single leading separator run. Root cause: the function
-  had two back-to-back for-loops -- the first correctly advanced `i`
-  past the non-separator "name" part, but the second loop started with
-  `for(i = 0; ...)`, resetting `i` back to 0 and discarding everything
-  the first loop found. Fixed by having the second loop continue from
-  where the first left off instead of resetting. `tests/test_path.c`'s
-  `test_path_skips` now passes.
-
-- path-collapse-trailing-separator-not-trimmed (fixed, for the record):
-  found while re-verifying `path_collapse()`'s earlier
-  pairwise-`..`-cancellation fix (see
-  `genmakefile-path-collapse-strlist-at-u8len-chain` above) against
-  `tests/test_path.c`'s `test_path_collapse`, which was still failing.
-  Collapsing a trailing `component/..` pair at the very end of a path
-  (e.g. `"/this/is/a/test/dir/.."` -> `"/this/is/a/test"`) left a stray
-  trailing separator (`"/this/is/a/test/"`, one byte too long): the
-  `move:` block backs its rescan cursor `i` up past the separator that
-  used to lead into the removed segment (needed so a *following*
-  component, if any, gets correctly rescanned including its own
-  leading separator), but never applied that same backed-up position to
-  `n` (the reported length) for the case where nothing follows --
-  i.e. the backed-over separator is now a genuinely trailing one that
-  should have been dropped, not just skipped past for rescanning.
-  Fixed by detecting that case (`i == n` right after the segment
-  removal, before backing `i` up) and shrinking `n` to match.
-
-- strlist-push-tokens-overreads-last-token (fixed, for the record):
-  found via a global-buffer-overflow while running the full test suite
-  under AddressSanitizer for the first time this session (previously
-  only `tests/genmakefile/testsuite.sh` and targeted repros had been
-  ASan-verified, not `tests/test_*.c` as a whole). `strlist_push_tokens()`
-  (`lib/strlist/strlist_push_tokens.c`) advances its scan position by
-  `n + len` every iteration, where `n = str_find(&s[p], delim)` and
-  `len = str_len(delim)` -- but `str_find()` returns the *remaining
-  length* (not found) for the last token, since real input normally
-  doesn't end with a trailing delimiter. Advancing past that sentinel
-  by `+ len` anyway moved `p` beyond the string's NUL terminator, and
-  the loop condition (`s[p]`) then read out of bounds -- reliably, for
-  any normal (non-trailing-delimiter) input, not an edge case. Fixed by
-  stopping the loop once the just-pushed token reached the string's end
-  (`s[p + n] == '\0'`) instead of continuing to advance past it.
 
 - genmakefile-exits-without-freeing (not fixed, low priority): the
   same AddressSanitizer run above reports ~344MB across ~93k
@@ -510,12 +106,6 @@
 
     cd /tmp && pathtool -f ../..    # prints "" ; expected "/"
 
-- lib-stralloc-readclose-append-duplicate (untracked `lib/stralloc/readclose_append.c`):
-  the file defines `readclose_append(int fd, ...)` while `lib/stralloc/readclose.c`
-  already defines `readclose_append(int64 fd, ...)` and `lib/open.h` declares the
-  `int64` form, so `cmake --build` stops in the `stralloc` target ("conflicting types")
-  and no program links. Remove the file or the other definition.
-
 - dnsq-dnsqr-dnstrace-do-not-compile: `dnsq.c`, `dnsqr.c` and `dnstrace.c` fail to compile
   (the `X(...)` macro uses at file scope, e.g. `dnsq.c:72`, `d` undeclared at `dnsq.c:145`,
   `dnstrace.c:98`), which is why their `program()` lines in `CMakeLists.txt` are commented
@@ -525,10 +115,6 @@
   reference without a leading slash (`other.html`, `sub/x.html`) for a host name, so
   resolving against a base uri does not work; only `/path` forms keep the host. The
   branch that appends to the old `location` is unreachable.
-
-- debug-sl-reuses-the-length-as-counter: `debug_sl` in `lib/debug/debug_sl.c` uses `n` both
-  as the element length from `strlist_foreach` and as the running index (`n++`), so the
-  separator test `if(n)` and the printed `#n` numbers are wrong for most lists.
 
 - binfmt-open-never-fails-or-detects-type: `binfmt_open` in `lib/binfmt/binfmt_open.c` only
   maps the file and returns 0 for a missing file as well; `type`, `bits` and the section
@@ -629,17 +215,6 @@
   the code offset is the same. Build from the project directory when the hex
   has to be reproducible.
 
-
-- pathmap-sources-untracked:
-  lib/pathmap/*.c, lib/pathmap.h and lib/pathmap_internal.h are not in git (git status shows them as
-  untracked), so a fresh clone has an empty lib/pathmap/ module: lib/CMakeLists.txt:112
-  add_library(pathmap STATIC ...) gets no sources and the generate step fails with "No SOURCES
-  given to target: pathmap" for both build types. Found 2026-11-15 restoring a Termux home from
-  clones. Two fixes: commit the files, and skip (or error with a clear message) a module whose glob
-  is empty in lib/CMakeLists.txt:98-112.
-
-    git clone <c-utils> && cmake -S c-utils -B b   # expected: configures; actual: No SOURCES given to target: pathmap
-
 - cmake-project-before-minimum-required:
   CMakeLists.txt:1 calls project(c-utils C ASM) before cmake_minimum_required (line 3); CMake warns
   "cmake_minimum_required() should be called prior to this top-level project()" and the policies of
@@ -655,3 +230,4 @@
 - sigset-and-toolchain-empty-in-configure-output:
   the configure on Termux prints "Size of sigset_t: " (empty) and "-- Toolchain: " (empty); the check
   that fills them does not work for the Android triple. Not root-caused.
+
