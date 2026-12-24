@@ -1,5 +1,7 @@
 2026-12-24:
 
+- strview: the library is built now; fixed strview_slice and
+  strview_substring with an offset which reaches before the start.
 - uri: fixed uri_scan reading past a host at the end of the input; ini: fixed
   wrong and unterminated keys of indented lines. tests/fuzz.c (target fuzz)
   feeds random input to the parsers.

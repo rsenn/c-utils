@@ -70,6 +70,7 @@ set(MODSUBDIRS
     stralloc
     strarray
     strlist
+    strview
     tai
     taia
     terminal

@@ -51,6 +51,8 @@ TESTS(binfmt);
 TESTS(xml);
 TESTS(tokenizer);
 TESTS(utf8);
+TESTS(arena);
+TESTS(strview);
 TESTS(dlist);
 TESTS(cbmap);
 TESTS(set);
@@ -137,6 +139,8 @@ START() {
   EXEC(xml);
   EXEC(tokenizer);
   EXEC(utf8);
+  EXEC(arena);
+  EXEC(strview);
   EXEC(dlist);
   EXEC(cbmap);
   EXEC(set);

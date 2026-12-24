@@ -4,10 +4,11 @@
 
 strview
 strview_substring(const strview* src, int off, int len) {
-  size_t n = strview_SIZE(src);
+  /* signed: an offset which reaches before the start must clamp to 0 */
+  ptrdiff_t n = strview_SIZE(src), o = off, e = len;
 
-  off = CLAMP((off < 0 ? off + n : off), 0, n);
-  len = CLAMP((len < 0 ? len + n : len) - off, 0, (n - off));
+  o = CLAMP(o < 0 ? o + n : o, 0, n);
+  e = CLAMP((e < 0 ? e + n : e) - o, 0, n - o);
 
-  return (strview){strview_PEEK(src, off), len};
+  return (strview){strview_PEEK(src, o), e};
 }
