@@ -1,5 +1,6 @@
 2026-12-24:
 
+- cmake: -DBUILD_SHARED=ON picks the shared zlib and lzma, so c-utils.so links.
 - cmake: finds alloca, if_indextoname and sendfile on Linux again, so those
   code paths are built in a new build directory.
 - montty: uses the lib primitives; the tty lock is now refused while another

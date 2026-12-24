@@ -73,8 +73,3 @@
   the code offset is the same. Build from the project directory when the hex
   has to be reproducible.
 
-- cmake-build-shared-static-compression: with `-DBUILD_SHARED=ON` the combined
-  `lib/c-utils.so` does not link when the zlib or bzip2 found are static
-  archives (`/usr/lib/x86_64-linux-gnu/libz.a` is built without `-fPIC`). The
-  shims and the programs build.
-
