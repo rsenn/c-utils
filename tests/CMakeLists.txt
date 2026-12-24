@@ -49,3 +49,6 @@ endif()
 
 add_executable(scaling EXCLUDE_FROM_ALL scaling.c)
 target_link_libraries(scaling ${ZLIB_LIBRARY} ${COMPRESSION_LIBRARIES})
+
+add_executable(fuzz EXCLUDE_FROM_ALL fuzz.c)
+target_link_libraries(fuzz ${ZLIB_LIBRARY} ${COMPRESSION_LIBRARIES})

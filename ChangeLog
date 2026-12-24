@@ -1,5 +1,8 @@
 2026-12-24:
 
+- uri: fixed uri_scan reading past a host at the end of the input; ini: fixed
+  wrong and unterminated keys of indented lines. tests/fuzz.c (target fuzz)
+  feeds random input to the parsers.
 - jsonpp: fixed -i for a file without an extension below a directory with a
   dot; cpre: fixed the object name of -M there; httpd: the same for the mime
   type.

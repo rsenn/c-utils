@@ -118,7 +118,7 @@ ini_read(buffer* b, ini_section_t** ptr) {
     if(i + e < line.len) {
       line.s[i + e] = '\0';
       e++;
-      MAP_INSERT2(s->map, &line.s[i], e - i - 1, &line.s[i + e], line.len - (i + e));
+      MAP_INSERT2(s->map, &line.s[i], e - 1, &line.s[i + e], line.len - (i + e));
     }
   }
 }

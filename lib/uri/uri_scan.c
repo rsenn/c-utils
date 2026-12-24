@@ -128,8 +128,15 @@ uri_scan(uri_t* u, const char* x, size_t len) {
     if(e2 > s) {
       u->host = str_ndup(&x[s], e2 - s);
 
-      if(x[e2] == ':') {
-        if((e3 = scan_ushort(&x[e2 + 1], &u->port)) > 0)
+      if(e2 < len && x[e2] == ':') {
+        /* x need not be terminated, scan_ushort wants a string */
+        char num[8];
+        size_t n = len - (e2 + 1) < sizeof(num) - 1 ? len - (e2 + 1) : sizeof(num) - 1;
+
+        byte_copy(num, n, &x[e2 + 1]);
+        num[n] = '\0';
+
+        if((e3 = scan_ushort(num, &u->port)) > 0)
           e2 += 1 + e3;
       }
 
