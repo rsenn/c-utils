@@ -165,19 +165,9 @@
   the code offset is the same. Build from the project directory when the hex
   has to be reproducible.
 
-- cmake-project-before-minimum-required:
-  CMakeLists.txt:1 calls project(c-utils C ASM) before cmake_minimum_required (line 3); CMake warns
-  "cmake_minimum_required() should be called prior to this top-level project()" and the policies of
-  the first call are not applied to the compiler checks. Same in the CMake 4.5 log of the other
-  projects (qjs-* CMakeLists.txt have the right order).
-
-- cmake-policy-warnings-cmp0153-cmp0219:
-  cmake/CheckMsysCygwinMingw.cmake:51, :59, :67 call exec_program (CMP0153: should not be called,
-  use execute_process); CMakeLists.txt:198 check_compile() gets an argument containing a backslash
-  (CMP0219 not set: the "test\n" literal is unescaped twice). Warnings on every configure with
-  CMake 4.5 (Termux), and the probe source is not what it looks like.
-
-- sigset-and-toolchain-empty-in-configure-output:
-  the configure on Termux prints "Size of sigset_t: " (empty) and "-- Toolchain: " (empty); the check
-  that fills them does not work for the Android triple. Not root-caused.
+- cmake-probes-fail-under-strict-c-standard: the configure adds `-std=c2x` to
+  `CMAKE_C_FLAGS`, so the probes `HAVE_ALLOCA`, `HAVE_N2I`, `HAVE_SENDFILE` and
+  `HAVE_BSDSENDFILE` in `CMakeLists.txt` fail on Linux (no `alloca`,
+  `IFNAMSIZ` or `open` declared without `_GNU_SOURCE`). Defining the macro in
+  the probes would switch on code paths which were never built here.
 

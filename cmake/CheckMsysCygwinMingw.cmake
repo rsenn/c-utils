@@ -48,26 +48,20 @@ macro(check_msys_cygwin_mingw)
   unset(MINGW CACHE)
   unset(SYS CACHE)
 
-  exec_program(
-    "${CMAKE_C_COMPILER}" "${CMAKE_BINARY_DIR}/cmake"
-    ARGS -c ${CMAKE_BINARY_DIR}/cmake/try-msys.c OUTPUT_VARIABLE OUTPUT
-    RETURN_VALUE TRY_MSYS)
+  execute_process(COMMAND "${CMAKE_C_COMPILER}" -c ${CMAKE_BINARY_DIR}/cmake/try-msys.c WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/cmake"
+      OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE TRY_MSYS)
   if(TRY_MSYS STREQUAL 0)
     set(MSYS TRUE CACHE BOOL "System is Msys")
     set(SYS msys)
   else(TRY_MSYS STREQUAL 0)
-    exec_program(
-      "${CMAKE_C_COMPILER}" "${CMAKE_BINARY_DIR}/cmake"
-      ARGS -c ${CMAKE_BINARY_DIR}/cmake/try-cygwin.c OUTPUT_VARIABLE OUTPUT
-      RETURN_VALUE TRY_CYGWIN)
+    execute_process(COMMAND "${CMAKE_C_COMPILER}" -c ${CMAKE_BINARY_DIR}/cmake/try-cygwin.c WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/cmake"
+      OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE TRY_CYGWIN)
     if(TRY_CYGWIN STREQUAL 0)
       set(CYGWIN TRUE CACHE BOOL "System is Cygwin")
       set(SYS cygwin)
     else(TRY_CYGWIN STREQUAL 0)
-      exec_program(
-        "${CMAKE_C_COMPILER}" "${CMAKE_BINARY_DIR}/cmake"
-        ARGS -c ${CMAKE_BINARY_DIR}/cmake/try-mingw.c OUTPUT_VARIABLE OUTPUT
-        RETURN_VALUE TRY_MINGW)
+      execute_process(COMMAND "${CMAKE_C_COMPILER}" -c ${CMAKE_BINARY_DIR}/cmake/try-mingw.c WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/cmake"
+      OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE TRY_MINGW)
       if(TRY_MINGW STREQUAL 0)
         set(MINGW TRUE CACHE BOOL "System is Cygwin")
         set(SYS mingw)
