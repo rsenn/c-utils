@@ -237,16 +237,6 @@ preprocessor scan and add them to the libraries of the program, and show
 them with -v when porting a foreign project. Details in
 .ai-context/genmakefile-idea-pragma-comment-lib.md.
 
-- gemini-json-array-stream:
-  Without alt=sse the streamGenerateContent method of Gemini answers with
-  one JSON array that is written piece by piece, an element at a time. It
-  is neither SSE nor NDJSON, so cgemini asks for alt=sse and cannot read
-  that form.
-
-  A reader that hands out the elements of a top level array as they
-  complete would serve it. It could live next to ndjson_feed in the json
-  module.
-
 - http-keepalive-streams:
   The streaming clients open a connection for every request and send
   Connection: close. A conversation of many turns pays the TCP and TLS

@@ -120,6 +120,20 @@ typedef struct {
 void ndjson_init(ndjson* nd);
 void ndjson_free(ndjson* nd);
 size_t ndjson_feed(ndjson* nd, const char* x, size_t n, ndjson_callback* cb, void* user);
+
+/* The same for one JSON array which arrives piece by piece: every element of
+ * the top level array is handed out when it is complete. */
+typedef struct {
+  stralloc element;
+  unsigned long elements; /* the values that were handed out */
+  unsigned long errors;   /* the elements that were not valid JSON */
+  unsigned long depth;
+  unsigned started : 1, done : 1, in_string : 1, escape : 1;
+} jsonarray;
+
+void jsonarray_init(jsonarray* ja);
+void jsonarray_free(jsonarray* ja);
+size_t jsonarray_feed(jsonarray* ja, const char* x, size_t n, ndjson_callback* cb, void* user);
 jsonval json_property_get_int(jsonval, int64);
 
 jsonval* json_property_set(jsonval*, jsonval, jsonval value);

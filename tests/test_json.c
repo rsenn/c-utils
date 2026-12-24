@@ -261,6 +261,37 @@ TEST(test_ndjson_feed) {
   ndjson_free(&nd);
 }
 
+/*
+ * size_t jsonarray_feed(jsonarray*, const char*, size_t, ndjson_callback*, void*);
+ */
+TEST(test_jsonarray_feed) {
+  static const char stream[] = " [ {\"n\":1,\"s\":\"a]},\\\"\"} ,\n{\"n\":2}, nonsense, {\"n\":30}, 7 ]{\"n\":100}";
+  jsonarray ja;
+  size_t i, got = 0;
+
+  jsonarray_init(&ja);
+  nd_seen = nd_sum = 0;
+
+  for(i = 0; i < sizeof(stream) - 1; i++)
+    got += jsonarray_feed(&ja, stream + i, 1, &nd_value, 0);
+
+  ASSERT_EQ(4, got);
+  ASSERT_EQ(33, nd_sum);
+  ASSERT_EQ(1, ja.errors);
+  ASSERT_EQ(1, ja.done);
+  jsonarray_free(&ja);
+
+  /* an object is handed out without waiting for what follows */
+  jsonarray_init(&ja);
+  ASSERT_EQ(1, jsonarray_feed(&ja, "[{\"n\":5}", 8, &nd_value, 0));
+  jsonarray_free(&ja);
+
+  jsonarray_init(&ja);
+  ASSERT_EQ(0, jsonarray_feed(&ja, "{\"n\":5}", 7, &nd_value, 0));
+  ASSERT_EQ(1, ja.errors);
+  jsonarray_free(&ja);
+}
+
 static jsonval*
 parse(const char* s) {
   return json_parse_text(s, str_len(s));
@@ -514,6 +545,7 @@ TEST(test_json_append_recurse_set) {
   RUN(test_json_string_print); \
   RUN(test_json_valid); \
   RUN(test_json_property_path); \
+  RUN(test_jsonarray_feed); \
   RUN(test_ndjson_feed)
 
 TESTS(json) { RUN_JSON_TESTS(); }

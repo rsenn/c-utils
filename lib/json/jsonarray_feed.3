@@ -1,0 +1,34 @@
+.TH JSONARRAY_FEED 3
+.SH NAME
+jsonarray_feed \- read the elements of a JSON array while it arrives
+.SH SYNOPSIS
+.B #include <json.h>
+.P
+.BI "void jsonarray_init(jsonarray* " ja ");"
+.br
+.BI "size_t jsonarray_feed(jsonarray* " ja ", const char* " x ", size_t " n ", ndjson_callback* " cb ", void* " user ");"
+.br
+.BI "void jsonarray_free(jsonarray* " ja ");"
+.SH DESCRIPTION
+Some servers stream their answer as one JSON array which is written an element at a time.
+.BR jsonarray_feed ()
+takes
+.I n
+bytes at
+.I x
+in any pieces and calls
+.I cb(value, user)
+with every element of the top level array as soon as it is complete: an object or array with its closing bracket,
+another value with the ',' or ']' behind it. The tree is released when the callback returns.
+.P
+An element which is not valid JSON is skipped and counted in
+.IR ja->errors ,
+as is a text which does not begin with '['.
+.I ja->elements
+counts the values that were handed out and
+.I ja->done
+is set after the closing ']', what follows it is ignored.
+.SH RETURN VALUE
+The number of values passed to cb.
+.SH SEE ALSO
+ndjson_feed(3), json_parse_text(3)
