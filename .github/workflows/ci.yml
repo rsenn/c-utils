@@ -42,6 +42,13 @@ jobs:
           ../build/tests/all_tests 2>&1 | tee ../build/tests.log
           grep -aq 'FAILURE: 0' ../build/tests.log
 
+      - name: Parsers survive random input
+        env:
+          ASAN_OPTIONS: detect_leaks=0:allocator_may_return_null=1
+        run: |
+          cmake --build build -j"$(nproc)" --target fuzz
+          build/tests/fuzz
+
       - name: Operations scale linearly
         run: |
           cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
