@@ -1323,7 +1323,11 @@ if(NOT WINDOWS_NATIVE AND BUILD_SHARED)
       OUTPUT_NAME "exec-intercept"
       RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   target_compile_definitions(exec-intercept-launcher PRIVATE EXEC_INTERCEPT_MAIN=1)
-  target_link_libraries(exec-intercept-launcher buffer str errmsg env alloc byte stralloc path)
+  if(OVERRIDE_DEPS)
+    target_link_libraries(exec-intercept-launcher ${OVERRIDE_DEPS})
+  else(OVERRIDE_DEPS)
+    target_link_libraries(exec-intercept-launcher buffer str errmsg env alloc byte stralloc path)
+  endif(OVERRIDE_DEPS)
 
   install(TARGETS exec-intercept-launcher DESTINATION "bin")
 endif(NOT WINDOWS_NATIVE AND BUILD_SHARED)

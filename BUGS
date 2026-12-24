@@ -149,9 +149,11 @@
   `IFNAMSIZ` or `open` declared without `_GNU_SOURCE`). Defining the macro in
   the probes would switch on code paths which were never built here.
 
-- cmake-build-shared-fails-to-generate: `cmake -DBUILD_SHARED=ON` stops with
-  "The dependency target "debug" of target ... does not exist" (from
-  `cmake/Functions.cmake` and `tests/CMakeLists.txt`), since `lib/CMakeLists.txt`
-  then adds no module targets. It is the only way to build the `LD_PRELOAD`
-  shims `socket-intercept` and `exec-intercept`.
+- cmake-build-shared-static-compression: with `-DBUILD_SHARED=ON` the combined
+  `lib/c-utils.so` does not link when the zlib or bzip2 found are static
+  archives (`/usr/lib/x86_64-linux-gnu/libz.a` is built without `-fPIC`). The
+  shims and the programs build.
+
+- test-buffer-without-zlib: `tests/test_buffer.c` calls `buffer_gzip` and
+  `buffer_gunzip` even with `-DUSE_ZLIB=OFF`, so `all_tests` does not link.
 

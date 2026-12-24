@@ -33,8 +33,11 @@ add_executable(all_tests all_tests.c unit_test_runner.c unit_test.h unit_test.c 
 target_compile_definitions(all_tests PRIVATE ${COMPRESS_LIBRARY_DEFINES})
 # the module is called `debug`, which target_link_libraries reads as the keyword
 # for the Debug configuration, so it is linked by file
-add_dependencies(all_tests debug)
-target_link_libraries(all_tests ${WORDEXP_LIBRARY} ${ZLIB_LIBRARY} ${COMPRESSION_LIBRARIES} $<TARGET_FILE:debug>)
+target_link_libraries(all_tests ${WORDEXP_LIBRARY} ${ZLIB_LIBRARY} ${COMPRESSION_LIBRARIES})
+if(NOT OVERRIDE_DEPS)
+  add_dependencies(all_tests debug)
+  target_link_libraries(all_tests $<TARGET_FILE:debug>)
+endif(NOT OVERRIDE_DEPS)
 
 if(DO_TESTS)
   include(CTest)

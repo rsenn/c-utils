@@ -1,5 +1,7 @@
 2026-12-24:
 
+- cmake: fixed configuring with -DBUILD_SHARED=ON (or BUILD_STATIC), which
+  builds the combined library and the LD_PRELOAD shims again.
 - socket-intercept: SOCKET_INTERCEPT_QUIET=1 loads the shim without its log.
 - socket-intercept, exec-intercept: fixed a crash in compilers defaulting to
   C23, where the constructor was ignored, and missing sources in the shims.

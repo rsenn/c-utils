@@ -250,7 +250,9 @@ function(add_program PROG)
     endforeach(DEP ${ARGN})
 
     if(OVERRIDE_DEPS)
+      # one library holds all modules, they are not targets of their own
       set(DEPS ${OVERRIDE_DEPS})
+      set(DEPEND_TARGETS "")
     endif(OVERRIDE_DEPS)
 
     # message("Program '${PROG}' INCLUDES: ${INCLUDES}") message("add_executable(${PROG} ${PROG}.c ${${PROG}_SOURCES} ${INCLUDES}")

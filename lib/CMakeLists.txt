@@ -225,6 +225,9 @@ if(BUILD_SHARED)
   # ${LIBMSWSOCK}, ...) individual program() calls list -- so any such library
   # a module here needs (e.g. path/*.c calling PathFileExistsW etc.) has to be
   # linked here instead, not at the per-module or per-program target_link_libraries.
+  # the defines which the modules get one by one without the combined library
+  target_compile_definitions(c-utils PRIVATE ${COMPRESS_LIBRARY_DEFINES})
+  set_target_properties(c-utils PROPERTIES COMPILE_FLAGS "${MUX_DEFS}")
   target_link_libraries(c-utils PRIVATE ${TLS_LIBRARIES} ${COMPRESSION_LIBRARIES} ${ZLIB_LIBRARY} ${LIBMSWSOCK} ${LIBSHLWAPI})
 
   install(TARGETS c-utils DESTINATION lib)
@@ -251,6 +254,9 @@ if(BUILD_STATIC)
     endif(CYGWIN)
   endif(MSYS)
 
+  # the defines which the modules get one by one without the combined library
+  target_compile_definitions(c-utils-static PRIVATE ${COMPRESS_LIBRARY_DEFINES})
+  set_target_properties(c-utils-static PROPERTIES COMPILE_FLAGS "${MUX_DEFS}")
   target_link_libraries(c-utils-static PRIVATE ${TLS_LIBRARIES} ${COMPRESSION_LIBRARIES} ${ZLIB_LIBRARY} ${LIBMSWSOCK} ${LIBSHLWAPI})
 
   set_target_properties(c-utils-static PROPERTIES OUTPUT_NAME c-utils)
