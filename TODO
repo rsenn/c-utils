@@ -226,12 +226,6 @@ them with -v when porting a foreign project. Details in
   Do ELF and PE first, then COFF, OMF and Mach-O, and make binfmt_open the one
   entry point that sniffs the format and returns the right view.
 
-- continuous-integration:
-  There is no CI configuration. A job that builds with the strict warnings
-  for the files that are clean, runs the unit tests under valgrind or ASan and
-  runs the n and 4n timing check used in the review would stop the classes
-  of defect found in the review from coming back.
-
 - genmakefile-implement-spec:
   doc/genmakefile-spec.md and doc/genmakefile-toolchains.md now describe the
   whole tool, including the PIC use case: project file, symbol closure source
