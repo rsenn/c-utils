@@ -1,5 +1,7 @@
 2026-12-30:
 
+- added doc/make-compat.md: syntax and POSIX conformance of the Digital Mars,
+  OrangeC and Pelles C make programs, with tests/make-probe.py that checks it
 - added scripts/install-cc.sh: installs OrangeCC 6.0 and 7.20 and Digital Mars
   C++ 8.28 and 8.57 into /opt/<package-name>, and Pelles C from an installer
   you provide
