@@ -215,3 +215,15 @@ or leave brotli to bcc102.
   append the terminating NULL without variadic macros; such calls would have
   to name it themselves.
 
+- make-builtin-for-shish:
+  Write a make builtin for the shish shell from the behaviour described in
+  doc/make-cleanroom-spec.md. Start from POSIX make and add the Borland
+  features of section 14. Implement from the specification only. Section 16
+  lists the cases the tests should cover.
+
+- genmakefile-borland-make-features:
+  Section 15 of doc/make-cleanroom-spec.md lists what a Borland flavoured
+  output of genmakefile could use. Batched compiles. Response files. Guarded
+  defaults so that command line macros take effect. Check what genmakefile
+  does today before changing anything.
+

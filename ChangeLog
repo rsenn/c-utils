@@ -1,3 +1,8 @@
+2026-12-30:
+
+- doc: added make-cleanroom-spec.md, a behaviour specification of Borland
+  MAKE 5.2 for an independent implementation, with ideas for genmakefile.
+
 2026-12-24:
 
 - str: str_basename returned the whole path when its only separator was the
