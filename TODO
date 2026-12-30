@@ -233,3 +233,12 @@ or leave brotli to bcc102.
   clean first. Separate directories per family would fix this. The header
   dependencies also only reflect the macros of the compiler given with -t.
 
+- install-mssdk-dotnet20sdk: scripts/install-mssdk.sh has never unpacked
+  dotnet20sdk. Microsoft removed the download and web.archive.org answered 429.
+  Put the file at ~/Downloads/mssdk-cache/dotnet20sdk.exe or try again later,
+  then check the directory layout the script expects.
+
+- install-cc-script: write a script that installs
+  OrangeCC, Pelles C and Digital Mars C++, old and current versions, the same
+  way under /opt, one script for all three: scripts/install-cc.sh.
+

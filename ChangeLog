@@ -1,5 +1,9 @@
 2026-12-30:
 
+- added scripts/install-mssdk.sh: unpacks Platform SDK 2003, Windows SDK 7.1,
+  .NET 2.0 SDK and Visual C++ 2005/2008 Express into /opt/<package-name>
+  without running their installers
+- added scripts/msi-extract.py: unpacks the files of an .msi package
 - genmakefile: Borland makefiles hold the settings of both compiler families
   in !if blocks; make -DBCC=bcc55 or -DBCC=bcc102 picks one.
 - genmakefile: Borland makefiles compile with {srcdir}.c{objdir}.obj: rules,
