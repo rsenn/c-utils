@@ -1,5 +1,9 @@
 2026-12-30:
 
+- cpp: fixed hangs on a directive at the end of the input and on an
+  `#include` of a name that is no macro, and `#ifdef` without a name is an
+  error
+- added a cpp target to tests/fuzz.c
 - genmakefile: nmake, pomake, Digital Mars make and the other makefiles with
   backslash paths now create the output directory (`IF NOT EXIST <dir> MKDIR
   <dir>`) before building into it

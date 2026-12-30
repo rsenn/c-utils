@@ -137,6 +137,10 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
 
     if(cpp_equal(tok, "ifdef")) {
       bool defined;
+
+      if(tok->next->at_bol || tok->next->kind != TK_IDENT)
+        cpp_error_tok(tok, "macro name must be an identifier");
+
       cpp_query_undefined(pp, tok->next, 0);
 
       defined = cpp_macro_find(pp, tok->next);
@@ -152,6 +156,10 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
 
     if(cpp_equal(tok, "ifndef")) {
       bool defined;
+
+      if(tok->next->at_bol || tok->next->kind != TK_IDENT)
+        cpp_error_tok(tok, "macro name must be an identifier");
+
       cpp_query_undefined(pp, tok->next, 0);
 
       defined = cpp_macro_find(pp, tok->next);
@@ -223,7 +231,7 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
 
       do
         tok = tok->next;
-      while(!tok->at_bol);
+      while(!tok->at_bol && tok->kind != TK_EOF);
 
       continue;
     }
@@ -232,7 +240,7 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
       if(pp->scan_only) {
         do
           tok = tok->next;
-        while(!tok->at_bol);
+        while(!tok->at_bol && tok->kind != TK_EOF);
 
         continue;
       }

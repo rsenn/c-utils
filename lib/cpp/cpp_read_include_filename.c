@@ -38,6 +38,11 @@ cpp_read_include_filename(cpp_ctx* pp, cpp_token** rest, cpp_token* tok, bool* i
      a single string token or a sequence of "<" ... ">". */
   if(tok->kind == TK_IDENT) {
     cpp_token* tok2 = cpp_preprocess2(pp, cpp_copy_line(rest, tok));
+
+    /* a name which stays a name would be read here again and again */
+    if(tok2->kind == TK_IDENT)
+      cpp_error_tok(tok, "expected a filename");
+
     return cpp_read_include_filename(pp, &tok2, tok2, is_dquote);
   }
 

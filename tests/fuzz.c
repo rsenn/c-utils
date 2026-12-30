@@ -3,6 +3,9 @@
  *
  *   fuzz [-v] [name [iterations [seed [file]]]]
  *
+ * cpp ends the program on a syntax error, so each of its inputs runs in a
+ * child: a signal or a timeout is what counts there.
+ *
  * With a file the inputs are copies of it with a few bytes changed, which
  * reaches what random bytes do not get to behind the checks of elf and pe.
  * The same seed gives the same inputs; -v writes every input to stderr in hex
@@ -11,6 +14,8 @@
 #include "lib/buffer.h"
 #include "lib/byte.h"
 #include "lib/coff.h"
+#include "lib/cpp.h"
+#include "lib/cpp_internal.h"
 #include "lib/elf.h"
 #include "lib/errmsg.h"
 #include "lib/http.h"
@@ -25,9 +30,20 @@
 #include "lib/uri.h"
 #include "lib/xml.h"
 
+#include <fcntl.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+/* AddressSanitizer ends a program like cpp_error does, make it a signal */
+const char*
+__asan_default_options(void) {
+  return "abort_on_error=1";
+}
+
 #define MAXLEN 256
 
 static unsigned long state;
+static int fuzz_verbose;
 
 static unsigned
 rnd(unsigned n) {
@@ -252,6 +268,42 @@ fuzz_coff(char* x, size_t n) {
 #define WORDS(...) (const char* const[]){__VA_ARGS__, 0}
 #define T(name, words) {#name, fuzz_##name, words}
 
+/* x ends in a NUL; 1 if the preprocessor crashed or hung on it */
+static int
+fuzz_cpp(char* x, size_t n) {
+  int status = 0;
+  pid_t pid;
+
+  if((pid = fork()) == 0) {
+    static char name[] = "fuzz.c";
+    cpp_ctx pp;
+    cpp_token* tok;
+    char* src = alloc(n + 2);
+    int null = open("/dev/null", O_WRONLY);
+
+    /* its messages; a sanitizer report is wanted with -v only */
+    if(!fuzz_verbose)
+      dup2(null, 2);
+    dup2(null, 1);
+    alarm(5);
+
+    byte_copy(src, n, x);
+    src[n] = '\n'; /* as cpp_read_file() leaves it */
+    src[n + 1] = '\0';
+
+    cpp_init(&pp);
+    cpp_init_macros(&pp);
+    cpp_canonicalize_newline(src);
+    cpp_remove_backslash_newline(src);
+    cpp_convert_universal_chars(src);
+    tok = cpp_tokenize(&pp, cpp_file_new(name, 1, src));
+    cpp_preprocess(&pp, tok);
+    _exit(0);
+  }
+
+  return pid != -1 && waitpid(pid, &status, 0) == pid && WIFSIGNALED(status);
+}
+
 static const struct target {
   const char* name;
   int (*run)(char*, size_t);
@@ -278,6 +330,9 @@ static const struct target {
     T(http_header, WORDS("HTTP/1.1 200 OK\r\n", "Content-Length: ", "Transfer-Encoding: chunked\r\n", "Content-Type: multipart/x; boundary=", "\r\n", ": ", "99999999999999999999")),
     T(elf, WORDS("\177ELF\1\1\1", "\177ELF\2\1\1", "\x40", "\xff\xff", "\x34")),
     T(pe, WORDS("MZ", "PE\0\0", "\x40", "\x0b\x01", "\x0b\x02", "\xe0")),
+    T(cpp, WORDS("#define ", "#if ", "#ifdef ", "#else\n", "#elif ", "#endif\n", "#undef ", "#line ", "#pragma ", "#include ", "A", "B(x,y)", "B(", "...",
+                  "__VA_ARGS__", "__VA_OPT__(", "defined ", "#", "##", "(", ")", ",", "\n", " ", "1", "0x", "'", "\"", "/*", "*/", "//", "\\\n", "\\u", "<", ">", "?", ":",
+                  "+", "/", "%", "<<", "L'", "u8\"", "__LINE__", "__COUNTER__", "_Pragma(")),
     T(coff, WORDS("\x4c\x01", "\x64\x86", "\x12\x34", "\x14", "\x28", ".text")),
 };
 
@@ -360,7 +415,7 @@ main(int argc, char** argv) {
   size_t i, n, filesize = 0;
 
   if(argc > 1 && str_equal(argv[1], "-v")) {
-    verbose = 1;
+    verbose = fuzz_verbose = 1;
     argv++;
     argc--;
   }
@@ -383,7 +438,9 @@ main(int argc, char** argv) {
 
   for(i = 0; i < sizeof(targets) / sizeof(targets[0]); i++) {
     const struct target* t = &targets[i];
-    int decoder = str_start(t->name, "scan_");
+    int decoder = str_start(t->name, "scan_") || t->run == fuzz_cpp;
+    /* a process for each input is slow under AddressSanitizer */
+    unsigned long count = t->run == fuzz_cpp ? iterations / 10 : iterations;
 
     if(only && !str_equal(only, t->name))
       continue;
@@ -392,7 +449,7 @@ main(int argc, char** argv) {
     buffer_putsflush(buffer_1, "\n");
     state = seed * 0x9e3779b97f4a7c15ul + 1;
 
-    for(it = 0; it < iterations; it++) {
+    for(it = 0; it < count; it++) {
       n = file ? mutate(file, filesize, copy) : generate(t, tmp);
       x = alloc(n + decoder);
       byte_copy(x, n, file ? copy : tmp);
@@ -404,7 +461,7 @@ main(int argc, char** argv) {
         show(t->name, x, n);
 
       if(t->run(x, n)) {
-        buffer_puts(buffer_2, "more consumed or put out than given\n");
+        buffer_puts(buffer_2, t->run == fuzz_cpp ? "crashed or hung\n" : "more consumed or put out than given\n");
         show(t->name, x, n);
         ret = 1;
         break;
