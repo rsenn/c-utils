@@ -15,11 +15,10 @@ strlist_at(const strlist* sl, size_t i) {
       ++l;
   }
 
-  /* i one past the last item (no trailing separator to have counted
-   * it) -- the one-past-the-end pointer, e.g. for strlist_range()'s
-   * exclusive upper bound when a range extends to the list's end.
-   * l is the separator count, i.e. (item count - 1), at this point. */
-  if(l + 1 == i)
+  /* i one past the last item: the exclusive upper bound of strlist_range().
+   * l counts the separators, which is the item count when the list ends in
+   * one, and one less when it does not */
+  if(l == i || l + 1 == i)
     return &sl->sa.s[sl->sa.len];
 
   return 0;

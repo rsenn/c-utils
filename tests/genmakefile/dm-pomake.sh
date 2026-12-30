@@ -24,6 +24,20 @@ printf '#include <stdio.h>\n#include "../lib/foo.h"\nint main(void){printf("sum 
 
 gen() { "$G" -s windows -D X=1 -d out "$@" lib src >/dev/null 2>&1 || fail "genmakefile $*"; }
 
+# every backslash make type makes the output directory, before anything else
+for t in "-t dmc" "-t pocc" "-t msvc" "-t msvc -m nmake"; do
+  gen $t -o MK
+  rm -rf out
+  tr -d '\r' <MK >T
+  grep -qx 'out:' T || fail "$t: no rule for out"
+  grep -qi 'if not exist .* mkdir ' T || fail "$t: no mkdir"
+  grep -q '^all: out ' T || fail "$t: out is not made first"
+done
+
+# a nested output directory in a Windows makefile with forward slashes
+gen -t gcc -s windows -d out/sub -o MK
+grep -q 'IF NOT EXIST out\\sub MKDIR out\\sub' MK || fail "gcc: nested mkdir"
+
 # the "other make" of dmc is Digital Mars make
 gen -t dmc -o MD
 tr -d '\r' <MD >T
@@ -64,7 +78,7 @@ pm() {
 
 for m in mk pm; do
   case $m in mk) f=-fMD ;; pm) f="/f MP" ;; esac
-  rm -f out/* ./*.lib
+  rm -rf out ./*.lib
   $m $f >log
   [ -f out/prog.exe ] || { cat log; fail "$m did not build prog.exe"; }
   wine out/prog.exe 2>/dev/null | grep -q 'sum 4' || { cat log; fail "$m: wrong program"; }

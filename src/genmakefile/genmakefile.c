@@ -1783,13 +1783,19 @@ generate_auxiliary_rules(target* all) {
       stralloc_copyb(&name, rule->name, namelen);
       stralloc_nul(&name);
 
+      /* path_dirname() does not split at the \\ of nmake, pomake and the like
+         on every host */
+      byte_replace(name.s, namelen, '\\', '/');
+
       stralloc_init(&dir);
       path_dirname_s(name.s, &dir);
       stralloc_nul(&dir);
       stralloc_free(&name);
 
-      if(dir.len && !stralloc_equals(&dir, "."))
+      if(dir.len && !stralloc_equals(&dir, ".")) {
+        byte_replace(dir.s, dir.len, '/', pathsep_make);
         set_insert(&rule_dirs, dir.s, dir.len);
+      }
 
       stralloc_free(&dir);
     }

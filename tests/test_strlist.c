@@ -40,6 +40,21 @@ TEST(test_strlist_at) {
 }
 
 /*
+ * strlist strlist_range(const strlist* sl, size_t from, size_t to);
+ */
+TEST(test_strlist_range_trailing_sep) {
+  strlist sl, r;
+  strlist_init(&sl, '/');
+  strlist_froms(&sl, "out/sub", '/');
+
+  ASSERT_EQ(1, strlist_at(&sl, 2) == strlist_end(&sl));
+
+  r = strlist_range(&sl, 0, 2);
+  ASSERT_EQ(8, r.sa.len);
+  strlist_free(&sl);
+}
+
+/*
  * char* strlist_at_n(const strlist* sl, size_t i, size_t* n);
  */
 TEST(test_strlist_at_n) {
@@ -966,6 +981,7 @@ TEST(test_stralloc_trunc_then_append) {
   RUN(test_strlist_pushb); \
   RUN(test_strlist_pushm); \
   RUN(test_strlist_range); \
+  RUN(test_strlist_range_trailing_sep); \
   RUN(test_strlist_shift); \
   RUN(test_strlist_shift_n); \
   RUN(test_strlist_sort); \

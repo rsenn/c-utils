@@ -1,5 +1,12 @@
 2026-12-30:
 
+- genmakefile: nmake, pomake, Digital Mars make and the other makefiles with
+  backslash paths now create the output directory (`IF NOT EXIST <dir> MKDIR
+  <dir>`) before building into it
+- genmakefile: fixed a crash on a nested output directory (`-d out/sub`) in
+  Windows makefiles with forward slashes
+- strlist: fixed `strlist_at()` and `strlist_range()` for the end of a list that
+  ends in a separator
 - genmakefile: a Digital Mars compiler with make type "make" means Digital
   Mars make; the makefile uses only its syntax and builds libraries with lib
 - genmakefile: reworked the pomake output on the nmake one; fixed Pelles C

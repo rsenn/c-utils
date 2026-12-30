@@ -66,11 +66,6 @@
   fails with unresolved externals. The same sources given as `lib src` from
   the project directory work.
 
-- genmakefile-backslash-makefiles-lack-mkdir-rules: with `-d out` and a make
-  type that uses backslash paths (`nmake`, `pomake`, `dmmake`), no rule makes
-  `out`. `genmakefile` creates the directory while generating, so a build
-  fails once it was removed: `fatal error #3142: [asm] Can't open file`.
-
 - genmakefile-dmc-librarian-other-makes: a `dmc` makefile for a make type
   other than `dmmake` writes `$(LIB) -c $@ $^`, which Digital Mars `lib`
   rejects with `a library file must be named`.
