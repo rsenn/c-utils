@@ -213,8 +213,10 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
   }
 #endif
 
-  if(rule->phony || (num_prereqs == 0 && str_diffn(rule->name, dirs.work.sa.s, dirs.work.sa.len) &&
-                     !rule->name[str_chr(rule->name, psm)] && str_end(rule->name, ":"))) {
+  /* Digital Mars make would take .PHONY as a target */
+  if(!str_start(tools.make, "dmmake") &&
+     (rule->phony || (num_prereqs == 0 && str_diffn(rule->name, dirs.work.sa.s, dirs.work.sa.len) &&
+                      !rule->name[str_chr(rule->name, psm)] && str_end(rule->name, ":")))) {
     buffer_putm_internal(b, ".PHONY: ", rule->name, newline, NULL);
   }
 
@@ -343,6 +345,9 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
     if(make_end_inline && make_end_inline[0] == '\r' &&
        (str_start(tools.make, "borland") || str_start(tools.make, "bmake")))
       stralloc_replaces(&cmd, "\n\t|", "\n|");
+
+    if(make_end_inline && str_start(tools.make, "po"))
+      stralloc_replaces(&cmd, "\n\t<<", "\n<<");
 
     if(!stralloc_starts(&cmd, newline)) {
       stralloc_catc(&output, '\n');
@@ -725,6 +730,13 @@ output_switches(buffer* b, build_tool_t tool, const strarray* switches) {
   if(!strarray_size(switches) || tool == TOOL_NINJA)
     return;
 
+  /* Digital Mars make has no conditionals */
+  if(str_start(tools.make, "dmmake")) {
+    buffer_putm_internal(b, "# Define a name with e.g. make \"DEFS=-DUSE_X=1\"", newline, newline, NULL);
+    buffer_flush(b);
+    return;
+  }
+
   if(tool == TOOL_BATCH)
     buffer_putm_internal(b, "REM Give a name below a value to define it, e.g. SET USE_X=1", newline, NULL);
   else if(tool == TOOL_SHELL)
@@ -785,6 +797,12 @@ output_deps(buffer* b, build_tool_t tool, const strarray* deps) {
 
   if(!strarray_size(deps) || tool == TOOL_NINJA)
     return;
+
+  if(str_start(tools.make, "dmmake")) {
+    buffer_putm_internal(b, "# Optional packages need conditionals, which Digital Mars make lacks", newline, newline, NULL);
+    buffer_flush(b);
+    return;
+  }
 
   if(tool == TOOL_BATCH)
     buffer_putm_internal(
@@ -919,6 +937,9 @@ output_default(buffer* b, build_tool_t tool, const char* name, const char* value
     buffer_putm_internal(b, "IF NOT DEFINED ", name, " SET ", name, "=", value, newline, NULL);
   else if(tool == TOOL_SHELL)
     buffer_putm_internal(b, ": ${", name, ":=", value, "}", newline, NULL);
+  else if(str_start(tools.make, "dmmake"))
+    /* the command line takes precedence over the file there */
+    buffer_putm_internal(b, name, " = ", value, newline, NULL);
   else if(bang)
     buffer_putm_internal(b, "!ifndef ", name, newline, name, " = ", value, newline, "!endif", newline, NULL);
   else

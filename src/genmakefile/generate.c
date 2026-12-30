@@ -523,7 +523,6 @@ generate_srcdir_lib_rule(
 
   if((rule = rule_get_sa(&sa))) {
     sourcefile* pfile;
-    set_init(&rule->prereq);
 
     if(dep) {
       /* objs holds one target* per compiled source file in shell/batch
@@ -666,6 +665,13 @@ generate_lib_rules(bool shell, bool batch, bool batchmode, char psa, char psm) {
       continue;
 
     rule = generate_srcdir_lib_rule(srcdir, base, shell, batch, batchmode, psa, psm);
+
+    /* no objects, e.g. only headers: librarians fail on an empty library */
+    if(!set_size(&rule->prereq)) {
+      rule->disabled = 1;
+      continue;
+    }
+
     set_adds(&link_libraries, rule->name);
     set_adds(&all->prereq, rule->name);
     array_catb(&srcdir->rule_map, &rule, sizeof(target*));

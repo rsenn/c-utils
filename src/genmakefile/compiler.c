@@ -70,7 +70,7 @@ set_command(stralloc* sa, const char* cmd, const char* args) {
     }
   }
 
-  if(str_start(tools.make, "nmake"))
+  if(str_start(tools.make, "nmake") || str_start(tools.make, "po") || str_start(tools.make, "dmmake"))
     stralloc_replaces(sa, "$^", "$**");
 }
 
@@ -291,9 +291,25 @@ set_make_type(void) {
     pathsep_make = pathsep_args = PATHSEP_C;
     make_begin_inline = make_sep_inline = make_end_inline = 0;
   } else if(str_start(tools.make, "po")) {
+    /* Pelles C make: NMAKE with inline files (doc/make-compat.md) */
     pathsep_make = '\\';
+    pathsep_args = '\\';
     make_begin_inline = "@<<\r\n ";
+    make_sep_inline = " ";
     make_end_inline = "\r\n<<";
+    stralloc_copys(&commands.mkdir, "IF NOT EXIST $@ MKDIR $@");
+    stralloc_copys(&commands.delete, "DEL /F /Q");
+    newline = "\r\n";
+    inst = "COPY /Y";
+  } else if(str_start(tools.make, "dmmake")) {
+    /* Digital Mars make (doc/make-compat.md) */
+    pathsep_make = '\\';
+    pathsep_args = '\\';
+    make_begin_inline = make_end_inline = 0;
+    make_sep_inline = " ";
+    stralloc_copys(&commands.mkdir, "if not exist $@ mkdir $@");
+    stralloc_copys(&commands.delete, "del");
+    newline = "\r\n";
     inst = "copy /y";
   } else if(str_equal(tools.make, "mplab")) {
   } else if(str_equal(tools.make, "cmake")) {
@@ -662,7 +678,11 @@ set_compiler_type(const char* compiler) {
     exts.obj = ".o";
     var_set("CC", "8cc");
   } else if(str_start(compiler, "dmc") || str_start(compiler, "digitalmars")) {
-    // pathsep_args = '\\';
+    exts.obj = ".obj";
+    exts.bin = ".exe";
+    exts.lib = ".lib";
+    libpfx = "";
+    format_linklib_fn = &format_linklib_lib;
     var_set("CC", "dmc");
     var_set("LIB", "lib");
     var_set("CFLAGS", "");
@@ -681,12 +701,21 @@ set_compiler_type(const char* compiler) {
       var_push("CFLAGS", "-o");
     }
     // set_command(&commands.lib, "$(LIB) -c $@", "$^");
-    set_command(&commands.lib, "$(LIB) -c $@", "$^");
+    /* -+ adds or replaces a member; its librarian has no option to create */
+    if(str_start(tools.make, "dmmake"))
+      set_command(&commands.lib, "$(LIB) $@", "$+ ;");
+    else
+      set_command(&commands.lib, "$(LIB) -c $@", "$^");
     stralloc_copys(&commands.compile, "$(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(CPPFLAGS) $(DEFS) -c -o$@ $<");
     set_command(&commands.link,
                 "$(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(LDFLAGS) $(EXTRA_LDFLAGS) -o$@",
                 "$^ $(LIBS) $(EXTRA_LIBS) $(STDC_LIBS)");
   } else if(str_start(compiler, "pelles") || str_start(compiler, "po")) {
+    exts.obj = ".obj";
+    exts.bin = ".exe";
+    exts.lib = ".lib";
+    libpfx = "";
+    format_linklib_fn = &format_linklib_lib;
     var_set("CC", "cc");
     var_set("LINK", "polink");
     var_set("LIB", "polib");
@@ -708,7 +737,7 @@ set_compiler_type(const char* compiler) {
       var_set("L64", "64");
       // exts.lib = "64.lib";
       var_push("CPPFLAGS", "-D_M_AMD64");
-    } else if(cfg.mach.bits == _32) {
+    } else {
       var_set("MACHINE", "X86");
       var_set("L64", "");
       var_push("CPPFLAGS", "-D_M_IX86");
@@ -716,8 +745,13 @@ set_compiler_type(const char* compiler) {
 
     var_push("CFLAGS", "-T$(TARGET)");
     var_push("LDFLAGS", "-machine:$(MACHINE)");
-    var_push("LDFLAGS", "-libpath:\"%PELLESC%\\lib\"");
-    var_push("LDFLAGS", "-libpath:\"%PELLESC%\\lib\\win$(L64)\"");
+    if(str_start(tools.make, "po")) {
+      var_push("LDFLAGS", "-libpath:\"$(PELLESC)\\lib\"");
+      var_push("LDFLAGS", "-libpath:\"$(PELLESC)\\lib\\win$(L64)\"");
+    } else {
+      var_push("LDFLAGS", "-libpath:\"%PELLESC%\\lib\"");
+      var_push("LDFLAGS", "-libpath:\"%PELLESC%\\lib\\win$(L64)\"");
+    }
     /*    if(cfg.build_type == BUILD_TYPE_MINSIZEREL)
           var_push("CFLAGS", "-Os");
         else*/
@@ -728,7 +762,9 @@ set_compiler_type(const char* compiler) {
     }
 
     stralloc_copys(&commands.compile, "$(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(CPPFLAGS) $(DEFS) -c $< -Fo$@");
-    stralloc_copys(&commands.link, "$(CC) $^ -Fe $@ $(LDFLAGS) $(EXTRA_LDFLAGS) $(LIBS) $(EXTRA_LIBS) $(STDC_LIBS)");
+    set_command(&commands.link,
+                "$(LINK) $(LDFLAGS) $(EXTRA_LDFLAGS) -out:$@",
+                "$^ $(LIBS) $(EXTRA_LIBS) $(STDC_LIBS)");
     pathsep_args = '\\';
     quote_args = "\"";
   } else if(str_start(compiler, "gp")) {
@@ -982,8 +1018,9 @@ set_compiler_type(const char* compiler) {
   } else {
     var_push("DEFS", "-DNDEBUG=1");
 
-    /* xc8-cc has its -Os / -O2 above, a later -O1 would win */
-    if(str_equal(exts.src, ".c") && !str_start(compiler, "xc8-cc"))
+    /* xc8-cc has its -Os / -O2 above, a later -O1 would win; dmc has -o */
+    if(str_equal(exts.src, ".c") && !str_start(compiler, "xc8-cc") && !str_start(compiler, "dmc") &&
+       !str_start(compiler, "digitalmars"))
       var_push("CFLAGS", cfg.build_type == BUILD_TYPE_MINSIZEREL ? "-O1" : "-O2");
   }
 
@@ -1058,7 +1095,7 @@ resolve_toolchain(const char* argv0) {
       tools.make = "gmake";
     } else if(str_start(tools.compiler, "o")) {
       tools.make = "omake";
-    } else if(str_start(tools.compiler, "po")) {
+    } else if(str_start(tools.compiler, "po") || str_start(tools.compiler, "pelles")) {
       tools.make = "pomake";
     }
   }
@@ -1136,6 +1173,14 @@ resolve_toolchain(const char* argv0) {
     }
 
     set_free(&toks);
+  }
+
+  /* the "other make" of a Digital Mars compiler is its own: no implicit
+     rules, .PHONY or conditionals (doc/make-compat.md) */
+  if(tools.compiler && str_equal(tools.make, "make") &&
+     (str_start(tools.compiler, "dmc") || str_start(tools.compiler, "digitalmars"))) {
+    tools.make = "dmmake";
+    make_capabs &= ~MAKE_RULE_IMPLICIT;
   }
 
   if(tools.compiler)

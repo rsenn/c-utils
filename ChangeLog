@@ -1,5 +1,11 @@
 2026-12-30:
 
+- genmakefile: a Digital Mars compiler with make type "make" means Digital
+  Mars make; the makefile uses only its syntax and builds libraries with lib
+- genmakefile: reworked the pomake output on the nmake one; fixed Pelles C
+  linking (polink), object and program names and the inline file terminator
+- genmakefile: fixed missing library prerequisites and rules for empty
+  libraries, e.g. of a directory holding only headers
 - added doc/make-compat.md: syntax and POSIX conformance of the Digital Mars,
   OrangeC and Pelles C make programs, with tests/make-probe.py that checks it
 - added scripts/install-cc.sh: installs OrangeCC 6.0 and 7.20 and Digital Mars

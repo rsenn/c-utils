@@ -333,17 +333,22 @@ rule_command_subst(target* rule,
         }
 
         case '+': {
-          /* -+ replaces a stale member; quoted, as tlib reads a - in a bare name as an operator */
+          /* -+ replaces a stale member; quoted, as the librarians read a - in a
+             bare name as an operator. The quotes have to reach the one of
+             Digital Mars. */
+          const char* q = str_start(tools.make, "dmmake") ? "\\\"" : "\"";
           stralloc plus;
 
           stralloc_init(&plus);
-          stralloc_copys(&plus, "\"");
+          stralloc_cats(&plus, q);
           stralloc_cats(&plus, sep ? sep : "\n ");
-          stralloc_cats(&plus, "-+\"");
+          stralloc_cats(&plus, "-+");
+          stralloc_cats(&plus, q);
           stralloc_nul(&plus);
-          stralloc_cats(out, "-+\"");
+          stralloc_cats(out, "-+");
+          stralloc_cats(out, q);
           stralloc_subst(out, prereq, plen, " ", plus.s);
-          stralloc_catc(out, '"');
+          stralloc_cats(out, q);
           stralloc_free(&plus);
           break;
         }

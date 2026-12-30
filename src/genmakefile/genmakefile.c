@@ -538,7 +538,7 @@ usage(const char* argv0) {
       "     gmake       GNU Make\n"
       "     omake       OrangeCC Make\n"
       "     pomake      Pelles-C Make\n"
-      "     make        Other make\n"
+      "     make        Other make (Digital Mars make with --compiler-type dmc)\n"
       "     batch       Windows batch (.bat .cmd)\n"
       "     shell       Bourne shell script\n"
       "     ninja       Ninja build\n"
@@ -1740,7 +1740,7 @@ generate_all_rules(strarray* sources, target* all) {
     MAP_FOREACH(rule_map, t) {
       target* tgt = MAP_ITER_VALUE(t);
 
-      if(stralloc_equal(&tgt->recipe, &commands.lib) && cmd_libs)
+      if(stralloc_equal(&tgt->recipe, &commands.lib) && cmd_libs && !tgt->disabled)
         set_adds(&all->prereq, MAP_ITER_KEY(t));
     }
   }
