@@ -67,7 +67,7 @@ typedef charbuf_ctypefn_t* charbuf_ctypefn_ptr;
 
 static inline int
 charbuf_is_ctype(int c, size_t pos, void* ptr) {
-  charbuf_ctypefn_ptr fn = ptr;
+  charbuf_ctypefn_ptr fn = (charbuf_ctypefn_ptr)ptr;
   return fn(c);
 }
 

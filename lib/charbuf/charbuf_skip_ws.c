@@ -7,7 +7,7 @@ charbuf_skip_ws(charbuf* b) {
   int debug = charbuf_debug;
   charbuf_debug = 0;
 #endif
-  ret = charbuf_pred_skip(b, charbuf_is_ctype, isspace);
+  ret = charbuf_pred_skip(b, charbuf_is_ctype, (void*)isspace);
 #ifdef DEBUG_CHARBUF_
   if(debug) {
     buffer_putspad(buffer_2, "charbuf_skip_ws ", CHARBUF_COLUMN_1);

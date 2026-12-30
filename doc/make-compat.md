@@ -139,6 +139,12 @@ Statements without a tag are **[probe]**.
 - Automatic macros: `$@` target, `$?` newer prerequisites, `$**` all, `$*` name
   without extension, `$<` source of an implicit rule.
 
+`*` works for any program: with more than 127 characters of arguments the
+program gets `@_CMDLINE` (seen with `lib`). Without it the build stops with
+`command line too long`. A line starting with `include` is an include
+directive, even as the start of a target name such as `includes.obj:`.
+**[tested]** See [old-windows-compilers.md](old-windows-compilers.md).
+
 ## 4. OrangeC omake
 
 ### 4.1 Command line

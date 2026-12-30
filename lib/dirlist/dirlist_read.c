@@ -6,6 +6,12 @@
 #include "../utf8.h"
 #include <windows.h>
 
+#ifndef FILE_ATTRIBUTE_REPARSE_POINT
+#define FILE_ATTRIBUTE_REPARSE_POINT 0x400
+#endif
+#ifndef INVALID_FILE_ATTRIBUTES
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#endif
 #ifndef FIND_FIRST_EX_LARGE_FETCH
 #define FIND_FIRST_EX_LARGE_FETCH 2
 #endif
@@ -41,7 +47,7 @@ dirlist_open(arena* a, const char* path, WIN32_FIND_DATAW* fd) {
   unsigned short* wp;
   HANDLE h;
 
-  if(!(wp = arena_allocn(a, sizeof(unsigned short), n + 4, __alignof__(unsigned short)))) {
+  if(!(wp = arena_allocn(a, sizeof(unsigned short), n + 4, sizeof(unsigned short)))) {
     errno = ENOMEM;
     return INVALID_HANDLE_VALUE;
   }
@@ -54,7 +60,12 @@ dirlist_open(arena* a, const char* path, WIN32_FIND_DATAW* fd) {
   wp[w++] = '*';
   wp[w] = 0;
 
+#if defined(__ORANGEC__) || defined(__DMC__)
+  /* their headers have no FindFirstFileExW */
+  h = FindFirstFileW((const WCHAR*)wp, fd);
+#else
   h = FindFirstFileExW((const WCHAR*)wp, FindExInfoBasic, fd, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
+#endif
   if(h == INVALID_HANDLE_VALUE) {
     DWORD e = GetLastError(), attr;
 
@@ -74,7 +85,7 @@ dirlist_open(arena* a, const char* path, WIN32_FIND_DATAW* fd) {
 
 struct dirlist
 dirlist_read(arena* a, const char* path, unsigned flags) {
-  static const struct dirlist fail;
+  static const struct dirlist fail = {0};
   struct dirlist_buf b = {{0, 0, 0}, 256};
   arena_pos pos = arena_tell(a);
   int err = 0;

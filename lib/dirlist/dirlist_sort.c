@@ -39,7 +39,7 @@ dirlist_sort(arena* a, struct dirlist* d, int (*cmp)(const char*, const char*)) 
 
   pos = arena_tell(a);
 
-  if(!(o = arena_allocn(a, sizeof(size_t), d->n, __alignof__(size_t))) || !(copy = arena_alloc(a, d->len, 1))) {
+  if(!(o = arena_allocn(a, sizeof(size_t), d->n, sizeof(size_t))) || !(copy = arena_alloc(a, d->len, 1))) {
     arena_rewind(a, pos);
     errno = ENOMEM;
     return -1;

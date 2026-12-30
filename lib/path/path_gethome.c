@@ -17,8 +17,8 @@ char*
 path_gethome(int uid) {
   static char home[PATH_MAX + 1];
 
-#if defined(__BORLANDC__)
-  /* SHGetKnownFolderPath is newer than the headers of Borland C++ 5.5 */
+#if defined(__BORLANDC__) || defined(__ORANGEC__) || defined(__DMC__)
+  /* SHGetKnownFolderPath is newer than the headers of these compilers */
   if(!SHGetSpecialFolderPathA(NULL, home, CSIDL_PROFILE, FALSE))
     return NULL;
 

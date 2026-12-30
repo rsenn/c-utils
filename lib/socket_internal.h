@@ -42,6 +42,10 @@
 
 #if WINDOWS_NATIVE || WINDOWS_OVERRIDE
 #include <windows.h>
+/* FIONBIO and ioctlsocket() are not in its <windows.h> */
+#ifdef __ORANGEC__
+#include <winsock.h>
+#endif
 
 #ifndef EAGAIN
 #define EAGAIN 11

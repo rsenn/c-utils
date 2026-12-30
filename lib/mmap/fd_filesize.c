@@ -12,6 +12,9 @@ ssize_t
 fd_filesize(fd_type fd) {
   ssize_t size;
   seek_pos pos;
+#if !WINDOWS_NATIVE
+  struct stat st;
+#endif
 
   if((pos = seek_cur(fd)) >= 0) {
     size = seek_end(fd);
@@ -24,7 +27,6 @@ fd_filesize(fd_type fd) {
 #if WINDOWS_NATIVE
   size = GetFileSize((HANDLE)fd, NULL);
 #else
-  struct stat st;
   if(fstat(fd, &st) < 0)
     return -1;
 

@@ -67,8 +67,10 @@ fmt_double(char* dest, double d, int max, int prec) {
   for(i = 0; i < (size_t)prec; ++i)
     scale *= 10;
 
-  ip = (uint64)d;
-  fr = (uint64)((d - (double)ip) * (double)scale + 0.5);
+  /* both are below 1e15; through int64, as the optimizer of Digital Mars
+     crashes on unsigned conversions here */
+  ip = (uint64)(int64)d;
+  fr = (uint64)(int64)((d - (double)(int64)ip) * (double)(int64)scale + 0.5);
   if(fr >= scale) {
     ++ip;
     fr -= scale;

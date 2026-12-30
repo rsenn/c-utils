@@ -70,3 +70,8 @@
   other than `dmmake` writes `$(LIB) -c $@ $^`, which Digital Mars `lib`
   rejects with `a library file must be named`.
 
+- genmakefile-output-in-subdirectory: `genmakefile` with `-o` naming a file in a
+  subdirectory, e.g. `-o build/x/Makefile` from the top directory, writes paths
+  such as `..\build\...` which are wrong seen from the makefile. With `-O` the
+  libraries are still built next to the makefile. Running `genmakefile` inside
+  the build directory with `-o Makefile` works.

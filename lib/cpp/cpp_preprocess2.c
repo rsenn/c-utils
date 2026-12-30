@@ -143,7 +143,7 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
 
       cpp_query_undefined(pp, tok->next, 0);
 
-      defined = cpp_macro_find(pp, tok->next);
+      defined = cpp_macro_find(pp, tok->next) != NULL;
 
       push_cond_incl(pp, tok, defined);
       tok = cpp_skip_line(tok->next->next);
@@ -162,7 +162,7 @@ cpp_preprocess2(cpp_ctx* pp, cpp_token* tok) {
 
       cpp_query_undefined(pp, tok->next, 0);
 
-      defined = cpp_macro_find(pp, tok->next);
+      defined = cpp_macro_find(pp, tok->next) != NULL;
 
       push_cond_incl(pp, tok, !defined);
       tok = cpp_skip_line(tok->next->next);

@@ -6,7 +6,8 @@
 #ifndef UINT32_H
 #define UINT32_H
 
-#if __STDC_VERSION__ >= 199901L
+/* Digital Mars has <stdint.h>, but not in <sys/types.h> */
+#if __STDC_VERSION__ >= 199901L || defined(__DMC__)
 #include <stdint.h>
 #elif defined(__BORLANDC__)
 /* <systypes.h> would typedef uint8, uint16 and uint32 a second time */

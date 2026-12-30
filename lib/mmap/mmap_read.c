@@ -34,8 +34,10 @@ mmap_read(const char* filename, size_t* filesize) {
   char* map;
 
   if(fd >= 0) {
+    seek_pos o;
+
     seek_end(fd);
-    seek_pos o = seek_cur(fd);
+    o = seek_cur(fd);
 
     if(o == 0 || (sizeof(seek_pos) != sizeof(size_t) && o > (seek_pos)(size_t)-1)) {
       close(fd);

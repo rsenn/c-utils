@@ -67,7 +67,7 @@ is_typename(cpp_token* tok) {
       hashmap_put(&map, kw[i], (void*)1);
   }
 
-  return hashmap_get2(&map, tok->loc, tok->len) /*|| find_typedef(tok)*/;
+  return hashmap_get2(&map, tok->loc, tok->len) != NULL /*|| find_typedef(tok)*/;
 }
 
 static cpp_node*

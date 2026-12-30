@@ -11,7 +11,7 @@
 /* for time_t */
 #include <time.h>
 
-#ifdef __LCC__
+#if defined(__LCC__) || defined(__DMC__)
 #include <stdint.h>
 #endif
 
@@ -32,7 +32,18 @@ extern "C" {
 #define _SSIZE_T_DEFINED 1
 typedef ptrdiff_t ssize_t;
 
-#elif defined(_MSC_VER)
+/* Pelles C defines _MSC_VER with -Ze but has no intsafe.h */
+#elif defined(__ORANGEC__)
+/* its <sys/types.h> has ssize_t */
+#include <stdint.h>
+#define _SSIZE_T_DEFINED 1
+
+#elif defined(__DMC__)
+/* its <sys/types.h> has ssize_t for Unix only */
+#define _SSIZE_T_DEFINED 1
+typedef int ssize_t;
+
+#elif defined(_MSC_VER) && !defined(__POCC__)
 #include <intsafe.h>
 typedef SSIZE_T ssize_t;
 
@@ -60,7 +71,7 @@ typedef long ssize_t;
 #endif
 
 #if !defined(__dietlibc__) && !defined(_INTTYPES_H) && !defined(__clang__) || defined(__BCPLUSPLUS__)
-#ifndef __LCC__
+#if !defined(__LCC__) && !defined(__ORANGEC__)
 #ifdef __INTPTR_TYPE__
 typedef __INTPTR_TYPE__ intptr_t;
 #elif defined(__BORLANDC__) || defined(__POCC__) || (defined(_SYS_TYPES_H) && defined(__MSYS__))

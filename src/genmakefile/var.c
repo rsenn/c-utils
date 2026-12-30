@@ -309,12 +309,12 @@ push_define(const char* def) {
  */
 void
 var_subst_b(const char* name, stralloc* out, const char* in, size_t len, const char* prefix, const char* suffix) {
+  const char* value;
+
   if(!prefix)
     prefix = "$(";
   if(!suffix)
     suffix = ")";
-
-  const char* value;
 
   stralloc_zero(out);
 

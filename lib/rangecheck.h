@@ -155,6 +155,12 @@ int range_str4inbuf(const void* buf, size_t len, const void* stringstart);
 #define add_of(c,a,b) __builtin_add_overflow(a,b,&c)
 #define sub_of(c,a,b) __builtin_sub_overflow(a,b,&c)
 
+/* no statement expressions, for unsigned operands only */
+#elif defined(__ORANGEC__) || defined(__DMC__) || defined(__POCC__)
+
+#define add_of(c, a, b) (((c) = (a) + (b)) < (a))
+#define sub_of(c, a, b) ((a) < (b) ? 1 : ((c) = (a) - (b), 0))
+
 #else
 
 #ifdef _MSC_VER

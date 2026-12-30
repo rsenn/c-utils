@@ -13,9 +13,9 @@ void
 io_dump(buffer* p) {
   io_entry* e;
   iarray* fds = io_getfds();
-  size_t nfds = iarray_length(fds);
+  size_t i, nfds = iarray_length(fds);
 
-  for(size_t i = 0; i < nfds; ++i) {
+  for(i = 0; i < nfds; ++i) {
     if(!(e = (io_entry*)iarray_get(fds, i)))
       continue;
 

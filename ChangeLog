@@ -1,5 +1,21 @@
 2026-12-30:
 
+- genmakefile: fixed `main()` in a string or character literal making a
+  program out of a source file
+- genmakefile: fixed missing compile rules for the other sources of a
+  program's directory when it is built together with libraries
+- genmakefile: OrangeC makefiles use `\` in all paths and name programs `.exe`
+- genmakefile: Digital Mars makefiles pass `-Dinline=__inline`, write
+  `Includes.obj:` so that make does not read an include directive, pass long
+  librarian and linker commands through `_CMDLINE` and quote only member names
+  with a `-`
+- prepared the libraries and genmakefile for OrangeC, Digital Mars and Pelles
+  C: their headers, C89 declaration order and missing Windows definitions; none
+  of the three links genmakefile yet
+- path: `path_exists()` and `path_is_directory()` no longer need shlwapi on
+  Windows
+- added doc/old-windows-compilers.md: what these three compilers and their make
+  programs need
 - cpp: fixed hangs on a directive at the end of the input and on an
   `#include` of a name that is no macro, and `#ifdef` without a name is an
   error

@@ -34,16 +34,53 @@ for t in "-t dmc" "-t pocc" "-t msvc" "-t msvc -m nmake"; do
   grep -q '^all: out ' T || fail "$t: out is not made first"
 done
 
+# a main() in a string does not make a program
+mkdir -p str
+printf 'const char* s = " main() ";\n' >str/quoted.c
+printf "int main(void) { return '\\\\'' != 0; }\n" >str/prog.c
+"$G" -t gcc -o MK str/quoted.c str/prog.c >/dev/null 2>&1
+grep -q 'quoted:' MK && fail "string: quoted.c is taken for a program"
+grep -q 'prog:' MK || fail "string: prog.c is no program"
+rm -rf str
+
+# the other sources of a program's directory are compiled next to libraries
+mkdir -p app
+printf 'int part(void) { return 0; }\n' >app/part.c
+printf 'int part(void);\nint main(void) { return part(); }\n' >app/app.c
+"$G" -s windows -t occ -m omake -o MK lib app >/dev/null 2>&1
+tr -d '\r' <MK >T
+grep -q 'part\.o:' T || fail "occ: no rule for part.o"
+grep -q 'app\.exe:' T || fail "occ: program without .exe"
+grep -q '[: ]app/' T && fail "occ: '/' in a prerequisite"
+rm -rf app
+
+# Digital Mars make would take "includes.obj:" for an include directive
+mkdir -p app
+printf 'int includes(void) { return 0; }\n' >app/includes.c
+printf 'int includes(void);\nint main(void) { return includes(); }\n' >app/app.c
+"$G" -s windows -t dmc -m make -o MK lib app >/dev/null 2>&1
+grep -q '^include.*\.obj:' MK && fail "dm: a rule starts with include"
+grep -q 'ncludes\.obj:' MK || fail "dm: no rule for includes.obj"
+rm -rf app
+
 # a nested output directory in a Windows makefile with forward slashes
 gen -t gcc -s windows -d out/sub -o MK
 grep -q 'IF NOT EXIST out\\sub MKDIR out\\sub' MK || fail "gcc: nested mkdir"
+
+# only a member with a "-" in its name is quoted for the librarian
+mkdir -p lib/bar
+printf 'int h(void);\n' >lib/bar.h
+printf '#include "../bar.h"\nint h(void){return 3;}\n' >lib/bar/bar-h.c
+"$G" -s windows -t dmc -o MK lib >/dev/null 2>&1
+grep -qF -- '-+\"' MK || fail "dm: a name with - is not quoted"
+rm -rf lib/bar lib/bar.h
 
 # the "other make" of dmc is Digital Mars make
 gen -t dmc -o MD
 tr -d '\r' <MD >T
 grep -q '^\.PHONY' T && fail "dm: .PHONY"
 grep -q 'ifneq\|?=\|^!' T && fail "dm: conditionals"
-grep -qF -- '$(LIB) foo.lib -+\"out\foo_' T || fail "dm: librarian command"
+grep -qF -- '*$(LIB) foo.lib -+out\foo_' T || fail "dm: librarian command"
 grep -q -- '-O2' T && fail "dm: -O2"
 grep -q 'lib\.lib' T && fail "dm: empty library"
 gen -t dmc -m make -o MD2

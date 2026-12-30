@@ -654,6 +654,7 @@ set_compiler_type(const char* compiler) {
     var_set("LINK", "olink");
     exts.obj = ".o";
     exts.lib = ".l";
+    exts.bin = ".exe";
     var_push("CPPFLAGS", "-Dinline=__inline");
     // var_push("LDFLAGS", "/Wcm");
     var_push("CFLAGS", "-C+? +1 -v -E-36 -E-39");
@@ -686,6 +687,8 @@ set_compiler_type(const char* compiler) {
     var_set("CC", "dmc");
     var_set("LIB", "lib");
     var_set("CFLAGS", "");
+    /* a C compiler which knows "__inline" only */
+    var_push("CPPFLAGS", "-Dinline=__inline");
 
     if(cfg.build_type == BUILD_TYPE_DEBUG || cfg.build_type == BUILD_TYPE_RELWITHDEBINFO) {
       var_push("CFLAGS", "-g");
@@ -702,14 +705,18 @@ set_compiler_type(const char* compiler) {
     }
     // set_command(&commands.lib, "$(LIB) -c $@", "$^");
     /* -+ adds or replaces a member; its librarian has no option to create */
+    /* "*" lets it pass a long command line in %_CMDLINE% */
     if(str_start(tools.make, "dmmake"))
-      set_command(&commands.lib, "$(LIB) $@", "$+ ;");
+      set_command(&commands.lib, "*$(LIB) $@", "$+ ;");
     else
       set_command(&commands.lib, "$(LIB) -c $@", "$^");
     stralloc_copys(&commands.compile, "$(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(CPPFLAGS) $(DEFS) -c -o$@ $<");
     set_command(&commands.link,
                 "$(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(LDFLAGS) $(EXTRA_LDFLAGS) -o$@",
                 "$^ $(LIBS) $(EXTRA_LIBS) $(STDC_LIBS)");
+
+    if(str_start(tools.make, "dmmake"))
+      stralloc_prepends(&commands.link, "*");
   } else if(str_start(compiler, "pelles") || str_start(compiler, "po")) {
     exts.obj = ".obj";
     exts.bin = ".exe";

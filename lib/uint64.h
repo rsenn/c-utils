@@ -13,7 +13,7 @@
 /* no <stdint.h> */
 typedef unsigned __int64 uint64_t;
 typedef signed __int64 int64_t;
-#elif defined(__LCC__)
+#elif defined(__LCC__) || defined(__DMC__)
 #include <stdint.h>
 /*#elif !defined(_MSC_VER) && !defined(__MSYS__) && !defined(__CYGWIN__)
 #include <inttypes.h>

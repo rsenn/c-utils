@@ -22,6 +22,10 @@
    standard's wording:
    https://github.com/rui314/chibicc/wiki/cpp.algo.pdf */
 
+/* Pelles C wants it before <winsock.h>, which uint64.h pulls in */
+#ifdef __POCC__
+#include <sys/time.h>
+#endif
 #include "uint64.h"
 #include "uint32.h"
 #include "bool.h"
@@ -484,7 +488,7 @@ cpp_is_keyword(cpp_token* tok) {
       hashmap_put(&map, kw[i], (void*)1);
   }
 
-  return hashmap_get2(&map, tok->loc, tok->len);
+  return hashmap_get2(&map, tok->loc, tok->len) != 0;
 }
 
 /* Replaces \r or \r\n with \n. */
@@ -705,23 +709,24 @@ cpp_read_string_literal(cpp_ctx* pp, char* start, char* quote) {
 static inline cpp_token*
 cpp_read_char_literal(cpp_ctx* pp, char* start, char* quote, cpp_type* ty) {
   char* p = quote + 1;
+  wchar_t c;
+  size_t n;
+  cpp_token* tok;
 
   if(*p == '\0')
     cpp_error_at(pp, start, "unclosed char literal");
-
-  wchar_t c;
 
   if(*p == '\\')
     c = cpp_read_escaped_char(pp, &p, p + 1);
   else
     p += u8_to_wc(&c, p);
 
-  size_t n = str_chr(p, '\'');
+  n = str_chr(p, '\'');
 
   if(!p[n])
     cpp_error_at(pp, p, "unclosed char literal");
 
-  cpp_token* tok = cpp_token_new(pp, TK_NUM, start, (p + n) + 1);
+  tok = cpp_token_new(pp, TK_NUM, start, (p + n) + 1);
   tok->val = c;
   tok->ty = ty;
   return tok;

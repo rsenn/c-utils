@@ -1,4 +1,4 @@
-#if defined(__MINGW32__) || defined(__BORLANDC__)
+#if defined(__MINGW32__) || defined(__BORLANDC__) || defined(__ORANGEC__) || defined(__DMC__) || defined(__POCC__)
 #include "../io_internal.h"
 #include <errno.h>
 int64

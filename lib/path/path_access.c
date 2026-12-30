@@ -2,6 +2,13 @@
 
 #if WINDOWS_NATIVE
 #include <windows.h>
+/* not in every <windows.h> */
+#ifndef FILE_GENERIC_READ
+#define FILE_GENERIC_READ 0x120089
+#define FILE_GENERIC_WRITE 0x120116
+#define FILE_GENERIC_EXECUTE 0x1200a0
+#define FILE_ALL_ACCESS 0x1f01ff
+#endif
 #else
 #include <unistd.h>
 #endif

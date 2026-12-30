@@ -270,6 +270,7 @@ generate_srcdir_compile_rules(
 
   slist_foreach(srcdir->sources, src) {
     const char* ext = 0;
+    bool is_gmake_pattern;
 
 #ifdef DEBUG_OUTPUT
     debug_str("Adding source", src->name);
@@ -290,7 +291,7 @@ generate_srcdir_compile_rules(
     stralloc_zero(&obj);
     path_output(src->name, &obj, exts.obj, psa);
 
-    bool is_gmake_pattern = str_start(tools.make, "g");
+    is_gmake_pattern = str_start(tools.make, "g");
 
     if(is_gmake_pattern) {
       /* leave target as the bare "%.o" pattern -- the source path is
@@ -825,9 +826,18 @@ generate_program_rule(const char* name, char psa, char psm, strarray* other_sour
               stralloc_free(&libname);
             }
           } else {
+            target* part;
+
             stralloc_zero(&obj);
             path_output(*sp, &obj, exts.obj, psa);
             add_path_sa(&rule->prereq, &obj);
+
+            /* with libraries, generate_lib_rules() covers the other
+             * directories only */
+            if(same_dir && (part = rule_get_sa(&obj)) && part->recipe.s == NULL) {
+              add_source(&part->prereq, *sp, psa);
+              stralloc_weak(&part->recipe, &commands.compile);
+            }
           }
         }
 
@@ -896,6 +906,7 @@ generate_program_rule(const char* name, char psa, char psm, strarray* other_sour
  */
 int
 generate_link_rules(char psa, char psm) {
+  stralloc oname;
   int num_main = 0, count = 0;
   target* link = 0;
   struct dnode* node;
@@ -938,8 +949,6 @@ generate_link_rules(char psa, char psm) {
 
   /* pass 2: one program+link rule per main, depending on its own
    * directory's objects plus every shared-library directory's objects */
-  stralloc oname;
-
   stralloc_init(&oname);
 
   if(strarray_size(&mains) == 1 && output_name.len) {

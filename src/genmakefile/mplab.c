@@ -246,6 +246,7 @@ output_mplab_project(buffer* b, MAP_T* _rules, MAP_T* vars, const strlist* inclu
 
       {
         stralloc dirname;
+        char* s;
 
         stralloc_init(&dirname);
 
@@ -254,7 +255,7 @@ output_mplab_project(buffer* b, MAP_T* _rules, MAP_T* vars, const strlist* inclu
 
         stralloc_nul(&dirname);
 
-        char* s = dirname.s;
+        s = dirname.s;
 
         while(s[0] == '.' && s[1] == '.' && (s[2] == '/' || s[2] == '\\'))
           s += 3;

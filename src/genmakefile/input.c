@@ -118,17 +118,16 @@ input_process_path_b(const char* y, size_t len, stralloc* out) {
   buffer_putnlflush(debug_buf);
 #endif
 
+  size_t n;
+
   stralloc_init(out);
 
   if(byte_starts(y, len, "CMakeFiles")) {
-    size_t n = path_next(y, len, 0);
-
+    n = path_next(y, len, 0);
     n += scan_charsetnskip(y + n, "/\\", len - n);
     y += n;
     len -= n;
   }
-
-  size_t n;
 
   if((n = byte_finds(y, len, ".dir/")) < len) {
     n += 5;

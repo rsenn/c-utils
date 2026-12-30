@@ -5,11 +5,12 @@ size_t
 scan_uleb128n(const char* src, size_t len, uint64* dest) {
   uint64 result = 0;
   unsigned int shift = 0;
+  size_t i;
 
   if(!src || len == 0)
     return 0;
 
-  for(size_t i = 0; i < len; i++) {
+  for(i = 0; i < len; i++) {
     unsigned char byte = src[i];
 
     if(shift == 63) {

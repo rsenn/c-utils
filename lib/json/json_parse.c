@@ -34,7 +34,7 @@ json_parse(jsonval* j, charbuf* b) {
 static int
 json_parse_value(jsonval* j, charbuf* b) {
   int r = 0;
-  charbuf_pred_skip(b, charbuf_is_ctype, isspace);
+  charbuf_pred_skip(b, charbuf_is_ctype, (void*)isspace);
 
   if((r = json_parse_object(j, b)) < 1)
 

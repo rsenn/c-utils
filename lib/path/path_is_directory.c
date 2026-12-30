@@ -9,7 +9,6 @@
 
 #if WINDOWS_NATIVE
 #include <windows.h>
-#include <shlwapi.h>
 #define lstat stat
 #endif
 
@@ -23,15 +22,18 @@ int
 path_is_directory(const char* p) {
 #if WINDOWS_NATIVE
   size_t len = u8s_len(p);
-#ifdef HAVE_ALLOCA
-  wchar_t* w = alloca((len + 1) * sizeof(wchar_t));
-#else
-  wchar_t w[len + 1];
-#endif
+  wchar_t w[4096];
+  DWORD a;
+
+  if(len >= sizeof(w) / sizeof(w[0]))
+    return 0;
+
   u8s_to_wcs(w, p, len);
   w[len] = '\0';
 
-  return !!PathIsDirectoryW(w);
+  a = GetFileAttributesW(w);
+
+  return a != (DWORD)-1 && (a & FILE_ATTRIBUTE_DIRECTORY) != 0;
 #else
   struct _stat st;
   int r;

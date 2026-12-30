@@ -227,6 +227,17 @@ main_scan(const char* p, size_t n) {
   for(x = p, end = p + n; x + 5 < end;) {
     size_t i;
 
+    /* a "main()" in a string is none; a lone quote ends with its line */
+    if(x[0] == '"' || x[0] == '\'') {
+      const char quote = *x++;
+
+      while(x < end && *x != quote && *x != '\n')
+        x += *x == '\\' ? 2 : 1;
+
+      x++;
+      continue;
+    }
+
     if(x[0] == '/') {
       if(x[1] == '*') {
         i = skip_comment(x, end - x);
@@ -823,9 +834,9 @@ seed_base_rules(target** all, target** compile_target) {
  */
 static void
 ingest_input_file(target* all, target* compile_target) {
-  input_process_file(infile, all);
-
   MAP_PAIR_T iter;
+
+  input_process_file(infile, all);
 
   MAP_FOREACH(rule_map, iter) {
     size_t i;
@@ -2875,7 +2886,9 @@ mplabx_project_name(const char* dir) {
 /* the compiler type of the command line: is it xc8-cc? */
 static int
 args_have_xc8cc(int argc, char** argv) {
-  for(int i = 1; i < argc; ++i) {
+  int i;
+
+  for(i = 1; i < argc; ++i) {
     const char* a = argv[i];
 
     if(!str_diffn(a, "--compiler-type=", 16) && str_start(a + 16, "xc8-cc"))

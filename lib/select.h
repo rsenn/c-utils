@@ -7,6 +7,11 @@
 
 #include <sys/types.h>
 
+/* its <windows.h> leaves out fd_set and struct timeval */
+#ifdef __ORANGEC__
+#include <winsock.h>
+#endif
+
 #if !WINDOWS_NATIVE
 #include <sys/time.h>
 #include <sys/select.h>
@@ -19,7 +24,7 @@
 extern "C" {
 #endif
 
-#if !defined(_WINSOCKAPI_) && !defined(_WINSOCK2API_)
+#if !defined(_WINSOCKAPI_) && !defined(_WINSOCK2API_) && !defined(__ORANGEC__)
 extern int select(int, fd_set*, fd_set*, fd_set*, struct timeval*);
 #endif
 

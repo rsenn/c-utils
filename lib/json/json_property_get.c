@@ -10,10 +10,12 @@ json_property_get(jsonval obj, jsonval name) {
 
   if(obj.type == JSON_OBJECT) {
     stralloc key;
+    jsonval* found;
+
     stralloc_init(&key);
     json_tostring(name, &key);
     stralloc_nul(&key);
-    jsonval* found = MAP_GET(obj.dictv, key.s, key.len);
+    found = MAP_GET(obj.dictv, key.s, key.len);
 
     if(found)
       ret = *found;

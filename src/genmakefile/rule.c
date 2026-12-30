@@ -78,11 +78,13 @@ rule_get_sa(stralloc* name) {
 target*
 rule_get_b(const char* name, size_t len) {
   stralloc tmp;
+  target* t;
+
   stralloc_init(&tmp);
   stralloc_copyb(&tmp, name, len);
   stralloc_nul(&tmp);
 
-  target* t = rule_get_sa(&tmp);
+  t = rule_get_sa(&tmp);
 
   stralloc_free(&tmp);
   return t;
@@ -333,11 +335,23 @@ rule_command_subst(target* rule,
         }
 
         case '+': {
-          /* -+ replaces a stale member; quoted, as the librarians read a - in a
-             bare name as an operator. The quotes have to reach the one of
-             Digital Mars. */
-          const char* q = str_start(tools.make, "dmmake") ? "\\\"" : "\"";
+          /* -+ replaces a stale member; a name with a - in it is quoted, as
+             the librarians read it as an operator otherwise. The quotes have to
+             reach the one of Digital Mars, which gets a command line of more
+             than 127 characters from %_CMDLINE%, where they are not escaped. */
+          const char* q = "";
           stralloc plus;
+
+          if(byte_chr(prereq, plen, '-') < plen) {
+            q = "\"";
+
+            if(str_start(tools.make, "dmmake")) {
+              size_t n = str_len(rule->name) + 3 + plen + 4 * (byte_count(prereq, plen, ' ') + 1);
+
+              if(n <= 127)
+                q = "\\\"";
+            }
+          }
 
           stralloc_init(&plus);
           stralloc_cats(&plus, q);

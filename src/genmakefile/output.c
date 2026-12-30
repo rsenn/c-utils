@@ -184,6 +184,7 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
   const char* x;
   stralloc output, sa, name;
   size_t n, num_prereqs = set_size(&rule->prereq), line_start = 0;
+  bool pattern_rule;
 
   debug_nl = "\n";
 
@@ -239,7 +240,7 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
   stralloc_zero(&output);
   stralloc_nul(&output);
 
-  bool pattern_rule = (make_capabs & MAKE_RULE_PATTERN) && num_prereqs == 0 && str_contains(rule->name, "%");
+  pattern_rule = (make_capabs & MAKE_RULE_PATTERN) && num_prereqs == 0 && str_contains(rule->name, "%");
 
   /* a static pattern rule "a.o b.o: %.o: %.c" needs the outputs; without them it is the plain "%.o: %.c" */
   if(pattern_rule && sa.len == 0) {
@@ -267,12 +268,13 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
     const char* str;
     size_t len;
     bucket_t* it;
+    bool break_line;
 
     set_foreach_ordered(&rule->prereq, it, str, len) {
       if(stralloc_endb(&output, str, len))
         continue;
 
-      bool break_line = (output.len - line_start) + len + 1 + 2 >= output_width;
+      break_line = (output.len - line_start) + len + 1 + 2 >= output_width;
 
       stralloc_cats(&output, break_line ? OUTPUT_PREREQ_SEPARATOR : " ");
 
@@ -282,6 +284,16 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
       stralloc_catb(&output, str, len);
     }
   }
+
+  /* omake finds no prerequisite whose path has a '/', it looks for the
+     file name alone */
+  if(str_start(tools.make, "omake") || str_start(tools.make, "orange"))
+    byte_replace(output.s, output.len, '/', '\\');
+
+  /* Digital Mars make reads a line starting with "include" as that
+     directive, also "includes.obj:"; it ignores the case of file names */
+  if(str_start(tools.make, "dmmake") && stralloc_startb(&output, "include", 7))
+    output.s[0] = 'I';
 
   /*  bool no_explicit = rule->type == COMPILE && (make_capabs & MAKE_RULE_PATTERN);*/
 
