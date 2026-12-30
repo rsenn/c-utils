@@ -10,7 +10,8 @@
 #               (default: all of them)
 #
 #   PREFIX  target directory, default /opt
-#   CACHE   downloaded media, default ~/Downloads/mssdk-cache
+#   CACHE   downloaded media, default /mnt/data/Downloads/mssdk-cache, or
+#           ~/Downloads/mssdk-cache without /mnt/data/Downloads
 #
 # Needs curl, 7z, cabextract, python3.
 

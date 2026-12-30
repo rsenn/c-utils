@@ -16,8 +16,8 @@
 - added doc/make-compat.md: syntax and POSIX conformance of the Digital Mars,
   OrangeC and Pelles C make programs, with tests/make-probe.py that checks it
 - added scripts/install-cc.sh: installs OrangeCC 6.0 and 7.20 and Digital Mars
-  C++ 8.28 and 8.57 into /opt/<package-name>, and Pelles C from an installer
-  you provide
+  C++ 8.28 and 8.57 and Pelles C 4.5 to 14 into /opt/<package-name>. The
+  Pelles C installers are kept as ~/Downloads/Setup-PellesC-v<version>.exe
 - added scripts/install-mssdk.sh: unpacks Platform SDK 2003, Windows SDK 7.1,
   .NET 2.0 SDK and Visual C++ 2005/2008 Express into /opt/<package-name>
   without running their installers

@@ -3,7 +3,11 @@
 # do_<package>, which fills "$stage" using "$work" for temporary files.
 
 PREFIX=${PREFIX:-/opt}
-CACHE=${CACHE:-$HOME/Downloads/mssdk-cache}
+# the media are large: prefer a download directory on the data disk
+if [ -z "${CACHE:-}" ]; then
+  CACHE=$HOME/Downloads/mssdk-cache
+  [ -d /mnt/data/Downloads ] && CACHE=/mnt/data/Downloads/mssdk-cache
+fi
 SCRIPTDIR=$(cd "$(dirname "$0")" && pwd)
 
 die() { echo "$NAME: $*" >&2; exit 1; }
