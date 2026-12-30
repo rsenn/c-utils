@@ -84,3 +84,23 @@ with a verb (`added`, `fixed`, `removed`, `moved`, ...) or with the tool or libr
 and the verb. Wrapped continuation lines are indented two spaces under the bullet. Add to the heading of the current date
 when it exists, otherwise start a new one at the top. Describe what a user of the project can see,
 not the steps taken.
+
+## After every task or fix: test, install, commit, push
+
+Every finished task or fix goes through these steps, without being asked:
+
+1. Write a test for it and run it. Add it to the test file of the same
+   facility if one exists (`tests/`, or an example's own `test/` and
+   `test-*.js`), otherwise create a new file.
+2. Re-install, always with the full build: `cmake --build
+   build/x86_64-linux-gnu && cmake --install build/x86_64-linux-gnu`. No
+   sudo is needed. On a permission error run
+   ``sudo chown -R `id -u`:staff /usr/local/`` and install again. It
+   installs the working tree, so look first for unfinished edits of another
+   session.
+3. Commit, following "Git commits" below.
+4. Push to both remotes: `git push origin main && git push local main`.
+
+A change with nothing to test or install (docs only) is still committed and
+pushed. If a test fails, do not install or push; report it.
+
