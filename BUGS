@@ -60,3 +60,9 @@
   has to be reproducible.
   Skipped: behaviour of the compiler, nothing to change here.
 
+- genmakefile-out-of-tree-lib-not-linked: run from a build directory as
+  `genmakefile -m bmake -t bcc55 ../lib ../src`, no library rule is written
+  and the programs are linked without the objects of `../lib`, so linking
+  fails with unresolved externals. The same sources given as `lib src` from
+  the project directory work.
+

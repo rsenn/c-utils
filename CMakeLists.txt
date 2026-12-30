@@ -938,7 +938,8 @@ set(genmakefile_SOURCES
     src/genmakefile/var.c
     src/genmakefile/generate.c
     src/genmakefile/input.c
-    src/genmakefile/output.c)
+    src/genmakefile/output.c
+    src/genmakefile/bmake.c)
 
 if(BUILD_SHARED OR BUILD_STATIC)
   if(BUILD_STATIC)

@@ -1,5 +1,12 @@
 2026-12-30:
 
+- genmakefile: Borland makefiles hold the settings of both compiler families
+  in !if blocks; make -DBCC=bcc55 or -DBCC=bcc102 picks one.
+- genmakefile: Borland makefiles compile with {srcdir}.c{objdir}.obj: rules,
+  which pass all outdated sources of a directory to one compiler call
+  ({$< }).
+- genmakefile: fixed -m bmake writing the end of an inline file indented,
+  which MAKE rejected (No terminator specified).
 - doc: added make-cleanroom-spec.md, a behaviour specification of Borland
   MAKE 5.2 for an independent implementation, with ideas for genmakefile.
 

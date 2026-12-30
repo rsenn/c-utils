@@ -227,3 +227,9 @@ or leave brotli to bcc102.
   defaults so that command line macros take effect. Check what genmakefile
   does today before changing anything.
 
+- genmakefile-borland-toolchain-dirs: A Borland makefile holds the settings
+  of bcc55 and bcc102, but both write their objects to the same directories.
+  Switching with make -DBCC= does not rebuild anything, so the user has to
+  clean first. Separate directories per family would fix this. The header
+  dependencies also only reflect the macros of the compiler given with -t.
+

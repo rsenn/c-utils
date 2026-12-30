@@ -181,6 +181,38 @@ a macro name made of another macro (`$(CFLAGS_$(BUILD))` is empty). The
 generated file therefore has one build type; choose it with `--debug`,
 `--release`, `--relwithdebinfo` or `--minsizerel` when generating.
 
+### Both compilers in one file
+
+With `-m borland` or `-m bmake` and a `bcc` compiler, the variables and link
+commands which differ between the classic compiler (`bcc32`, 5.5) and the
+clang based one (`bcc32c`, 10.2) are written in `!if` blocks. `-t` chooses
+the default, `-DBCC=` picks at build time:
+
+    make                # the compiler given with -t
+    make -DBCC=bcc102   # the other one (bcc55 or bcc102)
+
+Flags, defines and search paths given to genmakefile are in both branches.
+Both compilers write to the same directories, so clean before switching.
+The header dependencies are those seen by the compiler given with `-t`.
+
+No branches are written with `-c/--cross`.
+
+### Path rules and batched compiles
+
+Objects are compiled by one rule per source and object directory:
+
+    .SUFFIXES:
+
+    {lib\foo}.c{build\lib\foo}.obj:
+    	$(CC) $(CFLAGS) $(CPPFLAGS) $(DEFS) -c -nbuild\lib\foo {$< }
+
+`{$< }` hands all outdated sources of the directory to one compiler call;
+MAKE splits it when the command line gets too long. The lines
+`object: source headers` carry the dependencies. The empty `.SUFFIXES:` makes
+these rules win over the `.c.obj` rule of `builtins.mak`. An object named
+unlike its source, a path with a space or a rule with its own command keeps
+an explicit command.
+
 Under wine the output directories are made by the first rules of `all`,
 so build `all` (the default target) rather than a single object or
 library.

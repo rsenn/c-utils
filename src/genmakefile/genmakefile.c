@@ -9,6 +9,7 @@
 #include "project.h"
 #include "matrix.h"
 #include "xc8.h"
+#include "bmake.h"
 #include "compiler.h"
 #include "../../lib/byte.h"
 #include "../../lib/sig.h"
@@ -1964,16 +1965,22 @@ write_makefile_output(buffer* out, strlist* cmdline) {
 
   {
     strlist varnames;
+    stralloc branches;
 
+    stralloc_init(&branches);
+    bmake_variables(&branches);
     strlist_init(&varnames, '\0');
     map_keys_get(&vars, &varnames);
 
     output_all_vars(out, &vars, &varnames, build_tool);
+    buffer_putsa(out, &branches);
+    buffer_flush(out);
     strlist_free(&varnames);
+    stralloc_free(&branches);
   }
 
   output_switches(out, build_tool, &switches);
-  if(ilink_by_hand)
+  if(ilink_by_hand || bmake_branching())
     output_default(out, build_tool, "ILINK", "ilink32");
 
   output_deps(out, build_tool, &deps);
@@ -2012,6 +2019,8 @@ write_makefile_output(buffer* out, strlist* cmdline) {
           stralloc_weak(&rule->recipe, &commands.compile);
     }
   }
+
+  bmake_implicit_rules(out, pathsep_make);
 
   if(build_tool == TOOL_BATCH || build_tool == TOOL_SHELL) {
     if(build_tool == TOOL_BATCH)

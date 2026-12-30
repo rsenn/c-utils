@@ -29,6 +29,7 @@
 #ifndef _WIN32
 #endif
 #include "compiler.h"
+#include "bmake.h"
 
 static const char* compiler_types[] = {
     "8cc", "bcc",    "clang",  "digitalmars", "dmc",  "gcc", "gnu", "gp",   "icl", "lcc",   "llvm", "msvc",
@@ -1138,7 +1139,7 @@ resolve_toolchain(const char* argv0) {
   }
 
   if(tools.compiler)
-    if(!set_make_type() || !set_compiler_type(tools.compiler)) {
+    if(!set_make_type() || !bmake_compiler_type(tools.compiler)) {
       usage(argv0);
       return 2;
     }

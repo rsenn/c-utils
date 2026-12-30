@@ -1,4 +1,5 @@
 #include "genmakefile.h"
+#include "bmake.h"
 #include "../../lib/debug.h"
 #include "output.h"
 #include "xc8.h"
@@ -336,9 +337,11 @@ output_make_rule(buffer* b, target* rule, build_tool_t tool, const char quote[],
       rule_command(rule, &cmd, tool, quote, psa, sep, tools.make);
 
     stralloc_remove_all(&cmd, "\0", 1);
+    bmake_link_command(rule, &cmd, tool, quote, psa, sep);
 
     /* the terminator of an inline file has to start its line */
-    if(make_end_inline && make_end_inline[0] == '\r' && str_start(tools.make, "borland"))
+    if(make_end_inline && make_end_inline[0] == '\r' &&
+       (str_start(tools.make, "borland") || str_start(tools.make, "bmake")))
       stralloc_replaces(&cmd, "\n\t|", "\n|");
 
     if(!stralloc_starts(&cmd, newline)) {
