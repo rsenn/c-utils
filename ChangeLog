@@ -1,5 +1,8 @@
 2026-12-30:
 
+- added scripts/install-cc.sh: installs OrangeCC 6.0 and 7.20 and Digital Mars
+  C++ 8.28 and 8.57 into /opt/<package-name>, and Pelles C from an installer
+  you provide
 - added scripts/install-mssdk.sh: unpacks Platform SDK 2003, Windows SDK 7.1,
   .NET 2.0 SDK and Visual C++ 2005/2008 Express into /opt/<package-name>
   without running their installers

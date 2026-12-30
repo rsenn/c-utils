@@ -238,7 +238,9 @@ or leave brotli to bcc102.
   Put the file at ~/Downloads/mssdk-cache/dotnet20sdk.exe or try again later,
   then check the directory layout the script expects.
 
-- install-cc-script: write a script that installs
-  OrangeCC, Pelles C and Digital Mars C++, old and current versions, the same
-  way under /opt, one script for all three: scripts/install-cc.sh.
+- install-cc-pellesc: scripts/install-cc.sh has never unpacked a real Pelles C
+  installer. pellesc.de is IPv6 only and unreachable from here and the old
+  mirror on smorgasbordet.com serves an error page. Put installers at
+  ~/Downloads/mssdk-cache/pellesc-old.exe and pellesc-new.exe, then check the
+  directory the script looks for and name the versions.
 
