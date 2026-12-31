@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF11 binlist: doubled colon and a test script
     BF2a symbols: API and ELF reader
     BF2b binlist prints symbols
     BF3a COFF objects: recognize them
@@ -300,11 +299,4 @@ or leave brotli to bcc102.
     BF9b Mach-O imports, exports, needed
 
   Left out for now: archives, fat Mach-O, relocations, debug information.
-
-- binlist-test: binlist has no automated test. Its output was only checked by
-  hand with grep while it was written. The library tests cover the section
-  readers but not the line format or the options.
-
-  A test should run the tool on a small object file and an executable and
-  compare the lines it prints.
 

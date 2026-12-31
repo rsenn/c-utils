@@ -1,0 +1,61 @@
+#!/bin/sh
+# Tests binlist on a small object file.
+# Usage: test_binlist.sh /path/to/binlist
+
+BIN=$1
+[ -x "$BIN" ] || { echo "binlist not found: $BIN" >&2; exit 2; }
+CC=${CC:-gcc}
+
+T=$(mktemp -d "${TMPDIR:?set TMPDIR}/binlist.XXXXXX") || exit 2
+trap 'rm -rf "$T"' EXIT
+
+cat > "$T/t.c" <<'EOF'
+int gvar = 1; static int svar;
+extern void ext(void);
+int fn(void) { return gvar + svar; }
+void g(void) { ext(); }
+int main(void) { return fn(); }
+EOF
+
+cat > "$T/e.c" <<'EOF'
+void ext(void) {}
+EOF
+
+$CC -c -o "$T/t.o" "$T/t.c" || exit 2
+
+failures=0
+
+check() {
+  exp=$1; shift
+  args=
+  while [ $# -gt 1 ]; do args="$args $1"; shift; done
+  file=$1
+  if "$BIN" $args "$file" 2>/dev/null | grep -Eq "$exp"; then
+    echo "ok: grep $exp in binlist $args $file"
+  else
+    echo "FAIL: no line matching $exp in binlist $args $file" >&2
+    failures=$((failures + 1))
+  fi
+}
+
+check '^H ELF 64$' -h "$T/t.o"
+check '^S [0-9a-f]{16} [0-9a-f]{16} [0-9a-f]{16} r-x- \.text$' -s "$T/t.o"
+
+if [ "$($BIN -h "$T/t.o" 2>/dev/null | wc -l | tr -d ' ')" = 1 ]; then
+  echo "ok: binlist -h prints one line"
+else
+  echo "FAIL: binlist -h did not print exactly one line" >&2
+  failures=$((failures + 1))
+fi
+
+err=$("$BIN" "$T/no-such" 2>&1 >/dev/null)
+status=$?
+if [ $status = 1 ] && ! printf '%s\n' "$err" | grep -q ': : '; then
+  echo "ok: missing file gives status 1 without a doubled colon"
+else
+  echo "FAIL: missing file: status $status, stderr $err" >&2
+  failures=$((failures + 1))
+fi
+
+[ $failures = 0 ] || exit 1
+exit 0

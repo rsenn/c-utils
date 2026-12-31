@@ -86,11 +86,6 @@
   makes these loads misaligned, which UBSan reports and which can fault on
   targets with strict alignment.
 
-- binlist-double-colon: `list_file` in `src/binfmt/binlist.c` calls
-  `errmsg_warnsys(filename, ": ", 0)`, but `errmsg_warnsys` adds the separator
-  itself, so an unreadable file prints `binlist: x: : No such file or
-  directory`. Drop the `": "` argument.
-
 - omf-pubdef-next: `omf_record_next` in `lib/omf/omf_record_next.c` skips a
   checksum byte after every entry of a `PUBDEF` record. Entries have no
   checksum between them, so a record with several public names is read wrong

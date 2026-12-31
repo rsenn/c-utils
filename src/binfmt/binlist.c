@@ -43,7 +43,7 @@ list_file(const char* filename) {
   binfmt_section sec;
 
   if(binfmt_open(&bf, filename)) {
-    errmsg_warnsys(filename, ": ", 0);
+    errmsg_warnsys(filename, 0);
     return 1;
   }
 
