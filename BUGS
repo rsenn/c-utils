@@ -75,3 +75,9 @@
   such as `..\build\...` which are wrong seen from the makefile. With `-O` the
   libraries are still built next to the makefile. Running `genmakefile` inside
   the build directory with `-o Makefile` works.
+
+- binfmt-macho-unchecked: `binfmt_open()` accepts any file of 32 bytes or more
+  that starts with a Mach-O magic number as an intact image. There is no
+  check like `elf_check()` or `pe_check()`, although `lib/binfmt.h` says that
+  a damaged image returns -1.
+
