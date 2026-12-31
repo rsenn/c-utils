@@ -1,0 +1,23 @@
+.TH MACHO_CHECK 3
+.SH NAME
+macho_check \- check a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "const char* macho_check(const void* " base ", size_t " size ");"
+.SH DESCRIPTION
+.BR macho_check ()
+checks that the
+.I size
+bytes at
+.I base
+hold a consistent Mach-O image in the byte order of the host, a fat file and a
+file of the other byte order refused. It checks the header, every load
+command, the section tables of
+.BR LC_SEGMENT " and " LC_SEGMENT_64 ,
+the data of non zerofill sections, the symbol table, the string table, every
+symbol name and every dylib name.
+.SH RETURN VALUE
+0 when the image is consistent, else a text that says what is wrong.
+.SH SEE ALSO
+macho_bits(3), macho_next_command(3), macho_get_section(3), macho_get_symbol(3)

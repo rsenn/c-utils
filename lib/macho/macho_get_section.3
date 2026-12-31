@@ -1,0 +1,22 @@
+.TH MACHO_GET_SECTION 3
+.SH NAME
+macho_get_section \- read a section of a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "int macho_get_section(const void* " base ", size_t " index ", macho_section_rec* " out ");"
+.SH DESCRIPTION
+.BR macho_get_section ()
+fills
+.I out
+with the section at
+.I index
+of a Mach-O image. The names point into the image, their length is at most
+16.
+.I initprot
+is the initial protection of the segment the section is in. The image must
+have passed macho_check().
+.SH RETURN VALUE
+1 for a section, 0 past the last.
+.SH SEE ALSO
+macho_section_count(3), macho_check(3)

@@ -59,7 +59,7 @@ main(int argc, char** argv) {
       for(j = 0; j < segment->nsects; j++) {
         section_index++;
 
-        if(!str_diffn(segment->segname, "__TEXT", sizeof(segment->segname)) &&
+        if(!str_diffn(section[j].segname, "__TEXT", sizeof(section[j].segname)) &&
            !str_diffn(section[j].sectname, "__text", sizeof(section[j].sectname)))
           text_section_index = section_index;
       }

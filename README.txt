@@ -26,7 +26,7 @@ c-utils -- where this code comes from
 
   c-utils, this repository.  It started from a libowfat tree and grew along
   three lines: more modules in the same style (hmap, set, cb/cbmap, json,
-  xml, http, sse, cpp, elf/pe/coff/omf/ihex readers, ...), ports to places
+  xml, http, sse, cpp, elf/pe/coff/omf/macho/ihex readers, ...), ports to places
   libowfat does not go (Windows native and Borland/MSVC/MinGW toolchains,
   Android, dietlibc/musl static builds, Mach-O), and a set of command line
   tools built on them.  The conventions are unchanged:

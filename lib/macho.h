@@ -59,8 +59,12 @@
 #define MACHO_LC_SUB_LIBRARY 0x15
 #define MACHO_LC_TWOLEVEL_HINTS 0x16
 #define MACHO_LC_PREBIND_CKSUM 0x17
+#define MACHO_LC_SEGMENT_64 0x19
 
 #define MACHO_LC_LOAD_WEAK_DYLIB (0x18 | MACHO_LC_REQ_DYLD)
+#define MACHO_LC_REEXPORT_DYLIB (0x1f | MACHO_LC_REQ_DYLD)
+#define MACHO_LC_LAZY_LOAD_WEAK_DYLIB 0x20
+#define MACHO_LC_UPWARD_DYLIB (0x23 | MACHO_LC_REQ_DYLD)
 
 #define MACHO_SG_HIGHVM 0x1
 #define MACHO_SG_FVMLIB 0x2
@@ -84,6 +88,7 @@
 #define MACHO_S_MOD_TERM_FUNC_POINTERS 0xa
 #define MACHO_S_COALESCED 0xb
 #define MACHO_S_GB_ZEROFILL 0xc
+#define MACHO_S_THREAD_LOCAL_ZEROFILL 0x12
 #define MACHO_S_INTERPOSING 0xd
 
 #define MACHO_SECTION_ATTRIBUTES_USR 0xff000000
@@ -545,8 +550,16 @@ typedef struct macho_nlist {
   uint8 n_type;
   uint8 n_sect;
   uint16 n_desc;
-  uint64 n_value;
+  uint32 n_value;
 } macho_nlist;
+
+typedef struct macho_nlist_64 {
+  uint32 n_strx;
+  uint8 n_type;
+  uint8 n_sect;
+  uint16 n_desc;
+  uint64 n_value;
+} macho_nlist_64;
 
 /*
 ** The n_type field really contains four fields:
@@ -564,5 +577,60 @@ typedef struct macho_nlist {
 #define MACHO_N_SECT 0xe /* defined in section number n_sect */
 #define MACHO_N_PBUD 0xc /* prebound undefined (defined in a dylib) */
 #define MACHO_N_INDR 0xa /* indirect */
+
+/* a section from macho_get_section(), the names point into the image */
+typedef struct {
+  const char* sectname;
+  size_t sectnamelen;
+  const char* segname;
+  size_t segnamelen;
+  uint64 addr;
+  uint64 size;
+  uint64 offset;
+  uint32 flags;
+  uint32 initprot;
+} macho_section_rec;
+
+/* a symbol from macho_get_symbol(), the name points into the image */
+typedef struct {
+  const char* name;
+  size_t namelen;
+  uint8 type;
+  uint8 sect;
+  uint16 desc;
+  uint64 value;
+} macho_symbol_rec;
+
+/* 0 when base and size hold a consistent Mach-O image in the byte order of
+   the host, else a text that says what is wrong */
+const char* macho_check(const void* base, size_t size);
+
+/* 32 or 64 for a Mach-O image, 0 for anything else */
+int macho_bits(const void* base);
+
+/* the bytes before the first load command, 0 for no Mach-O */
+size_t macho_header_size(const void* base);
+
+/* the load command at cmd (0 for the first), 0 at the end */
+const macho_load_command* macho_next_command(const void* base, size_t cmd);
+
+/* the first load command of type, 0 when there is none */
+const macho_load_command* macho_find_command(const void* base, uint32 type);
+
+/* the number of sections in all the segment commands */
+size_t macho_section_count(const void* base);
+
+/* fills out with the section at index, 1, 0 past the last */
+int macho_get_section(const void* base, size_t index, macho_section_rec* out);
+
+/* the number of symbols in the symbol table, 0 when there is none */
+size_t macho_symbol_count(const void* base);
+
+/* fills out with the symbol at index, 1, 0 past the last */
+int macho_get_symbol(const void* base, size_t index, macho_symbol_rec* out);
+
+/* the name of the dylib referenced by ordinal (1 first), 0 when there is
+   none */
+const char* macho_dylib_name(const void* base, uint32 ordinal);
 
 #endif

@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF10 Mach-O module in lib/macho
     BF11 binlist: doubled colon and a test script
     BF2a symbols: API and ELF reader
     BF2b binlist prints symbols

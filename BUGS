@@ -91,14 +91,6 @@
   itself, so an unreadable file prints `binlist: x: : No such file or
   directory`. Drop the `": "` argument.
 
-- macho-nlist-32: `macho_nlist` in `lib/macho.h` has a 64-bit `n_value`, so it is
-  16 bytes. A 32-bit symbol table entry is 12, so `macho32list` reads every
-  symbol after the first at the wrong offset.
-
-- macho32list-object-segname: `src/binfmt/macho32list.c` looks for the `__text`
-  section in a segment named `__TEXT`. An object file has one unnamed segment,
-  so it prints no symbols for a `.o`. Compare the `segname` of the section.
-
 - omf-pubdef-next: `omf_record_next` in `lib/omf/omf_record_next.c` skips a
   checksum byte after every entry of a `PUBDEF` record. Entries have no
   checksum between them, so a record with several public names is read wrong

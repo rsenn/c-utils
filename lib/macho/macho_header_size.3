@@ -1,0 +1,16 @@
+.TH MACHO_HEADER_SIZE 3
+.SH NAME
+macho_header_size \- the size of the Mach-O header
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "size_t macho_header_size(const void* " base ");"
+.SH DESCRIPTION
+.BR macho_header_size ()
+gives the number of bytes before the first load command of a Mach-O image.
+.SH RETURN VALUE
+The number of bytes, 0 when
+.I base
+is no Mach-O.
+.SH SEE ALSO
+macho_bits(3), macho_next_command(3)

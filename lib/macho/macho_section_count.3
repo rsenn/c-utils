@@ -1,0 +1,16 @@
+.TH MACHO_SECTION_COUNT 3
+.SH NAME
+macho_section_count \- the number of sections of a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "size_t macho_section_count(const void* " base ");"
+.SH DESCRIPTION
+.BR macho_section_count ()
+gives the number of sections in all the
+.BR LC_SEGMENT " and " LC_SEGMENT_64
+load commands of a Mach-O image. The image must have passed macho_check().
+.SH RETURN VALUE
+The number of sections, 0 for no Mach-O.
+.SH SEE ALSO
+macho_get_section(3), macho_check(3)

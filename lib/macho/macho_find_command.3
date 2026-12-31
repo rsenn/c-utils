@@ -1,0 +1,17 @@
+.TH MACHO_FIND_COMMAND 3
+.SH NAME
+macho_find_command \- find a load command of a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "const macho_load_command* macho_find_command(const void* " base ", uint32 " type ");"
+.SH DESCRIPTION
+.BR macho_find_command ()
+gives the first load command of
+.I type
+of a Mach-O image. The image must have passed macho_check().
+.SH RETURN VALUE
+The load command, 0 when there is none of
+.IR type .
+.SH SEE ALSO
+macho_next_command(3), macho_check(3)

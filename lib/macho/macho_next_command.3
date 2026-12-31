@@ -1,0 +1,16 @@
+.TH MACHO_NEXT_COMMAND 3
+.SH NAME
+macho_next_command \- walk the load commands of a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "const macho_load_command* macho_next_command(const void* " base ", size_t " cmd ");"
+.SH DESCRIPTION
+.BR macho_next_command ()
+gives the load command at
+.IR cmd ,
+start with 0. The image must have passed macho_check().
+.SH RETURN VALUE
+The load command, 0 at the end.
+.SH SEE ALSO
+macho_check(3), macho_find_command(3)

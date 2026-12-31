@@ -72,6 +72,7 @@ TESTS(cdb);
 TESTS(hmap);
 TESTS(pe);
 TESTS(elf);
+TESTS(macho);
 TESTS(cb);
 TESTS(slist);
 TESTS(range);
@@ -162,6 +163,7 @@ START() {
   EXEC(hmap);
   EXEC(pe);
   EXEC(elf);
+  EXEC(macho);
   EXEC(cb);
   EXEC(slist);
   EXEC(range);

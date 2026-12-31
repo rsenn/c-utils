@@ -1,0 +1,22 @@
+.TH MACHO_DYLIB_NAME 3
+.SH NAME
+macho_dylib_name \- the name of a dylib a Mach-O image references
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "const char* macho_dylib_name(const void* " base ", uint32 " ordinal ");"
+.SH DESCRIPTION
+.BR macho_dylib_name ()
+gives the name, in the string table of a Mach-O image, of the dylib referenced
+by
+.IR ordinal ,
+1 first, in the order of the
+.BR LC_LOAD_DYLIB ,
+.BR LC_LOAD_WEAK_DYLIB ,
+.BR LC_REEXPORT_DYLIB ,
+.BR LC_LAZY_LOAD_WEAK_DYLIB " and " LC_UPWARD_DYLIB
+load commands. The image must have passed macho_check().
+.SH RETURN VALUE
+The name, 0 when there is no such dylib.
+.SH SEE ALSO
+macho_check(3), macho_next_command(3)

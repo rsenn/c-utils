@@ -1,0 +1,15 @@
+.TH MACHO_BITS 3
+.SH NAME
+macho_bits \- the width of a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "int macho_bits(const void* " base ");"
+.SH DESCRIPTION
+.BR macho_bits ()
+tells the width of a Mach-O image in the byte order of the host.
+.SH RETURN VALUE
+32 or 64 for a Mach-O image, 0 for anything else, a fat file and a file of
+the other byte order included.
+.SH SEE ALSO
+macho_check(3), macho_header_size(3)

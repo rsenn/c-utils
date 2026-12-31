@@ -1,0 +1,15 @@
+.TH MACHO_SYMBOL_COUNT 3
+.SH NAME
+macho_symbol_count \- the number of symbols of a Mach-O image
+.SH SYNOPSIS
+.B #include <macho.h>
+.P
+.BI "size_t macho_symbol_count(const void* " base ");"
+.SH DESCRIPTION
+.BR macho_symbol_count ()
+gives the number of entries of the symbol table of a Mach-O image. The image
+must have passed macho_check().
+.SH RETURN VALUE
+The number of symbols, 0 when there is no symbol table.
+.SH SEE ALSO
+macho_get_symbol(3), macho_check(3)
