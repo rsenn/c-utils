@@ -4,6 +4,8 @@
   returns one and lost its `result_len` argument, and the name and path
   members of `binfmt_section`, `binfmt_symbol`, `macho_section_rec`,
   `macho_symbol_rec` and `pathmap_rule` are views
+- build: fixed the MinGW link of `mediathek-list` against a static libcrypto
+  on 32-bit targets, where `stat32` was missing
 - build: fixed the three MinGW errors, `redir` is built on Unix only, the
   test runner skips the excluded `iob` test and `mediathek-list` links a
   libcrypto.a that calls `stat64i32`
