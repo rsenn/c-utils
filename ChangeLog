@@ -1,5 +1,8 @@
 2026-12-31:
 
+- added the binlist tool, which prints one `H` line with the format and width
+  of an image and one `S` line per section for ELF and PE files; other
+  formats print only the `H` line
 - binfmt: added `binfmt_next_section()`, which lists the sections of ELF and
   PE images with one record type, and `binfmt_init()`, `binfmt_init_elf()`,
   `binfmt_init_pe()` for images already in memory

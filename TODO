@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF1 binlist tool with header and sections
     BF2 symbols, ELF
     BF3 COFF objects
     BF4 symbols, COFF and PE
