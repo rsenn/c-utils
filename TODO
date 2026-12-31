@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF3b COFF sections
     BF4a COFF symbol reader
     BF4b PE symbols
     BF5a needed libraries, ELF

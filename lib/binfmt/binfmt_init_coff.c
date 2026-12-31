@@ -1,4 +1,4 @@
-#include "../binfmt.h"
+#include "../binfmt_internal.h"
 #include "../coff.h"
 #include "../byte.h"
 #include "../uint16.h"
@@ -54,7 +54,7 @@ binfmt_init_coff(binfmt_file* bf, const void* base, size_t size) {
   bf->type = COFF;
   bf->bits = (machine == COFF_FILE_MACHINE_AMD64 || machine == COFF_FILE_MACHINE_ARM64)
                ? B64 : B32;
-  bf->next_section = 0;
+  bf->next_section = binfmt_coff_section;
   bf->next_symbol = 0;
   return 0;
 }

@@ -68,6 +68,11 @@ if command -v $MCC >/dev/null; then
   head -c 30 "$T/m.o" > "$T/cut.o"
 
   check '^H COFF 64$' -h "$T/m.o"
+  check '^S [0-9a-f]{16} [0-9a-f]{16} [0-9a-f]{16} r-x- \.text$' -s "$T/m.o"
+  check '^S [0-9a-f]{16} [0-9a-f]{16} [0-9a-f]{16} rw-b \.bss$' -s "$T/m.o"
+
+  $MCC -g "$T/t.c" "$T/e.c" -o "$T/t.exe" || exit 2
+  check ' \.debug_info$' -s "$T/t.exe"
 
   if "$BIN" "$T/cut.o" 2>/dev/null; then
     echo "FAIL: binlist accepted a 30-byte COFF image" >&2
