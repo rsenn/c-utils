@@ -99,3 +99,9 @@
   section in a segment named `__TEXT`. An object file has one unnamed segment,
   so it prints no symbols for a `.o`. Compare the `segname` of the section.
 
+- omf-pubdef-next: `omf_record_next` in `lib/omf/omf_record_next.c` skips a
+  checksum byte after every entry of a `PUBDEF` record. Entries have no
+  checksum between them, so a record with several public names is read wrong
+  from the second name on. `omf_check` parses the entries itself and is not
+  affected.
+

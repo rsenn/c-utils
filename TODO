@@ -279,15 +279,26 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF2 symbols, ELF
-    BF3 COFF objects
-    BF4 symbols, COFF and PE
-    BF5 imports and needed libraries, ELF and PE
-    BF6 exports, ELF and PE
-    BF7 OMF objects
-    BF10 Mach-O module in lib/macho, before BF8
-    BF8 Mach-O check and sections
-    BF9 Mach-O symbols, imports, exports, needed
+    BF10 Mach-O module in lib/macho
+    BF11 binlist: doubled colon and a test script
+    BF2a symbols: API and ELF reader
+    BF2b binlist prints symbols
+    BF3a COFF objects: recognize them
+    BF3b COFF sections
+    BF4a COFF symbol reader
+    BF4b PE symbols
+    BF5a needed libraries, ELF
+    BF5b imports, ELF
+    BF5c imports and needed libraries, PE
+    BF6a exports, ELF
+    BF6b exports, PE
+    BF7a omf_record_next walks PUBDEF records wrongly
+    BF7b OMF objects and sections
+    BF7c OMF symbols
+    BF8a Mach-O check instead of magic
+    BF8b Mach-O sections
+    BF9a Mach-O symbols
+    BF9b Mach-O imports, exports, needed
 
   Left out for now: archives, fat Mach-O, relocations, debug information.
 
