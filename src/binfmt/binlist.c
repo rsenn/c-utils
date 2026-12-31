@@ -32,6 +32,7 @@ type_name(binfmt_type t) {
     case ELF: return "ELF";
     case PE: return "PE";
     case MACH_O: return "MACHO";
+    case COFF: return "COFF";
   }
 
   return "?";

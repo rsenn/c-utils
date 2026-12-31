@@ -1037,7 +1037,7 @@ program(exe-wrap ini hashmap process errmsg env buffer path strarray
 program(ar-wrap path process errmsg env buffer strarray strlist stralloc
         fmt alloc)
 program(cofflist coff unix errmsg stralloc buffer mmap)
-program(binlist binfmt elf pe buffer errmsg fmt str unix mmap byte)
+program(binlist binfmt elf pe coff buffer errmsg fmt str unix mmap byte)
 program(msys-shell unix errmsg env buffer path strarray strlist stralloc)
 set(tcping_SOURCES src/dnsutils/address.c)
 program(tcping textcode hmap unix dns case io array socket ndelay errmsg taia

@@ -1,0 +1,31 @@
+.TH BINFMT_INIT_COFF 3
+.SH NAME
+binfmt_init_coff \- check that an image is a COFF object
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_init_coff(binfmt_file* " bf ", const void* " base ", size_t " size ");"
+.SH DESCRIPTION
+.BR binfmt_init_coff ()
+fills
+.I bf
+from a COFF object in
+.I base
+when
+.I size
+holds the file header, the machine type is I386, ARMNT, AMD64 or ARM64,
+.BR coff_check ()
+accepts the image, and every section's raw data except the BSS sections
+lies inside the file.
+.I bits
+is B64 for AMD64 and ARM64 objects.
+.I next_section
+and
+.I next_symbol
+are left 0.
+.SH RETURN VALUE
+0 on success, \-1 with
+.I errno
+EINVAL otherwise.
+.SH SEE ALSO
+coff_check(3), binfmt_init(3), binfmt_next_section(3)

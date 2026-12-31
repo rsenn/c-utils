@@ -1,5 +1,10 @@
 2026-12-31:
 
+- binlist: added the COFF recognition to `binfmt_init()` through
+  `binfmt_init_coff()`, which accepts I386, ARMNT, AMD64 and ARM64 objects
+  whose section tables and raw data lie inside the file; binlist now prints
+  an `H COFF 32/64` header line for them
+
 - binlist: added the `-y` / `--symbols` option, which prints one `Y` line per
   symbol with its value, a letter naming its kind and section and its name
 - macho: added `macho` module in `lib/macho/` with image consistency checking,

@@ -23,6 +23,8 @@ EOF
 
 $CC -c -o "$T/t.o" "$T/t.c" || exit 2
 
+MCC=${MCC:-x86_64-w64-mingw32-gcc}
+
 failures=0
 
 check() {
@@ -59,6 +61,20 @@ if [ $status = 1 ] && ! printf '%s\n' "$err" | grep -q ': : '; then
 else
   echo "FAIL: missing file: status $status, stderr $err" >&2
   failures=$((failures + 1))
+fi
+
+if command -v $MCC >/dev/null; then
+  $MCC -c "$T/t.c" -o "$T/m.o" || exit 2
+  head -c 30 "$T/m.o" > "$T/cut.o"
+
+  check '^H COFF 64$' -h "$T/m.o"
+
+  if "$BIN" "$T/cut.o" 2>/dev/null; then
+    echo "FAIL: binlist accepted a 30-byte COFF image" >&2
+    failures=$((failures + 1))
+  else
+    echo "ok: truncated COFF image is rejected"
+  fi
 fi
 
 [ $failures = 0 ] || exit 1
