@@ -270,3 +270,24 @@ or leave brotli to bcc102.
   The all_tests target does not link in build/x86_64-linux-gnu with
   BUILD_TESTS on, since /usr/local/lib/libbz2.a has the wrong format. A build
   configured with CMAKE_IGNORE_PREFIX_PATH set to /usr/local works.
+
+- binfmt-listing:
+  Make lib/binfmt a format-neutral API and write one listing tool, binlist,
+  that can replace what cofflist, elflist, pelist, omflist and macho32list each
+  do for one format. Sections of ELF and PE are done. The tasks run in this
+  order; their prompt files are in handoff/binfmt-listing, which git ignores.
+  Delete a line when its task is done.
+
+  Open tasks:
+    BF1 binlist tool with header and sections
+    BF2 symbols, ELF
+    BF3 COFF objects
+    BF4 symbols, COFF and PE
+    BF5 imports and needed libraries, ELF and PE
+    BF6 exports, ELF and PE
+    BF7 OMF objects
+    BF8 Mach-O check and sections
+    BF9 Mach-O symbols, imports, exports, needed
+
+  Left out for now: archives, fat Mach-O, relocations, debug information.
+
