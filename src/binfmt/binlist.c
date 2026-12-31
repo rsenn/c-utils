@@ -97,7 +97,7 @@ list_file(const char* filename) {
       buffer_putc(buffer_1, (sec.flags & BINFMT_X) ? 'x' : '-');
       buffer_putc(buffer_1, (sec.flags & BINFMT_BSS) ? 'b' : '-');
       buffer_putspace(buffer_1);
-      buffer_put(buffer_1, sec.name, sec.namelen);
+      buffer_put(buffer_1, sec.name.str, sec.name.len);
       buffer_putnlflush(buffer_1);
     }
   }
@@ -109,7 +109,7 @@ list_file(const char* filename) {
       buffer_putspace(buffer_1);
       buffer_putc(buffer_1, symbol_letter(&sym));
       buffer_putspace(buffer_1);
-      buffer_put(buffer_1, sym.name, sym.namelen);
+      buffer_put(buffer_1, sym.name.str, sym.name.len);
       buffer_putnlflush(buffer_1);
     }
   }

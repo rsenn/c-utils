@@ -247,13 +247,13 @@ TEST(test_http_recv_until_close) {
 
 /*
  * const char* http_method(http_req_t); size_t http_skip_header(const char*, size_t);
- * char* http_get_header(char* data, size_t n, const char* name, size_t* result_len);
+ * strview http_get_header(const char* data, size_t n, const char* name);
  */
 TEST(test_http_helpers) {
   static char head[] =
       "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nX-Other:   spaced value \r\ncontent-length: 5\r\n\r\nhello";
-  size_t n = 0, hl;
-  char* v;
+  size_t hl;
+  strview v;
 
   ASSERT_STR_EQUAL("GET", http_method(HTTP_GET));
   ASSERT_STR_EQUAL("POST", http_method(HTTP_POST));
@@ -266,19 +266,19 @@ TEST(test_http_helpers) {
   ASSERT_EQ(sizeof(head) - 1 - 5, hl);                     /* the body is "hello" */
   ASSERT_EQ(5, http_skip_header("a\r\n\r\nhello", 3) + 2); /* no end of header: all of it */
 
-  v = http_get_header(head, hl, "Content-Type", &n);
-  ASSERT_EQ(1, v != NULL);
-  ASSERT_EQ(10, n);
-  ASSERT_EQ(0, byte_diff(v, 10, "text/plain"));
-  v = http_get_header(head, hl, "x-other", &n); /* case does not matter, blanks are skipped */
-  ASSERT_EQ(1, v != NULL);
-  ASSERT_EQ(0, byte_diff(v, 12, "spaced value"));
-  v = http_get_header(head, hl, "Content-Length", &n);
-  ASSERT_EQ(1, v != NULL);
-  ASSERT_EQ(1, n);
-  ASSERT_EQ('5', v[0]);
-  ASSERT_EQ(NULL, http_get_header(head, hl, "Missing", &n));
-  ASSERT_EQ(NULL, http_get_header(head, hl, "Content", &n)); /* a prefix is not the name */
+  v = http_get_header(head, hl, "Content-Type");
+  ASSERT_EQ(1, v.str != NULL);
+  ASSERT_EQ(10, v.len);
+  ASSERT_EQ(0, byte_diff(v.str, 10, "text/plain"));
+  v = http_get_header(head, hl, "x-other"); /* case does not matter, blanks are skipped */
+  ASSERT_EQ(1, v.str != NULL);
+  ASSERT_EQ(0, byte_diff(v.str, 12, "spaced value"));
+  v = http_get_header(head, hl, "Content-Length");
+  ASSERT_EQ(1, v.str != NULL);
+  ASSERT_EQ(1, v.len);
+  ASSERT_EQ('5', v.str[0]);
+  ASSERT_EQ(NULL, http_get_header(head, hl, "Missing").str);
+  ASSERT_EQ(NULL, http_get_header(head, hl, "Content").str); /* a prefix is not the name */
 }
 
 /*
@@ -376,8 +376,7 @@ TEST(test_http_get_loopback) {
   char url[64];
   int pid = 0, i, st;
   unsigned short port = serve_once(reply, sizeof(reply) - 1, &pid, NULL);
-  size_t n = 0;
-  char* v;
+  strview v;
 
   ASSERT_EQ(1, port != 0);
   url[0] = '\0';
@@ -408,9 +407,9 @@ TEST(test_http_get_loopback) {
   ASSERT_EQ(200, h.response->code);
   /* only the headers are collected, the body stays for the reader */
   ASSERT_EQ(h.response->headers_len, h.response->data.len);
-  v = http_get_header(h.response->data.s, h.response->headers_len, "Content-Type", &n);
-  ASSERT_EQ(1, v != NULL);
-  ASSERT_EQ(0, byte_diff(v, 10, "text/plain"));
+  v = http_get_header(h.response->data.s, h.response->headers_len, "Content-Type");
+  ASSERT_EQ(1, v.str != NULL);
+  ASSERT_EQ(0, byte_diff(v.str, 10, "text/plain"));
   {
     char body[16];
     size_t got = 0;

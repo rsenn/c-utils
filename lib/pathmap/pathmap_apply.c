@@ -13,7 +13,7 @@ pathmap_apply(const pathmap* m, const char* p, size_t n, stralloc* out) {
     if((used = pathmap_match(&r[i], p, n)) == (size_t)-1)
       continue;
 
-    if(!stralloc_catb(out, r[i].to, r[i].tlen))
+    if(!stralloc_catb(out, r[i].to.str, r[i].to.len))
       return -1;
 
     if(r[i].root)

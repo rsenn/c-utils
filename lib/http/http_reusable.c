@@ -15,8 +15,7 @@
 int
 http_reusable(http* h) {
   http_response* r = h->response;
-  const char* v;
-  size_t n = 0;
+  strview v;
   char c;
 
   if(!h->keepalive || h->sock == -1 || !h->connected || r == NULL || r->status != HTTP_STATUS_FINISH)
@@ -25,9 +24,9 @@ http_reusable(http* h) {
   if(r->headers_len < 8 || byte_diff(r->data.s, 8, "HTTP/1.1"))
     return 0;
 
-  v = http_get_header(r->data.s, r->headers_len, "Connection", &n);
+  v = http_get_header(r->data.s, r->headers_len, "Connection");
 
-  if(v && n >= 5 && !case_diffb(v, 5, "close"))
+  if(v.len >= 5 && !case_diffb(v.str, 5, "close"))
     return 0;
 
   if(buffer_LEN(&h->q.in))

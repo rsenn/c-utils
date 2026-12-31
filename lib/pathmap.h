@@ -3,6 +3,7 @@
 
 #include "array.h"
 #include "stralloc.h"
+#include "strview.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,10 +15,8 @@ extern "C" {
  * matching rule wins, a path no rule matches stays as it is. The rule
  * strings are not copied: the caller keeps them alive. */
 typedef struct pathmap_rule {
-  const char* from;
-  size_t flen;
-  const char* to;
-  size_t tlen;
+  strview from;
+  strview to;
   unsigned root : 1;
 } pathmap_rule;
 

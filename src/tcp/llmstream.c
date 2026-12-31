@@ -117,11 +117,10 @@ on_line(jsonval* v, void* user) {
 /* picks SSE or NDJSON from the Content-Type of the answer, once */
 static void
 pick_format(llm_stream* s) {
-  size_t n = 0;
   http_response* r = s->h.response;
-  const char* type = http_get_header(r->data.s, r->headers_len, "Content-Type", &n);
+  strview type = http_get_header(r->data.s, r->headers_len, "Content-Type");
 
-  if(s->force_ndjson || (type && byte_finds(type, n, "json") < n))
+  if(s->force_ndjson || (type.str && byte_finds(type.str, type.len, "json") < type.len))
     s->format = 2;
   else
     s->format = 1;

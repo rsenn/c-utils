@@ -9,6 +9,7 @@
 #include "typedefs.h"
 #include "uint8.h"
 #include "uint64.h"
+#include "strview.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,8 +22,7 @@ typedef enum { B32, B64 } binfmt_bits;
 typedef enum { BINFMT_X = 1, BINFMT_W = 2, BINFMT_R = 4, BINFMT_BSS = 8 } binfmt_flags;
 
 typedef struct {
-  const char* name; /* points into the image, not NUL terminated */
-  size_t namelen;
+  strview name;     /* points into the image, not NUL terminated */
   uint64 addr;      /* virtual address when loaded */
   uint64 size;      /* bytes in memory */
   uint64 offset;    /* position in the file */
@@ -34,7 +34,7 @@ typedef enum { BINFMT_GLOBAL = 1, BINFMT_WEAK = 2, BINFMT_UNDEF = 4,
                BINFMT_FUNC = 8, BINFMT_OBJECT = 16 } binfmt_symflags;
 
 typedef struct {
-  const char* name; size_t namelen;
+  strview name;
   uint64 value, size;
   unsigned flags;     /* binfmt_symflags */
   unsigned secflags;  /* binfmt_flags of its section, 0 if none */

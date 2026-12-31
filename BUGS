@@ -100,3 +100,8 @@
   `v && pos` before calling the scanner, then run `*pos += n` anyway, so a
   NULL `pos` crashes -- found by reading the code, no caller exists.
 
+- http-read-redirect-location: `http_read` in `lib/http/http_read.c` handles a 302
+  without a `Location` header by reading a NULL pointer, and a `Location`
+  without "://" makes `hlen` underflow, as `byte_finds` returns the length
+  when it finds nothing -- found by reading the code.
+

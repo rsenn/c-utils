@@ -23,10 +23,10 @@ macho_get_section(const void* base, size_t index, macho_section_rec* out) {
         if(n != index)
           continue;
 
-        out->sectname = section[j].sectname;
-        out->sectnamelen = byte_chr(section[j].sectname, 16, 0);
-        out->segname = section[j].segname;
-        out->segnamelen = byte_chr(section[j].segname, 16, 0);
+        out->sectname.str = section[j].sectname;
+        out->sectname.len = byte_chr(section[j].sectname, 16, 0);
+        out->segname.str = section[j].segname;
+        out->segname.len = byte_chr(section[j].segname, 16, 0);
         out->addr = section[j].addr;
         out->size = section[j].size;
         out->offset = section[j].offset;
@@ -42,10 +42,10 @@ macho_get_section(const void* base, size_t index, macho_section_rec* out) {
         if(n != index)
           continue;
 
-        out->sectname = section[j].sectname;
-        out->sectnamelen = byte_chr(section[j].sectname, 16, 0);
-        out->segname = section[j].segname;
-        out->segnamelen = byte_chr(section[j].segname, 16, 0);
+        out->sectname.str = section[j].sectname;
+        out->sectname.len = byte_chr(section[j].sectname, 16, 0);
+        out->segname.str = section[j].segname;
+        out->segname.len = byte_chr(section[j].segname, 16, 0);
         out->addr = section[j].addr;
         out->size = section[j].size;
         out->offset = section[j].offset;

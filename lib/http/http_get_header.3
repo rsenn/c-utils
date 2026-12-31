@@ -4,7 +4,7 @@ http_get_header \- find a header in the head of a response
 .SH SYNOPSIS
 .B #include <http.h>
 .P
-.BI "char* http_get_header(char* " data ", size_t " n ", const char* " name ", size_t* " result_len ");"
+.BI "strview http_get_header(const char* " data ", size_t " n ", const char* " name ");"
 .SH DESCRIPTION
 .BR http_get_header ()
 looks for the header
@@ -15,18 +15,21 @@ bytes at
 .IR data ,
 which hold the head of a response as
 .I response->data
-does. The first line, the status line, is skipped. It returns a pointer to the
-value, after the colon and the white space, and stores the length of the value (up to the CR or LF) in
-.I *result_len
-if that is not 0.
+does. The first line, the status line, is skipped.
 .SH RETURN VALUE
-A pointer into data, the value is not terminated; 0 if there is no such header.
+A view of the value, after the colon and the white space, up to the CR or LF.
+It points into
+.I data
+and is not terminated. Its
+.I str
+is 0 and its
+.I len
+is 0 if there is no such header.
 .SH EXAMPLE
 .nf
-size_t n;
-char* type = http_get_header(r->data.s, r->headers_len, "Content-Type", &n);
+strview type = http_get_header(r->data.s, r->headers_len, "Content-Type");
 
-if(type && byte_finds(type, n, "ndjson") < n)
+if(type.str && byte_finds(type.str, type.len, "ndjson") < type.len)
   ...
 .fi
 .SH SEE ALSO

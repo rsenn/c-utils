@@ -108,8 +108,8 @@ binfmt_elf_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
     if((uint64)name >= str_sz)
       continue;
 
-    s->name = (const char*)x + str_off + name;
-    s->namelen = str_len(s->name);
+    s->name.str = (const char*)x + str_off + name;
+    s->name.len = str_len(s->name.str);
     s->value = val;
     s->size = sz;
 

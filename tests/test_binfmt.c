@@ -88,11 +88,11 @@ TEST(test_binfmt_sections_elf) {
   while(binfmt_next_section(&bf, &i, &s) == 1) {
     ASSERT_GT(bf.filesize + 1, s.offset + s.filesize);
 
-    if(s.namelen == 5 && byte_equal(s.name, 5, ".text")) {
+    if(s.name.len == 5 && byte_equal(s.name.str, 5, ".text")) {
       ASSERT_EQ(BINFMT_R | BINFMT_X, s.flags);
       ASSERT_EQ(s.size, s.filesize);
       text = 1;
-    } else if(s.namelen == 4 && byte_equal(s.name, 4, ".bss")) {
+    } else if(s.name.len == 4 && byte_equal(s.name.str, 4, ".bss")) {
       ASSERT_EQ(BINFMT_R | BINFMT_W | BINFMT_BSS, s.flags);
       ASSERT_EQ(0, s.filesize);
       bss = 1;
@@ -117,7 +117,7 @@ TEST(test_binfmt_sections_pe) {
   ASSERT_EQ(B32, bf.bits);
 
   ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
-  ASSERT_EQ(5, s.namelen);
+  ASSERT_EQ(5, s.name.len);
   ASSERT_EQ(0x401000, s.addr);
   ASSERT_EQ(0x100, s.size);
   ASSERT_EQ(0x100, s.filesize);
@@ -130,8 +130,8 @@ TEST(test_binfmt_sections_pe) {
   ASSERT_EQ(BINFMT_R | BINFMT_W | BINFMT_BSS, s.flags);
 
   ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
-  ASSERT_EQ(11, s.namelen);
-  ASSERT_EQ(1, byte_equal(s.name, 11, ".debug_info"));
+  ASSERT_EQ(11, s.name.len);
+  ASSERT_EQ(1, byte_equal(s.name.str, 11, ".debug_info"));
 
   ASSERT_EQ(0, binfmt_next_section(&bf, &i, &s));
 
@@ -139,7 +139,7 @@ TEST(test_binfmt_sections_pe) {
   ((pe32_nt_headers*)(x + 64))->coff_header.pointer_to_symbol_table = 0xffffff00;
   i = 2;
   ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
-  ASSERT_EQ(2, s.namelen);
+  ASSERT_EQ(2, s.name.len);
 }
 
 TEST(test_binfmt_init) {
@@ -177,7 +177,7 @@ TEST(test_binfmt_symbols) {
   int found_name = 0;
   ASSERT_EQ(0, binfmt_open(&bf, "/proc/self/exe"));
   while(binfmt_next_symbol(&bf, &i, &sym) == 1) {
-    if(sym.namelen > 0 && sym.name)
+    if(sym.name.len > 0 && sym.name.str)
       found_name = 1;
   }
   ASSERT_EQ(1, found_name);

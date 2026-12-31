@@ -14,17 +14,17 @@ binfmt_coff_name(const binfmt_file* bf, const uint8* coffhdr, binfmt_section* s)
   uint64 pos;
   size_t max, len;
 
-  if(!(s->namelen > 1 && s->name[0] == '/'))
+  if(!(s->name.len > 1 && s->name.str[0] == '/'))
     return;
 
   if(uint32_get(&ch->pointer_to_symbol_table) == 0)
     return;
 
-  byte_copy(num, s->namelen - 1, s->name + 1);
-  num[s->namelen - 1] = '\0';
+  byte_copy(num, s->name.len - 1, s->name.str + 1);
+  num[s->name.len - 1] = '\0';
 
   /* the string table follows the symbols of 18 bytes each */
-  if(scan_ulong(num, &off) == s->namelen - 1) {
+  if(scan_ulong(num, &off) == s->name.len - 1) {
     pos = (uint64)uint32_get(&ch->pointer_to_symbol_table) +
           (uint64)uint32_get(&ch->number_of_symbols) * 18 + off;
 
@@ -33,8 +33,8 @@ binfmt_coff_name(const binfmt_file* bf, const uint8* coffhdr, binfmt_section* s)
       len = byte_chr((const char*)bf->baseaddr + pos, max, '\0');
 
       if(len < max) {
-        s->name = (const char*)bf->baseaddr + pos;
-        s->namelen = len;
+        s->name.str = (const char*)bf->baseaddr + pos;
+        s->name.len = len;
       }
     }
   }

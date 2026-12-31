@@ -7,6 +7,7 @@
 #define HTTP_H 1
 
 #include "uint16.h"
+#include "strview.h"
 #include "uint32.h"
 #include "uint64.h"
 #include "stralloc.h"
@@ -118,7 +119,7 @@ int buffer_chunked(buffer* b, buffer* other);
 /* b writes what is put into it to other as chunks, closing b ends them */
 int buffer_chunked_encode(buffer* b, buffer* other);
 
-char* http_get_header(char* data, size_t n, const char* name, size_t* result_len);
+strview http_get_header(const char* data, size_t n, const char* name);
 int http_get(http* h, const char* location);
 
 /* starts a request with any method, GET and POST are the same with the method fixed */

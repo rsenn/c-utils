@@ -5,6 +5,7 @@
 #include "uint16.h"
 #include "uint32.h"
 #include "uint64.h"
+#include "strview.h"
 
 #define MACHO_MH_OBJECT 0x1
 #define MACHO_MH_EXECUTE 0x2
@@ -580,10 +581,8 @@ typedef struct macho_nlist_64 {
 
 /* a section from macho_get_section(), the names point into the image */
 typedef struct {
-  const char* sectname;
-  size_t sectnamelen;
-  const char* segname;
-  size_t segnamelen;
+  strview sectname;
+  strview segname;
   uint64 addr;
   uint64 size;
   uint64 offset;
@@ -593,8 +592,7 @@ typedef struct {
 
 /* a symbol from macho_get_symbol(), the name points into the image */
 typedef struct {
-  const char* name;
-  size_t namelen;
+  strview name;
   uint8 type;
   uint8 sect;
   uint16 desc;

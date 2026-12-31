@@ -10,18 +10,18 @@ pathmap_match(const pathmap_rule* r, const char* p, size_t n) {
   if(!n || *p != '/')
     return (size_t)-1;
 
-  if(r->root && r->tlen && n >= r->tlen && byte_equal(p, r->tlen, r->to) &&
-     (n == r->tlen || p[r->tlen] == '/' || r->to[r->tlen - 1] == '/'))
+  if(r->root && r->to.len && n >= r->to.len && byte_equal(p, r->to.len, r->to.str) &&
+     (n == r->to.len || p[r->to.len] == '/' || r->to.str[r->to.len - 1] == '/'))
     return (size_t)-1;
 
-  if(!r->flen)
+  if(!r->from.len)
     return 0;
 
-  if(n < r->flen || !byte_equal(p, r->flen, r->from))
+  if(n < r->from.len || !byte_equal(p, r->from.len, r->from.str))
     return (size_t)-1;
 
-  if(n > r->flen && p[r->flen] != '/')
+  if(n > r->from.len && p[r->from.len] != '/')
     return (size_t)-1;
 
-  return r->flen;
+  return r->from.len;
 }

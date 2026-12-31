@@ -20,8 +20,8 @@ binfmt_coff_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   sh = coff_header_sections((const uint8*)x, NULL) + (*cursor)++;
   chars = uint32_get(&sh->characteristics);
 
-  s->name = sh->name;
-  s->namelen = byte_chr(sh->name, COFF_SECTION_NAME_SIZE, '\0');
+  s->name.str = sh->name;
+  s->name.len = byte_chr(sh->name, COFF_SECTION_NAME_SIZE, '\0');
   binfmt_coff_name(bf, x, s);
 
   s->addr = uint32_get(&sh->virtual_address);

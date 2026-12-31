@@ -4,10 +4,10 @@
 #include "../scan.h"
 #include "../str.h"
 
-char*
-http_get_header(char* data, size_t n, const char* name, size_t* result_len) {
+strview
+http_get_header(const char* data, size_t n, const char* name) {
   size_t len, p, namelen = str_len(name);
-  char* x;
+  const char* x;
 
   if((p = byte_chr(data, n, '\n')) < n)
     ++p;
@@ -26,10 +26,7 @@ http_get_header(char* data, size_t n, const char* name, size_t* result_len) {
       x += p;
       len -= p;
 
-      if(result_len)
-        *result_len = byte_chrs(x, len, "\r\n", 2);
-
-      return x;
+      return (strview){x, byte_chrs(x, len, "\r\n", 2)};
     }
 
     p = byte_chr(x, len, '\n');
@@ -42,5 +39,5 @@ http_get_header(char* data, size_t n, const char* name, size_t* result_len) {
     }
   }
 
-  return 0;
+  return (strview){0, 0};
 }

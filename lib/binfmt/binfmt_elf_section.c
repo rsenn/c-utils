@@ -57,8 +57,8 @@ binfmt_elf_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
     if(type == ELF_SHT_NULL)
       continue;
 
-    s->name = (const char*)x + stroff + name;
-    s->namelen = str_len(s->name);
+    s->name.str = (const char*)x + stroff + name;
+    s->name.len = str_len(s->name.str);
     s->filesize = type == ELF_SHT_NOBITS ? 0 : s->size;
     s->flags = type == ELF_SHT_NOBITS ? BINFMT_BSS : 0;
 

@@ -93,7 +93,10 @@ again:
 
   if(response->code == 302) {
     size_t pos = 0, hlen, end;
-    const char* location = http_get_header(response->data.s, response->headers_len, "Location", &hlen);
+    strview header = http_get_header(response->data.s, response->headers_len, "Location");
+    const char* location = header.str;
+
+    hlen = header.len;
     end = hlen;
 
     if((pos = byte_finds(location, hlen, "://"))) {

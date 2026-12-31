@@ -37,7 +37,7 @@ macho_get_symbol(const void* base, size_t index, macho_symbol_rec* out) {
     out->value = e->n_value;
   }
 
-  out->name = strings + strx;
-  out->namelen = str_len(strings + strx);
+  out->name.str = strings + strx;
+  out->name.len = str_len(strings + strx);
   return 1;
 }

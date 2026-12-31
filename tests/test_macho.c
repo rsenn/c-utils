@@ -301,10 +301,10 @@ TEST(test_macho_sections) {
 
   ASSERT_EQ(1, macho_section_count(x));
   ASSERT_EQ(1, macho_get_section(x, 0, &s));
-  ASSERT_EQ(6, s.sectnamelen);
-  ASSERT_EQ(0, str_diffn(s.sectname, "__text", 7));
-  ASSERT_EQ(6, s.segnamelen);
-  ASSERT_EQ(0, str_diffn(s.segname, "__TEXT", 7));
+  ASSERT_EQ(6, s.sectname.len);
+  ASSERT_EQ(0, str_diffn(s.sectname.str, "__text", 7));
+  ASSERT_EQ(6, s.segname.len);
+  ASSERT_EQ(0, str_diffn(s.segname.str, "__TEXT", 7));
   ASSERT_EQ(0x1000, s.addr);
   ASSERT_EQ(0x20, s.size);
   ASSERT_EQ(0x40, s.offset);
@@ -315,7 +315,7 @@ TEST(test_macho_sections) {
   /* a name of 16 bytes has no NUL */
   byte_copy(x + 28 + 56, 16, "__0123456789abcd");
   ASSERT_EQ(1, macho_get_section(x, 0, &s));
-  ASSERT_EQ(16, s.sectnamelen);
+  ASSERT_EQ(16, s.sectname.len);
 
   build_64(x);
   ASSERT_EQ(1, macho_section_count(x));
@@ -339,15 +339,15 @@ TEST(test_macho_symbols) {
   ASSERT_EQ(2, macho_symbol_count(x));
 
   ASSERT_EQ(1, macho_get_symbol(x, 0, &sym));
-  ASSERT_EQ(4, sym.namelen);
-  ASSERT_EQ(0, str_diffn(sym.name, "_ext", 5));
+  ASSERT_EQ(4, sym.name.len);
+  ASSERT_EQ(0, str_diffn(sym.name.str, "_ext", 5));
   ASSERT_EQ(MACHO_N_UNDF | MACHO_N_EXT, sym.type);
   ASSERT_EQ(0, sym.sect);
   ASSERT_EQ(0, sym.value);
 
   ASSERT_EQ(1, macho_get_symbol(x, 1, &sym));
-  ASSERT_EQ(3, sym.namelen);
-  ASSERT_EQ(0, str_diffn(sym.name, "_fn", 4));
+  ASSERT_EQ(3, sym.name.len);
+  ASSERT_EQ(0, str_diffn(sym.name.str, "_fn", 4));
   ASSERT_EQ(MACHO_N_SECT | MACHO_N_EXT, sym.type);
   ASSERT_EQ(1, sym.sect);
   ASSERT_EQ(0x1000, sym.value);
@@ -357,8 +357,8 @@ TEST(test_macho_symbols) {
   build_64(x);
   ASSERT_EQ(2, macho_symbol_count(x));
   ASSERT_EQ(1, macho_get_symbol(x, 1, &sym));
-  ASSERT_EQ(3, sym.namelen);
-  ASSERT_EQ(0, str_diffn(sym.name, "_fn", 4));
+  ASSERT_EQ(3, sym.name.len);
+  ASSERT_EQ(0, str_diffn(sym.name.str, "_fn", 4));
   ASSERT_EQ(MACHO_N_SECT | MACHO_N_EXT, sym.type);
   ASSERT_EQ(1, sym.sect);
   ASSERT_EQ(0x1000, sym.value);
