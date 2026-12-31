@@ -96,3 +96,7 @@
   the MinGW `all_tests.exe` under wine, the assertion at line 617 about
   `$STRALLOC_NOT_SET_X`. It stops the run, so the later tests are not run.
 
+- strview-scan-null: `strview_scan` and `strview_scann` in `lib/strview/` test
+  `v && pos` before calling the scanner, then run `*pos += n` anyway, so a
+  NULL `pos` crashes -- found by reading the code, no caller exists.
+
