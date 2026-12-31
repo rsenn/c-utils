@@ -1,5 +1,8 @@
 2027-01-01:
 
+- build: fixed the three MinGW errors, `redir` is built on Unix only, the
+  test runner skips the excluded `iob` test and `mediathek-list` links a
+  libcrypto.a that calls `stat64i32`
 - binlist: `-s` now lists the sections of COFF objects, with their
   addresses, sizes, file offsets and read, write, execute and BSS flags;
   long section names are looked up in the COFF string table, the same

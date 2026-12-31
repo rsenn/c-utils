@@ -77,6 +77,13 @@ if(USE_SSL AND NOT "${BUILD_SSL}" STREQUAL "ON")
       if(WIN32)
         # the static archives need the Windows system libraries
         list(APPEND TLS_LIBRARIES ws2_32 crypt32 bcrypt)
+        if(MINGW AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+          if(NOT TARGET stat64i32)
+            add_library(stat64i32 STATIC
+                        ${CMAKE_CURRENT_LIST_DIR}/stat64i32.c)
+          endif()
+          list(APPEND TLS_LIBRARIES stat64i32)
+        endif()
       endif(WIN32)
       set(TLS_LIBRARIES "${TLS_LIBRARIES}" CACHE STRING "TLS libraries" FORCE)
     endif(OPENSSL_CRYPTO_LIBRARY AND OPENSSL_SSL_LIBRARY)

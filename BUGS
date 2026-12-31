@@ -92,3 +92,7 @@
   from the second name on. `omf_check` parses the entries itself and is not
   affected.
 
+- stralloc-expand-mingw: `test_stralloc_expand` in `tests/test_stralloc.c` fails in
+  the MinGW `all_tests.exe` under wine, the assertion at line 617 about
+  `$STRALLOC_NOT_SET_X`. It stops the run, so the later tests are not run.
+

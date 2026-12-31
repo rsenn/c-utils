@@ -102,7 +102,9 @@ START() {
   EXEC(case);
   EXEC(errmsg);
   EXEC(fmt);
+#if !WINDOWS_NATIVE
   EXEC(iob);
+#endif
   EXEC(io);
   EXEC(iom);
   EXEC(str);
