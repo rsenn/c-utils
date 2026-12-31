@@ -285,6 +285,7 @@ or leave brotli to bcc102.
     BF5 imports and needed libraries, ELF and PE
     BF6 exports, ELF and PE
     BF7 OMF objects
+    BF10 Mach-O module in lib/macho, before BF8
     BF8 Mach-O check and sections
     BF9 Mach-O symbols, imports, exports, needed
 
