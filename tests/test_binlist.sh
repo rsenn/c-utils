@@ -40,6 +40,10 @@ check() {
 
 check '^H ELF 64$' -h "$T/t.o"
 check '^S [0-9a-f]{16} [0-9a-f]{16} [0-9a-f]{16} r-x- \.text$' -s "$T/t.o"
+check '^Y [0-9a-f]{16} T fn$' -y "$T/t.o"
+check ' U ext$' -y "$T/t.o"
+check ' b svar$' -y "$T/t.o"
+check ' D gvar$' -y "$T/t.o"
 
 if [ "$($BIN -h "$T/t.o" 2>/dev/null | wc -l | tr -d ' ')" = 1 ]; then
   echo "ok: binlist -h prints one line"

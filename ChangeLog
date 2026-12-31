@@ -1,5 +1,7 @@
 2026-12-31:
 
+- binlist: added the `-y` / `--symbols` option, which prints one `Y` line per
+  symbol with its value, a letter naming its kind and section and its name
 - macho: added `macho` module in `lib/macho/` with image consistency checking,
   32/64-bit detection, load command enumeration, section/symbol reading and
   dylib name lookup

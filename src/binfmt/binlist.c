@@ -7,7 +7,7 @@
 #include "../../lib/str.h"
 #include "../../lib/errmsg.h"
 
-static int show_header, show_sections;
+static int show_header, show_sections, show_symbols;
 
 void
 usage(char* av0) {
@@ -20,6 +20,7 @@ usage(char* av0) {
                        "\n",
                        "  -h, --header          Show the header line\n",
                        "  -s, --sections        Show the sections\n",
+                       "  -y, --symbols         Show the symbols\n",
                        "\n",
                        NULL);
   buffer_flush(buffer_1);
@@ -37,10 +38,38 @@ type_name(binfmt_type t) {
 }
 
 static int
+symbol_letter(const binfmt_symbol* sym) {
+  int c;
+
+  if(sym->flags & BINFMT_UNDEF)
+    return 'U';
+
+  if(sym->flags & BINFMT_WEAK)
+    return 'W';
+
+  if(sym->secflags & BINFMT_X)
+    c = 'T';
+  else if(sym->secflags & BINFMT_BSS)
+    c = 'B';
+  else if(sym->secflags & BINFMT_W)
+    c = 'D';
+  else if(sym->secflags & BINFMT_R)
+    c = 'R';
+  else
+    c = '?';
+
+  if(!(sym->flags & BINFMT_GLOBAL) && c != '?')
+    c += 'a' - 'A';
+
+  return c;
+}
+
+static int
 list_file(const char* filename) {
   binfmt_file bf;
-  size_t cursor = 0;
+  size_t cursor = 0, symcursor = 0;
   binfmt_section sec;
+  binfmt_symbol sym;
 
   if(binfmt_open(&bf, filename)) {
     errmsg_warnsys(filename, 0);
@@ -72,6 +101,18 @@ list_file(const char* filename) {
     }
   }
 
+  if(show_symbols) {
+    while(binfmt_next_symbol(&bf, &symcursor, &sym) == 1) {
+      buffer_puts(buffer_1, "Y ");
+      buffer_putxlonglong0(buffer_1, sym.value, 16);
+      buffer_putspace(buffer_1);
+      buffer_putc(buffer_1, symbol_letter(&sym));
+      buffer_putspace(buffer_1);
+      buffer_put(buffer_1, sym.name, sym.namelen);
+      buffer_putnlflush(buffer_1);
+    }
+  }
+
   binfmt_close(&bf);
   return 0;
 }
@@ -81,12 +122,13 @@ main(int argc, char** argv) {
   int c, index = 0, status = 0;
   struct unix_longopt opts[] = {{"header", 0, NULL, 'h'},
                                 {"sections", 0, NULL, 's'},
+                                {"symbols", 0, NULL, 'y'},
                                 {0, 0, 0, 0}};
 
   errmsg_iam(argv[0]);
 
   for(;;) {
-    c = unix_getopt_long(argc, argv, "hs", opts, &index);
+    c = unix_getopt_long(argc, argv, "hsy", opts, &index);
 
     if(c == -1)
       break;
@@ -97,12 +139,13 @@ main(int argc, char** argv) {
     switch(c) {
       case 'h': show_header = 1; break;
       case 's': show_sections = 1; break;
+      case 'y': show_symbols = 1; break;
       default: usage(argv[0]); return 1;
     }
   }
 
-  if(!(show_header | show_sections))
-    show_header = show_sections = 1;
+  if(!(show_header | show_sections | show_symbols))
+    show_header = show_sections = show_symbols = 1;
 
   for(; argv[unix_optind]; ++unix_optind) {
     if(list_file(argv[unix_optind]))
