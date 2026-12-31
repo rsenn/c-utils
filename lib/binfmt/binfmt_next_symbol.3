@@ -1,0 +1,30 @@
+.TH BINFMT_NEXT_SYMBOL 3
+.SH NAME
+binfmt_next_symbol \- read the symbols of a binary
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_next_symbol(const binfmt_file* " bf ", size_t* " cursor ", binfmt_symbol* " s ");"
+.SH DESCRIPTION
+.BR binfmt_next_symbol ()
+fills
+.I s
+with the symbol at
+.I cursor
+and advances it. Start with a cursor of 0. The name points into the image and
+is not NUL terminated, its length is
+.IR namelen .
+.I value
+is the symbol value, and
+.I size
+its size.
+.I flags
+holds BINFMT_GLOBAL, BINFMT_WEAK, BINFMT_UNDEF, BINFMT_FUNC and BINFMT_OBJECT.
+.I secflags
+holds the section flags (BINFMT_R, BINFMT_W, BINFMT_X, BINFMT_BSS) of its section, or 0 if none.
+.SH RETURN VALUE
+1 for a symbol, 0 at the end, \-1 with
+.I errno
+ENOSYS when the symbol pointer is 0 or for a format without a symbol reader.
+.SH SEE ALSO
+binfmt_open(3), binfmt_next_section(3)

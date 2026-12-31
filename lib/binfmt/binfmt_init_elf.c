@@ -19,5 +19,6 @@ binfmt_init_elf(binfmt_file* bf, const void* base, size_t size) {
   bf->type = ELF;
   bf->bits = bf->baseaddr[ELF_EI_CLASS] == ELF_ELFCLASS64 ? B64 : B32;
   bf->next_section = binfmt_elf_section;
+  bf->next_symbol = binfmt_elf_symbol;
   return 0;
 }

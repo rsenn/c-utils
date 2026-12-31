@@ -30,12 +30,23 @@ typedef struct {
   unsigned flags;   /* binfmt_flags */
 } binfmt_section;
 
+typedef enum { BINFMT_GLOBAL = 1, BINFMT_WEAK = 2, BINFMT_UNDEF = 4,
+               BINFMT_FUNC = 8, BINFMT_OBJECT = 16 } binfmt_symflags;
+
+typedef struct {
+  const char* name; size_t namelen;
+  uint64 value, size;
+  unsigned flags;     /* binfmt_symflags */
+  unsigned secflags;  /* binfmt_flags of its section, 0 if none */
+} binfmt_symbol;
+
 typedef struct binfmt_file {
   uint8* baseaddr;
   size_t filesize;
   binfmt_type type;
   binfmt_bits bits;
   int (*next_section)(const struct binfmt_file*, size_t*, binfmt_section*);
+  int (*next_symbol)(const struct binfmt_file*, size_t*, binfmt_symbol*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -56,6 +67,10 @@ int binfmt_init_pe(binfmt_file*, const void* base, size_t size);
 /* reads the section at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 (ENOSYS) for Mach-O */
 int binfmt_next_section(const binfmt_file*, size_t* cursor, binfmt_section*);
+
+/* reads the symbol at *cursor (start with 0) and advances it
+   returns 1, 0 at the end, -1 (ENOSYS) when there is no reader */
+int binfmt_next_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
 #ifdef __cplusplus
 }

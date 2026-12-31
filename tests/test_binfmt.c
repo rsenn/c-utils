@@ -162,10 +162,35 @@ TEST(test_binfmt_init) {
   ASSERT_EQ(ENOSYS, errno);
 }
 
+TEST(test_binfmt_symbols) {
+  unsigned char x[IMG];
+  size_t n = build_pe(x), i = 0;
+  binfmt_file bf;
+  binfmt_symbol sym;
+
+  ASSERT_EQ(0, binfmt_init(&bf, x, n));
+  ASSERT_EQ(-1, binfmt_next_symbol(&bf, &i, &sym));
+  ASSERT_EQ(ENOSYS, errno);
+
+#ifdef __linux__
+  i = 0;
+  int found_name = 0;
+  ASSERT_EQ(0, binfmt_open(&bf, "/proc/self/exe"));
+  while(binfmt_next_symbol(&bf, &i, &sym) == 1) {
+    if(sym.namelen > 0 && sym.name)
+      found_name = 1;
+  }
+  ASSERT_EQ(1, found_name);
+  ASSERT_EQ(0, binfmt_next_symbol(&bf, &i, &sym));
+  binfmt_close(&bf);
+#endif
+}
+
 #define RUN_BINFMT_TESTS() \
   RUN(test_binfmt_open); \
   RUN(test_binfmt_sections_elf); \
   RUN(test_binfmt_sections_pe); \
-  RUN(test_binfmt_init)
+  RUN(test_binfmt_init); \
+  RUN(test_binfmt_symbols)
 
 TESTS(binfmt) { RUN_BINFMT_TESTS(); }

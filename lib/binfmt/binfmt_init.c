@@ -24,5 +24,6 @@ binfmt_init(binfmt_file* bf, const void* base, size_t size) {
   bf->filesize = size;
   bf->type = MACH_O;
   bf->bits = magic == 0xfeedfacf ? B64 : B32;
+  bf->next_symbol = 0;
   return 0;
 }

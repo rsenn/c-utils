@@ -8,6 +8,10 @@
 - added the binlist tool, which prints one `H` line with the format and width
   of an image and one `S` line per section for ELF and PE files; other
   formats print only the `H` line
+- binfmt: added `binfmt_next_symbol()`, which walks the symbol table of an ELF
+  image and fills a `binfmt_symbol` with the name, value, size and binding,
+  object and section flags; it returns ENOSYS for formats without a symbol
+  reader
 - binfmt: added `binfmt_next_section()`, which lists the sections of ELF and
   PE images with one record type, and `binfmt_init()`, `binfmt_init_elf()`,
   `binfmt_init_pe()` for images already in memory

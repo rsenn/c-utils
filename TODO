@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF2a symbols: API and ELF reader
     BF2b binlist prints symbols
     BF3a COFF objects: recognize them
     BF3b COFF sections
