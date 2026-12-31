@@ -1,10 +1,53 @@
 #include "unit_test.h"
 #include "../lib/binfmt.h"
-#include "../lib/mmap.h"
+#include "../lib/byte.h"
+#include "../lib/pe.h"
 #include <errno.h>
+
+#define IMG 1024
+
+/* a PE32 image with a .text, a .bss and a section with a long name */
+static size_t
+build_pe(unsigned char* x) {
+  pe_dos_header* dos = (pe_dos_header*)x;
+  pe32_nt_headers* nt = (pe32_nt_headers*)(x + 64);
+  pe_section_header* sec = (pe_section_header*)(x + 64 + sizeof(pe32_nt_headers));
+
+  byte_zero(x, IMG);
+
+  dos->e_magic = 0x5a4d;
+  dos->e_lfanew = 64;
+  nt->signature = PE_NT_SIGNATURE;
+  nt->coff_header.machine = 0x14c;
+  nt->coff_header.number_of_sections = 3;
+  nt->coff_header.size_of_optional_header = sizeof(pe32_opt_header);
+  nt->coff_header.pointer_to_symbol_table = 768;
+  nt->optional_header.magic = PE_MAGIC_PE32;
+  nt->optional_header.image_base = 0x400000;
+
+  byte_copy(sec[0].name, 5, ".text");
+  sec[0].virtual_size = 0x100;
+  sec[0].virtual_address = 0x1000;
+  sec[0].size_of_raw_data = 0x200;
+  sec[0].pointer_to_raw_data = 512;
+  sec[0].characteristics = 0x60000020;
+
+  byte_copy(sec[1].name, 4, ".bss");
+  sec[1].virtual_size = 0x80;
+  sec[1].virtual_address = 0x2000;
+  sec[1].characteristics = 0xc0000080;
+
+  byte_copy(sec[2].name, 2, "/4");
+  sec[2].virtual_address = 0x3000;
+  sec[2].characteristics = 0x40000000;
+
+  byte_copy(x + 768 + 4, 12, ".debug_info");
+  return IMG;
+}
 
 /*
  * int binfmt_open(binfmt_file*, const char* filename);
+ * void binfmt_close(binfmt_file*);
  */
 TEST(test_binfmt_open) {
   binfmt_file bf;
@@ -15,11 +58,11 @@ TEST(test_binfmt_open) {
   ASSERT_NE(NULL, bf.baseaddr);
   ASSERT_NE(0, bf.filesize);
   ASSERT_EQ(0x7f, bf.baseaddr[0]);
-  ASSERT_EQ('E', bf.baseaddr[1]);
   ASSERT_EQ(ELF, bf.type);
   ASSERT_EQ(sizeof(void*) == 8 ? B64 : B32, bf.bits);
-  ASSERT_GT(range_size(&bf.sections), 1);
-  mmap_unmap((const char*)bf.baseaddr, bf.filesize);
+  binfmt_close(&bf);
+  ASSERT_EQ(NULL, bf.baseaddr);
+  binfmt_close(&bf);
 #endif
   ASSERT_EQ(-1, binfmt_open(&bf, "test_binfmt.nonexistent"));
   ASSERT_EQ(NULL, bf.baseaddr);
@@ -30,6 +73,99 @@ TEST(test_binfmt_open) {
   ASSERT_EQ(NULL, bf.baseaddr);
 }
 
-#define RUN_BINFMT_TESTS() RUN(test_binfmt_open)
+/*
+ * int binfmt_next_section(const binfmt_file*, size_t*, binfmt_section*);
+ */
+TEST(test_binfmt_sections_elf) {
+#ifdef __linux__
+  binfmt_file bf;
+  binfmt_section s;
+  size_t i = 0;
+  int text = 0, bss = 0;
+
+  ASSERT_EQ(0, binfmt_open(&bf, "/proc/self/exe"));
+
+  while(binfmt_next_section(&bf, &i, &s) == 1) {
+    ASSERT_GT(bf.filesize + 1, s.offset + s.filesize);
+
+    if(s.namelen == 5 && byte_equal(s.name, 5, ".text")) {
+      ASSERT_EQ(BINFMT_R | BINFMT_X, s.flags);
+      ASSERT_EQ(s.size, s.filesize);
+      text = 1;
+    } else if(s.namelen == 4 && byte_equal(s.name, 4, ".bss")) {
+      ASSERT_EQ(BINFMT_R | BINFMT_W | BINFMT_BSS, s.flags);
+      ASSERT_EQ(0, s.filesize);
+      bss = 1;
+    }
+  }
+
+  ASSERT_EQ(1, text);
+  ASSERT_EQ(1, bss);
+  ASSERT_EQ(0, binfmt_next_section(&bf, &i, &s));
+  binfmt_close(&bf);
+#endif
+}
+
+TEST(test_binfmt_sections_pe) {
+  unsigned char x[IMG];
+  size_t n = build_pe(x), i = 0;
+  binfmt_file bf;
+  binfmt_section s;
+
+  ASSERT_EQ(0, binfmt_init(&bf, x, n));
+  ASSERT_EQ(PE, bf.type);
+  ASSERT_EQ(B32, bf.bits);
+
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(5, s.namelen);
+  ASSERT_EQ(0x401000, s.addr);
+  ASSERT_EQ(0x100, s.size);
+  ASSERT_EQ(0x100, s.filesize);
+  ASSERT_EQ(512, s.offset);
+  ASSERT_EQ(BINFMT_R | BINFMT_X, s.flags);
+
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(0x80, s.size);
+  ASSERT_EQ(0, s.filesize);
+  ASSERT_EQ(BINFMT_R | BINFMT_W | BINFMT_BSS, s.flags);
+
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(11, s.namelen);
+  ASSERT_EQ(1, byte_equal(s.name, 11, ".debug_info"));
+
+  ASSERT_EQ(0, binfmt_next_section(&bf, &i, &s));
+
+  /* a string table outside the file leaves the short name */
+  ((pe32_nt_headers*)(x + 64))->coff_header.pointer_to_symbol_table = 0xffffff00;
+  i = 2;
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(2, s.namelen);
+}
+
+TEST(test_binfmt_init) {
+  unsigned char x[IMG];
+  size_t n = build_pe(x), i = 0;
+  binfmt_file bf;
+  binfmt_section s;
+
+  ASSERT_EQ(-1, binfmt_init_elf(&bf, x, n));
+  ASSERT_EQ(0, binfmt_init_pe(&bf, x, n));
+  ASSERT_EQ(-1, binfmt_init(&bf, x, 20));
+  ASSERT_EQ(EINVAL, errno);
+
+  /* Mach-O is recognized but has no section reader */
+  byte_zero(x, IMG);
+  *(uint32*)x = 0xfeedfacf;
+  ASSERT_EQ(0, binfmt_init(&bf, x, IMG));
+  ASSERT_EQ(MACH_O, bf.type);
+  ASSERT_EQ(-1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(ENOSYS, errno);
+}
+
+#define RUN_BINFMT_TESTS() \
+  RUN(test_binfmt_open); \
+  RUN(test_binfmt_sections_elf); \
+  RUN(test_binfmt_sections_pe); \
+  RUN(test_binfmt_init)
 
 TESTS(binfmt) { RUN_BINFMT_TESTS(); }

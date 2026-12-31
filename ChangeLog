@@ -1,3 +1,11 @@
+2026-12-31:
+
+- binfmt: added `binfmt_next_section()`, which lists the sections of ELF and
+  PE images with one record type, and `binfmt_init()`, `binfmt_init_elf()`,
+  `binfmt_init_pe()` for images already in memory
+- binfmt: added `binfmt_close()`; removed the `sections`, `imports` and
+  `exports` ranges of `binfmt_file` and the unused `binfmt_entry`
+
 2026-12-30:
 
 - genmakefile: fixed `main()` in a string or character literal making a

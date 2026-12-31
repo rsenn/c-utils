@@ -81,3 +81,8 @@
   check like `elf_check()` or `pe_check()`, although `lib/binfmt.h` says that
   a damaged image returns -1.
 
+- pe-check-misaligned: `pe_check()` reads import descriptors, thunk entries
+  and export name pointers at whatever offset the image gives. A damaged image
+  makes these loads misaligned, which UBSan reports and which can fault on
+  targets with strict alignment.
+

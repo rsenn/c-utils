@@ -17,13 +17,10 @@ stored in
 .I type
 with the word size in
 .IR bits .
-.I sections
-is the range of the section headers, empty for Mach-O.
-.I imports
-and
-.I exports
-are not filled in. Release the mapping with
-.BR mmap_unmap ().
+Release the mapping with
+.BR binfmt_close ().
+.BR binfmt_next_section (3)
+reads the sections.
 .SH RETURN VALUE
 0 on success. \-1 when the file cannot be mapped, or (with
 .I errno

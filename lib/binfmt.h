@@ -8,9 +8,7 @@
 
 #include "typedefs.h"
 #include "uint8.h"
-#include "uint32.h"
 #include "uint64.h"
-#include "range.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,30 +18,44 @@ typedef enum { PE, ELF, MACH_O } binfmt_type;
 
 typedef enum { B32, B64 } binfmt_bits;
 
-typedef enum { B_R = 4, B_W = 2, B_X = 1 } binfmt_prot;
+typedef enum { BINFMT_X = 1, BINFMT_W = 2, BINFMT_R = 4, BINFMT_BSS = 8 } binfmt_flags;
 
 typedef struct {
-  const char* name;
-  uint64 addr;
-  uint64 offs;
-  uint64 size;
-  uint32 flags;
-} binfmt_entry;
+  const char* name; /* points into the image, not NUL terminated */
+  size_t namelen;
+  uint64 addr;      /* virtual address when loaded */
+  uint64 size;      /* bytes in memory */
+  uint64 offset;    /* position in the file */
+  uint64 filesize;  /* bytes in the file, 0 for BSS */
+  unsigned flags;   /* binfmt_flags */
+} binfmt_section;
 
-typedef struct {
+typedef struct binfmt_file {
   uint8* baseaddr;
   size_t filesize;
   binfmt_type type;
   binfmt_bits bits;
-  range sections;
-  range imports;
-  range exports;
+  int (*next_section)(const struct binfmt_file*, size_t*, binfmt_section*);
 } binfmt_file;
 
-/* maps filename, sniffs its format and sets type, bits and the section header
- * range. 0 on success, -1 when the file cannot be mapped or is no intact ELF,
- * PE or Mach-O image. release it with mmap_unmap(baseaddr, filesize) */
+/* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
+   release with binfmt_close() */
 int binfmt_open(binfmt_file*, const char* filename);
+
+/* unmaps a file opened by binfmt_open() */
+void binfmt_close(binfmt_file*);
+
+/* tells the format of an image in memory, 0 on success, -1 (EINVAL) when
+   it is no intact ELF or PE and has no Mach-O magic */
+int binfmt_init(binfmt_file*, const void* base, size_t size);
+
+/* like binfmt_init() for one format only, links nothing of the others */
+int binfmt_init_elf(binfmt_file*, const void* base, size_t size);
+int binfmt_init_pe(binfmt_file*, const void* base, size_t size);
+
+/* reads the section at *cursor (start with 0) and advances it
+   returns 1, 0 at the end, -1 (ENOSYS) for Mach-O */
+int binfmt_next_section(const binfmt_file*, size_t* cursor, binfmt_section*);
 
 #ifdef __cplusplus
 }

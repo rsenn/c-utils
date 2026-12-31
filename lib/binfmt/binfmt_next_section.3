@@ -1,0 +1,32 @@
+.TH BINFMT_NEXT_SECTION 3
+.SH NAME
+binfmt_next_section \- read the sections of a binary
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_next_section(const binfmt_file* " bf ", size_t* " cursor ", binfmt_section* " s ");"
+.SH DESCRIPTION
+.BR binfmt_next_section ()
+fills
+.I s
+with the section at
+.I cursor
+and advances it. Start with a cursor of 0. The name points into the image and
+is not NUL terminated, its length is
+.IR namelen .
+.I addr
+is the virtual address (for PE with the image base),
+.I size
+the size in memory and
+.I filesize
+the number of bytes at
+.I offset
+in the file, 0 for BSS.
+.I flags
+holds BINFMT_R, BINFMT_W, BINFMT_X and BINFMT_BSS.
+.SH RETURN VALUE
+1 for a section, 0 at the end, \-1 with
+.I errno
+ENOSYS for a format without a section reader (Mach-O).
+.SH SEE ALSO
+binfmt_open(3)
