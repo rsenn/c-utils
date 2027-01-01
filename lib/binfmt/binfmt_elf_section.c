@@ -62,6 +62,9 @@ binfmt_elf_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
     s->name.len = str_len(s->name.str);
     s->filesize = type == ELF_SHT_NOBITS ? 0 : s->size;
     s->flags = type == ELF_SHT_NOBITS ? BINFMT_BSS : 0;
+    s->type = type;
+    s->rawflags = flags;
+    s->align = bf->bits == B64 ? ((const elf64_shdr*)p)->sh_addralign : ((const elf32_shdr*)p)->sh_addralign;
 
     if(flags & ELF_SHF_ALLOC)
       s->flags |= BINFMT_R;

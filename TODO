@@ -9,7 +9,7 @@ TODO
   Stages:
     listing, cutting, address conversion, byte search, symbol filters (done)
     header fields, data directories, export directory, import hints (done)
-    segments, dynamic entries, interpreter, soname, section type and flag names
+    segments, dynamic entries, interpreter, soname, section type and flag names (done)
     COFF symbol class, aux records, line numbers, OMF records
 
 - path-lib-adopt-remaining:

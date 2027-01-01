@@ -39,6 +39,8 @@ binfmt_pe_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   s->offset = sh->pointer_to_raw_data;
   s->filesize = sh->size_of_raw_data < s->size ? sh->size_of_raw_data : s->size;
   s->flags = 0;
+  s->rawflags = chars;
+  s->align = chars >> 20 & 0xf ? (uint64)1 << ((chars >> 20 & 0xf) - 1) : 0;
 
   if(chars & 0x40000000)
     s->flags |= BINFMT_R;

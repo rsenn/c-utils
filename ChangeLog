@@ -1,5 +1,10 @@
 2027-01-01:
 
+- bintool: added -l segments, -Y dynamic entries, -I interpreter, -L library
+  name and -V section type, flags and alignment
+- binfmt: added binfmt_next_segment, binfmt_next_dynamic, binfmt_interp,
+  binfmt_soname, section type and flag names, and type, rawflags and align in
+  binfmt_section
 - bintool: added -F, -O, -E and -T for the file header, optional header, PE
   export directory and PE data directories; imports show the PE hint and
   exports the ordinal

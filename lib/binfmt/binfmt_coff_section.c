@@ -30,6 +30,8 @@ binfmt_coff_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   s->offset = uint32_get(&sh->pointer_to_raw_data);
   s->filesize = chars & 0x80 ? 0 : s->size;
   s->flags = 0;
+  s->rawflags = chars;
+  s->align = chars >> 20 & 0xf ? (uint64)1 << ((chars >> 20 & 0xf) - 1) : 0;
 
   if(chars & 0x40000000)
     s->flags |= BINFMT_R;

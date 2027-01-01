@@ -588,6 +588,7 @@ typedef struct {
   uint64 offset;
   uint32 flags;
   uint32 initprot;
+  uint32 align; /* power of two */
 } macho_section_rec;
 
 /* a symbol from macho_get_symbol(), the name points into the image */

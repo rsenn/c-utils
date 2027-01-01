@@ -8,6 +8,7 @@
 
 #include "typedefs.h"
 #include "uint8.h"
+#include "uint32.h"
 #include "uint64.h"
 #include "strview.h"
 
@@ -29,7 +30,24 @@ typedef struct {
   uint64 filesize;  /* bytes in the file, 0 for BSS */
   unsigned flags;   /* binfmt_flags */
   unsigned index;   /* the number the format gives the section, never 0 */
+  uint32 type;      /* as the format calls it, 0 if it has none */
+  uint64 rawflags;  /* the flags word of the format */
+  uint64 align;     /* in bytes, 0 if unknown */
 } binfmt_section;
+
+typedef struct {
+  strview name;     /* ELF: the type of the header, Mach-O: segment name */
+  uint64 offset, filesize;
+  uint64 addr, memsize;
+  uint64 paddr;
+  unsigned flags;   /* BINFMT_R, BINFMT_W, BINFMT_X */
+} binfmt_segment;
+
+typedef struct {
+  uint64 tag, value;
+  const char* name; /* of the tag, "" if unknown */
+  strview str;      /* for the tags that name a string */
+} binfmt_dynamic;
 
 typedef enum { BINFMT_GLOBAL = 1, BINFMT_WEAK = 2, BINFMT_UNDEF = 4,
                BINFMT_FUNC = 8, BINFMT_OBJECT = 16 } binfmt_symflags;
@@ -71,6 +89,8 @@ typedef struct binfmt_file {
   int (*next_export)(const struct binfmt_file*, size_t*, binfmt_symbol*);
   int (*next_field)(const struct binfmt_file*, size_t*, binfmt_field*);
   int (*next_directory)(const struct binfmt_file*, size_t*, binfmt_section*);
+  int (*next_segment)(const struct binfmt_file*, size_t*, binfmt_segment*);
+  int (*next_dynamic)(const struct binfmt_file*, size_t*, binfmt_dynamic*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -118,6 +138,24 @@ int binfmt_next_field(const binfmt_file*, size_t* cursor, binfmt_field*);
 /* reads the next PE data directory, empty ones included
    returns 1, 0 at the end, -1 (ENOSYS) when the format has none */
 int binfmt_next_directory(const binfmt_file*, size_t* cursor, binfmt_section*);
+
+/* the program headers of ELF, the segment commands of Mach-O
+   returns 1, 0 at the end, -1 (ENOSYS) for the other formats */
+int binfmt_next_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
+
+/* the entries of the ELF dynamic segment, without the closing DT_NULL
+   returns 1, 0 at the end, -1 (ENOSYS) for the other formats */
+int binfmt_next_dynamic(const binfmt_file*, size_t* cursor, binfmt_dynamic*);
+
+/* the program interpreter (dynamic linker), 1 if there is one, else 0 */
+int binfmt_interp(const binfmt_file*, strview*);
+
+/* the name a library gives itself, 1 if there is one, else 0 */
+int binfmt_soname(const binfmt_file*, strview*);
+
+/* names of section types and flag bits, "" and NULL when unknown */
+const char* binfmt_section_typename(const binfmt_file*, uint32 type);
+const char* binfmt_section_flagname(const binfmt_file*, unsigned bit);
 
 /* finds the position in the file of a loaded address in the sections
    returns 1, 0 when no bytes of the file are loaded there */

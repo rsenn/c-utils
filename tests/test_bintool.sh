@@ -70,6 +70,16 @@ fi
 entry=$(readelf -h "$D/a" | awk '/Entry point/{print $NF}')
 check elf-entry "$(printf '%016x' $((entry)))" "$("$T" -F "$D/a" | awk '$3=="e_entry"{print $4}')"
 
+# segments, dynamic entries, interpreter and section info against readelf
+check elf-segments "$(readelf -h "$D/a" | awk '/Number of program headers/{print $NF}')" "$("$T" -l "$D/a" | wc -l)"
+check elf-interp "$(readelf -l "$D/a" | sed -n 's/.*interpreter: \(.*\)]/\1/p')" "$("$T" -I "$D/a" | cut -c3-)"
+check elf-needed "$(readelf -d "$D/a" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')" "$("$T" -Y "$D/a" | awk '$3=="NEEDED"{print $4}')"
+check elf-text-info PROGBITS "$("$T" -V "$D/a" | awk '$2==".text"{print $3}')"
+check elf-text-flags 'ALLOC EXECINSTR' "$("$T" -V "$D/a" | awk '$2==".text"{print $6, $7}')"
+printf 'int f(void) { return 0; }\n' >"$D/so.c"
+gcc -shared -fPIC -Wl,-soname,libx.so.7 -o "$D/libx.so" "$D/so.c" || exit 1
+check elf-soname libx.so.7 "$("$T" -L "$D/libx.so" | cut -c3-)"
+
 # PE: optional header, data directories, export directory and ordinals
 if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   echo '__declspec(dllexport) int exported(void) { return 1; }' >"$D/l.c"
@@ -78,6 +88,7 @@ if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   check pe-image-base "$(printf '%016x' $((base)))" "$("$T" -O "$D/l.dll" | awk '$3=="image_base"{print $4}')"
   check pe-optional-only 0 "$("$T" -O "$D/l.dll" | grep -vc '^F optional ')"
   check pe-dll-name l.dll "$("$T" -E "$D/l.dll" | awk '$3=="name"{print $5}')"
+  check pe-soname l.dll "$("$T" -L "$D/l.dll" | cut -c3-)"
   check pe-directories 16 "$("$T" -T "$D/l.dll" | wc -l)"
   check pe-export-ordinal @1 "$("$T" -e "$D/l.dll" | awk '$3=="exported"{print $4}')"
   want=$(x86_64-w64-mingw32-objdump -p "$D/a.exe" | awk '$NF=="puts" && NF>=3 {print $(NF-1); exit}')

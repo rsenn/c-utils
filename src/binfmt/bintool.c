@@ -19,6 +19,11 @@ enum {
   SHOW_OPTIONAL = 1 << 7,
   SHOW_EXPORTDIR = 1 << 8,
   SHOW_DIRECTORIES = 1 << 9,
+  SHOW_SEGMENTS = 1 << 10,
+  SHOW_DYNAMIC = 1 << 11,
+  SHOW_INTERP = 1 << 12,
+  SHOW_SONAME = 1 << 13,
+  SHOW_VERBOSE = 1 << 14,
 };
 
 enum { DEFINED = 1, UNDEFINED = 2 };
@@ -58,6 +63,11 @@ usage(const char* av0) {
                        "  -O, --optional-header   Members of the optional header\n",
                        "  -E, --export-directory  Members of the PE export directory\n",
                        "  -T, --data-directory    PE data directories\n",
+                       "  -l, --segments          Program headers or segments\n",
+                       "  -Y, --dynamic           Entries of the ELF dynamic segment\n",
+                       "  -I, --interp            Program interpreter\n",
+                       "  -L, --soname            Name of the library\n",
+                       "  -V, --section-info      Type, flags and alignment of sections\n",
                        "\n",
                        "Addresses and searching:\n",
                        "  -o, --offset-rva OFF    The address of a file offset\n",
@@ -229,6 +239,102 @@ list_directories(const binfmt_file* bf, const options* o) {
 }
 
 static void
+list_segments(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_segment g;
+
+  while(binfmt_next_segment(bf, &cursor, &g) == 1) {
+    uint64 numbers[] = {o->rva && g.addr ? g.addr - bf->base : g.addr, g.memsize, g.offset, g.filesize, g.paddr};
+    unsigned i;
+
+    buffer_puts(buffer_1, "P");
+
+    for(i = 0; i < sizeof(numbers) / sizeof(*numbers); i++) {
+      buffer_putspace(buffer_1);
+      put_num(o, numbers[i]);
+    }
+
+    buffer_putspace(buffer_1);
+    buffer_puts(buffer_1, g.flags & BINFMT_R ? "r" : "-");
+    buffer_puts(buffer_1, g.flags & BINFMT_W ? "w" : "-");
+    buffer_puts(buffer_1, g.flags & BINFMT_X ? "x" : "-");
+    buffer_putspace(buffer_1);
+
+    if(g.name.len)
+      put_strview(g.name);
+    else
+      buffer_puts(buffer_1, "-");
+
+    buffer_putnlflush(buffer_1);
+  }
+}
+
+static void
+list_dynamic(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_dynamic d;
+
+  while(binfmt_next_dynamic(bf, &cursor, &d) == 1) {
+    buffer_puts(buffer_1, "Y ");
+    put_num(o, d.tag);
+    buffer_putspace(buffer_1);
+    buffer_puts(buffer_1, *d.name ? d.name : "-");
+    buffer_putspace(buffer_1);
+
+    if(d.str.len)
+      put_strview(d.str);
+    else
+      put_num(o, d.value);
+
+    buffer_putnlflush(buffer_1);
+  }
+}
+
+static void
+list_name(const char* prefix, strview name) {
+  buffer_puts(buffer_1, prefix);
+  put_strview(name);
+  buffer_putnlflush(buffer_1);
+}
+
+/* type, alignment and the named flags of each section */
+static void
+list_section_info(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_section sec;
+
+  while(binfmt_next_section(bf, &cursor, &sec) == 1) {
+    const char* type = binfmt_section_typename(bf, sec.type);
+    unsigned bit;
+
+    buffer_puts(buffer_1, "V ");
+    put_strview(sec.name);
+    buffer_putspace(buffer_1);
+
+    if(*type)
+      buffer_puts(buffer_1, type);
+    else
+      put_num(o, sec.type);
+
+    buffer_putspace(buffer_1);
+    put_num(o, sec.align);
+    buffer_putspace(buffer_1);
+    put_num(o, sec.rawflags);
+
+    for(bit = 0; bit < 64 && sec.rawflags >> bit; bit++) {
+      const char* flag;
+
+      if((sec.rawflags >> bit & 1) && (flag = binfmt_section_flagname(bf, bit))) {
+        buffer_putspace(buffer_1);
+        buffer_puts(buffer_1, flag);
+      }
+    }
+
+    buffer_putnlflush(buffer_1);
+  }
+}
+
+static void
 list_needed(const binfmt_file* bf) {
   size_t cursor = 0, len;
   const char* lib;
@@ -304,6 +410,29 @@ list_file(const binfmt_file* bf, const options* o) {
 
   if(o->show & SHOW_DIRECTORIES)
     list_directories(bf, o);
+
+  if(o->show & SHOW_INTERP) {
+    strview name;
+
+    if(binfmt_interp(bf, &name) == 1)
+      list_name("I ", name);
+  }
+
+  if(o->show & SHOW_SONAME) {
+    strview name;
+
+    if(binfmt_soname(bf, &name) == 1)
+      list_name("L ", name);
+  }
+
+  if(o->show & SHOW_SEGMENTS)
+    list_segments(bf, o);
+
+  if(o->show & SHOW_DYNAMIC)
+    list_dynamic(bf, o);
+
+  if(o->show & SHOW_VERBOSE)
+    list_section_info(bf, o);
 
   if(o->show & SHOW_SECTIONS)
     list_sections(bf, o);
@@ -669,6 +798,11 @@ main(int argc, char** argv) {
                                 {"optional-header", 0, NULL, 'O'},
                                 {"export-directory", 0, NULL, 'E'},
                                 {"data-directory", 0, NULL, 'T'},
+                                {"segments", 0, NULL, 'l'},
+                                {"dynamic", 0, NULL, 'Y'},
+                                {"interp", 0, NULL, 'I'},
+                                {"soname", 0, NULL, 'L'},
+                                {"section-info", 0, NULL, 'V'},
                                 {"offset-rva", 1, NULL, 'o'},
                                 {"rva-offset", 1, NULL, 'a'},
                                 {"search", 1, NULL, 'S'},
@@ -684,7 +818,7 @@ main(int argc, char** argv) {
   byte_zero(&o, sizeof(o));
   o.radix = 16;
 
-  while((c = unix_getopt_long(argc, argv, "hHsyDUndieFOETo:a:S:Rr:PC:f:N", opts, &index)) != -1) {
+  while((c = unix_getopt_long(argc, argv, "hHsyDUndieFOETlYILVo:a:S:Rr:PC:f:N", opts, &index)) != -1) {
     switch(c) {
       case '\0': break;
       case 'h': usage(argv[0]); return 0;
@@ -701,6 +835,11 @@ main(int argc, char** argv) {
       case 'O': o.show |= SHOW_OPTIONAL; break;
       case 'E': o.show |= SHOW_EXPORTDIR; break;
       case 'T': o.show |= SHOW_DIRECTORIES; break;
+      case 'l': o.show |= SHOW_SEGMENTS; break;
+      case 'Y': o.show |= SHOW_DYNAMIC; break;
+      case 'I': o.show |= SHOW_INTERP; break;
+      case 'L': o.show |= SHOW_SONAME; break;
+      case 'V': o.show |= SHOW_VERBOSE; break;
       case 'o': o.to_addr = unix_optarg; break;
       case 'a': o.to_offset = unix_optarg; break;
       case 'S': o.search = unix_optarg; break;

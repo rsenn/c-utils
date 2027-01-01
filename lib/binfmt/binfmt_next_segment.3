@@ -1,0 +1,30 @@
+.TH binfmt_next_segment 3
+.SH NAME
+binfmt_next_segment, binfmt_next_dynamic, binfmt_interp, binfmt_soname,
+binfmt_section_typename, binfmt_section_flagname \- read what the loader sees
+.SH SYNTAX
+.B #include <binfmt.h>
+
+int \fBbinfmt_next_segment\fP(const binfmt_file* bf, size_t* cursor, binfmt_segment* g);
+
+int \fBbinfmt_next_dynamic\fP(const binfmt_file* bf, size_t* cursor, binfmt_dynamic* d);
+
+int \fBbinfmt_interp\fP(const binfmt_file* bf, strview* name);
+
+int \fBbinfmt_soname\fP(const binfmt_file* bf, strview* name);
+
+const char* \fBbinfmt_section_typename\fP(const binfmt_file* bf, uint32 type);
+
+const char* \fBbinfmt_section_flagname\fP(const binfmt_file* bf, unsigned bit);
+.SH DESCRIPTION
+The iterators start with a cursor of 0. Segments are the program headers of ELF
+and the segment commands of Mach-O. Dynamic entries exist in ELF only.
+
+\fBbinfmt_interp\fP gives the program interpreter, \fBbinfmt_soname\fP the name
+a library gives itself. \fBbinfmt_section_typename\fP names the type of an ELF
+section, \fBbinfmt_section_flagname\fP a bit of the flags word of an ELF, PE or
+COFF section.
+.SH "RETURN VALUE"
+The iterators return 1, 0 at the end, -1 with errno ENOSYS without a reader.
+\fBbinfmt_interp\fP and \fBbinfmt_soname\fP return 1 or 0. The type name is ""
+and the flag name NULL when unknown.

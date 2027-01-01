@@ -22,6 +22,9 @@ binfmt_macho_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   s->offset = rec.offset;
   s->filesize = rec.size;
   s->flags = BINFMT_R;
+  s->type = type;
+  s->rawflags = rec.flags;
+  s->align = rec.align < 64 ? (uint64)1 << rec.align : 0;
 
   if(rec.flags & (MACHO_S_ATTR_PURE_INSTRUCTIONS | MACHO_S_ATTR_SOME_INSTRUCTIONS))
     s->flags |= BINFMT_X;

@@ -26,6 +26,10 @@ int binfmt_pe_field(const binfmt_file*, size_t* cursor, binfmt_field*);
 int binfmt_macho_field(const binfmt_file*, size_t* cursor, binfmt_field*);
 int binfmt_pe_directory(const binfmt_file*, size_t* cursor, binfmt_section*);
 
+int binfmt_elf_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
+int binfmt_macho_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
+int binfmt_elf_dynamic(const binfmt_file*, size_t* cursor, binfmt_dynamic*);
+
 /* section readers behind binfmt_next_section() */
 int binfmt_elf_section(const binfmt_file*, size_t* cursor, binfmt_section*);
 int binfmt_coff_section(const binfmt_file*, size_t* cursor, binfmt_section*);

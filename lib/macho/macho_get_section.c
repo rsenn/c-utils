@@ -32,6 +32,7 @@ macho_get_section(const void* base, size_t index, macho_section_rec* out) {
         out->offset = section[j].offset;
         out->flags = section[j].flags;
         out->initprot = segment->initprot;
+        out->align = section[j].align;
         return 1;
       }
     } else if(load->cmd == MACHO_LC_SEGMENT_64) {
@@ -51,6 +52,7 @@ macho_get_section(const void* base, size_t index, macho_section_rec* out) {
         out->offset = section[j].offset;
         out->flags = section[j].flags;
         out->initprot = segment->initprot;
+        out->align = section[j].align;
         return 1;
       }
     }
