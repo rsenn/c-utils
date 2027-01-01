@@ -74,6 +74,7 @@ binfmt_pe_export(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
     s->name.len = len;
     s->size = 0;
     s->secflags = 0;
+    s->section = 0;
 
     if(rva >= dirrva && rva - dirrva < dirsize) {
       s->value = 0;

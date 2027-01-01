@@ -120,8 +120,11 @@ binfmt_coff_walk(const binfmt_file* bf, const void* fhdr,
       s->flags |= BINFMT_OBJECT;
 
     s->secflags = 0;
+    s->section = 0;
     if(e->e.scnum != 0 && e->e.scnum != COFF_SECTION_ABSOLUTE && e->e.scnum != COFF_SECTION_DEBUG) {
       if((size_t)e->e.scnum <= nsections) {
+        s->section = e->e.scnum;
+
         uint32 secchars = uint32_get(&secs[e->e.scnum - 1].characteristics);
 
         if(secchars & 0x40000000)

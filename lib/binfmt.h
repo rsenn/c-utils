@@ -28,6 +28,7 @@ typedef struct {
   uint64 offset;    /* position in the file */
   uint64 filesize;  /* bytes in the file, 0 for BSS */
   unsigned flags;   /* binfmt_flags */
+  unsigned index;   /* the number the format gives the section, never 0 */
 } binfmt_section;
 
 typedef enum { BINFMT_GLOBAL = 1, BINFMT_WEAK = 2, BINFMT_UNDEF = 4,
@@ -38,6 +39,7 @@ typedef struct {
   uint64 value, size;
   unsigned flags;     /* binfmt_symflags */
   unsigned secflags;  /* binfmt_flags of its section, 0 if none */
+  unsigned section;   /* index of its section, 0 when the reader knows none */
 } binfmt_symbol;
 
 typedef struct {

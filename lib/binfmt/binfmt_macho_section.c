@@ -16,6 +16,7 @@ binfmt_macho_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   type = rec.flags & MACHO_SECTION_TYPE;
 
   s->name = rec.sectname;
+  s->index = *cursor;
   s->addr = rec.addr;
   s->size = rec.size;
   s->offset = rec.offset;

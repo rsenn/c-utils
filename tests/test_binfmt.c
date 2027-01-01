@@ -231,6 +231,7 @@ TEST(test_binfmt_omf) {
   ASSERT_EQ(4, s.name.len);
   ASSERT_EQ(0, byte_diff(s.name.str, 4, "CODE"));
   ASSERT_EQ(16, s.size);
+  ASSERT_EQ(1, s.index);
   ASSERT_EQ(BINFMT_R | BINFMT_X, s.flags);
   ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
   ASSERT_EQ(32, s.size);
@@ -296,6 +297,7 @@ TEST(test_binfmt_macho_dylib) {
   i = 0;
   ASSERT_EQ(1, binfmt_next_export(&bf, &i, &sym));
   ASSERT_EQ(0, byte_diff(sym.name.str, 4, "_abs"));
+  ASSERT_EQ(0, sym.section);
   ASSERT_EQ(5, sym.value);
   ASSERT_EQ(0, binfmt_next_export(&bf, &i, &sym));
 }

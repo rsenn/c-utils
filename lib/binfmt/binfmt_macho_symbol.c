@@ -25,6 +25,7 @@ binfmt_macho_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
     s->size = 0;
     s->flags = rec.type & MACHO_N_EXT ? BINFMT_GLOBAL : 0;
     s->secflags = 0;
+    s->section = 0;
 
     if(type == MACHO_N_UNDF && rec.value && (rec.type & MACHO_N_EXT)) {
       /* common: no section yet, the value is the size */
@@ -42,6 +43,7 @@ binfmt_macho_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
         s->flags |= BINFMT_WEAK;
 
       if(type == MACHO_N_SECT && rec.sect && binfmt_macho_section(bf, &index, &sec)) {
+        s->section = rec.sect;
         s->secflags = sec.flags;
         s->flags |= sec.flags & BINFMT_X ? BINFMT_FUNC : BINFMT_OBJECT;
       }

@@ -26,6 +26,7 @@ binfmt_pe_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   s->name.len = byte_chr(sh->name, PE_SECTION_NAME_SIZE, '\0');
 
   binfmt_coff_name(bf, (const uint8*)coff, s);
+  s->index = *cursor;
 
   s->addr = sh->virtual_address;
 

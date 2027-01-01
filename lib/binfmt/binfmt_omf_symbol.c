@@ -65,6 +65,7 @@ binfmt_omf_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
 
     s->value = value;
     s->size = 0;
+    s->section = segment;
     s->secflags = segment && binfmt_omf_segment(bf, segment, &sec) ? sec.flags : 0;
 
     if(pub)

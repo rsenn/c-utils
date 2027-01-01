@@ -59,6 +59,7 @@ binfmt_omf_segment(const binfmt_file* bf, size_t index, binfmt_section* s) {
     binfmt_omf_name(bf, nameindex, &s->name);
     binfmt_omf_name(bf, classindex, &klass);
 
+    s->index = index;
     s->addr = 0;
     s->size = size;
     s->offset = 0;

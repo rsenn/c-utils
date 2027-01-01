@@ -23,6 +23,7 @@ binfmt_coff_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   s->name.str = sh->name;
   s->name.len = byte_chr(sh->name, COFF_SECTION_NAME_SIZE, '\0');
   binfmt_coff_name(bf, x, s);
+  s->index = *cursor;
 
   s->addr = uint32_get(&sh->virtual_address);
   s->size = uint32_get(&sh->size_of_raw_data);

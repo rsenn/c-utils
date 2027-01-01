@@ -22,6 +22,10 @@ its size.
 holds BINFMT_GLOBAL, BINFMT_WEAK, BINFMT_UNDEF, BINFMT_FUNC and BINFMT_OBJECT.
 .I secflags
 holds the section flags (BINFMT_R, BINFMT_W, BINFMT_X, BINFMT_BSS) of its section, or 0 if none.
+.I section
+is the
+.I index
+of its section as binfmt_next_section(3) gives it, or 0 when the reader knows none.
 .SH RETURN VALUE
 1 for a symbol, 0 at the end, \-1 with
 .I errno

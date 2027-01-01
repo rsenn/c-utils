@@ -126,6 +126,8 @@ binfmt_elf_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
       s->flags |= BINFMT_OBJECT;
 
     s->secflags = binfmt_elf_secflags(bf, shndx);
+    /* from 0xff00 on the numbers are reserved: absolute, common */
+    s->section = shndx < 0xff00 ? shndx : 0;
 
     return 1;
   }

@@ -174,6 +174,8 @@ c-utils -- where this code comes from
                                 -I and -D        add include/definition
 
 
+      src/binfmt/binlist.c List header, sections, symbols, imports and exports of ELF, PE, COFF, OMF and Mach-O files
+      src/binfmt/bincut.c  Write the bytes of the headers, a section or a function to stdout, e.g. for ndisasm
       src/binfmt/ntldd.c   recurse dynamic bindings of .exe files like /usr/bin/ldd on Linux
       src/binfmt/pelist.c  List .EXE and .DLL file sections, import tables and export directories
       src/binfmt/omflist.c List OMF object files symbols
