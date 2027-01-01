@@ -1,5 +1,12 @@
 2027-01-01:
 
+- binfmt: added `binfmt_next_needed()`, `binfmt_elf_needed()` and the
+  `next_needed` function pointer in `binfmt_file` to list DT_NEEDED entries
+  from the dynamic section of ELF binaries; object files and formats without
+  a dynamic section return 0
+- binlist: added the `-d` / `--needed` option, which prints one `D` line per
+  needed library (e.g., "D libc.so.6")
+
 - binfmt: added `binfmt_pe_symbol()`, which walks the symbol table of a PE
   image and applies the image base + section VirtualAddress adjustment to
   symbol values; binlist -y now prints symbols for PE executables

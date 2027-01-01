@@ -1,0 +1,26 @@
+.TH BINFMT_NEXT_NEEDED 3
+.SH NAME
+binfmt_next_needed \- read the needed libraries of a binary
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_next_needed(const binfmt_file* " bf ", size_t* " cursor ", const char** " lib ", size_t* " len ");"
+.SH DESCRIPTION
+.BR binfmt_next_needed ()
+fills
+.I lib
+and
+.I len
+with the name of the needed library at
+.I cursor
+and advances it. Start with a cursor of 0. The name points into the image and
+is not NUL terminated, its length is
+.IR len .
+Only ELF binaries with a dynamic section are supported.
+.SH RETURN VALUE
+1 for a needed library, 0 at the end (or when there is no dynamic section),
+\-1 with
+.I errno
+ENOSYS for a format without a needed library reader (PE, COFF, Mach-O).
+.SH SEE ALSO
+binfmt_open(3)

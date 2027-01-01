@@ -7,7 +7,7 @@
 #include "../../lib/str.h"
 #include "../../lib/errmsg.h"
 
-static int show_header, show_sections, show_symbols;
+static int show_header, show_sections, show_symbols, show_needed;
 
 void
 usage(char* av0) {
@@ -21,6 +21,7 @@ usage(char* av0) {
                        "  -h, --header          Show the header line\n",
                        "  -s, --sections        Show the sections\n",
                        "  -y, --symbols         Show the symbols\n",
+                       "  -d, --needed          Show needed libraries\n",
                        "\n",
                        NULL);
   buffer_flush(buffer_1);
@@ -114,6 +115,17 @@ list_file(const char* filename) {
     }
   }
 
+  if(show_needed) {
+    size_t needcursor = 0;
+    const char* lib;
+    size_t len;
+    while(binfmt_next_needed(&bf, &needcursor, &lib, &len) == 1) {
+      buffer_puts(buffer_1, "D ");
+      buffer_put(buffer_1, lib, len);
+      buffer_putnlflush(buffer_1);
+    }
+  }
+
   binfmt_close(&bf);
   return 0;
 }
@@ -124,12 +136,13 @@ main(int argc, char** argv) {
   struct unix_longopt opts[] = {{"header", 0, NULL, 'h'},
                                 {"sections", 0, NULL, 's'},
                                 {"symbols", 0, NULL, 'y'},
+                                {"needed", 0, NULL, 'd'},
                                 {0, 0, 0, 0}};
 
   errmsg_iam(argv[0]);
 
   for(;;) {
-    c = unix_getopt_long(argc, argv, "hsy", opts, &index);
+    c = unix_getopt_long(argc, argv, "hsyd", opts, &index);
 
     if(c == -1)
       break;
@@ -141,11 +154,12 @@ main(int argc, char** argv) {
       case 'h': show_header = 1; break;
       case 's': show_sections = 1; break;
       case 'y': show_symbols = 1; break;
+      case 'd': show_needed = 1; break;
       default: usage(argv[0]); return 1;
     }
   }
 
-  if(!(show_header | show_sections | show_symbols))
+  if(!(show_header | show_sections | show_symbols | show_needed))
     show_header = show_sections = show_symbols = 1;
 
   for(; argv[unix_optind]; ++unix_optind) {

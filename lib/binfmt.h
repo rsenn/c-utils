@@ -47,6 +47,7 @@ typedef struct binfmt_file {
   binfmt_bits bits;
   int (*next_section)(const struct binfmt_file*, size_t*, binfmt_section*);
   int (*next_symbol)(const struct binfmt_file*, size_t*, binfmt_symbol*);
+  int (*next_needed)(const struct binfmt_file*, size_t*, const char**, size_t*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -72,6 +73,10 @@ int binfmt_next_section(const binfmt_file*, size_t* cursor, binfmt_section*);
 /* reads the symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 (ENOSYS) when there is no reader */
 int binfmt_next_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+
+/* reads the next DT_NEEDED library at *cursor (start with 0) and advances it
+   returns 1, 0 at the end (or no dynamic section), -1 (ENOSYS) when unsupported */
+int binfmt_next_needed(const binfmt_file*, size_t* cursor, const char** lib, size_t* len);
 
 /* COFF-specific: reads the symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 on error */

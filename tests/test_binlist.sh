@@ -102,5 +102,15 @@ if command -v $MCC >/dev/null; then
   fi
 fi
 
+# -d/--needed option (task BF5a)
+$CC -o "$T/t" "$T/t.c" "$T/e.c" || exit 2
+check '^D libc\.so' -d "$T/t"
+if "$BIN" -d "$T/t.o" 2>/dev/null | grep -q '^D '; then
+  echo "FAIL: binlist -d on an object file should output nothing" >&2
+  failures=$((failures + 1))
+else
+  echo "ok: binlist -d on object file outputs nothing"
+fi
+
 [ $failures = 0 ] || exit 1
 exit 0
