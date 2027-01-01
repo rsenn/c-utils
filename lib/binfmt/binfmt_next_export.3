@@ -16,6 +16,9 @@ is not NUL terminated.
 ELF binaries yield the defined global and weak symbols of the
 .SB .dynsym
 section.
+PE binaries yield the named exports of the export directory, with the image
+base added to the address; a forwarder to another DLL has the value 0 and the
+flag BINFMT_UNDEF, and exports by ordinal only are left out.
 .SH RETURN VALUE
 1 for an exported symbol, 0 at the end (or when there is no export table),
 \-1 with

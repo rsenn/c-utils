@@ -1,5 +1,7 @@
 2027-01-01:
 
+- binfmt: `binfmt_next_export()` and `binlist -e` now work on PE binaries
+
 - binfmt: fixed the PE import reader, which never ended in 32 bit builds
 
 - binfmt: fixed a read past the end of a damaged PE image in the symbol

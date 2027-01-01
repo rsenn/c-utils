@@ -32,6 +32,7 @@ unsigned binfmt_elf_secflags(const binfmt_file*, unsigned shndx);
 
 /* export readers behind binfmt_next_export() */
 int binfmt_elf_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+int binfmt_pe_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
 /* needed library readers behind binfmt_next_needed() */
 int binfmt_elf_needed(const binfmt_file*, size_t* cursor, const char**, size_t*);

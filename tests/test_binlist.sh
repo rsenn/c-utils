@@ -114,6 +114,11 @@ if command -v $MCC >/dev/null; then
     failures=$((failures + 1))
   fi
 
+  # PE exports (task BF6b)
+  echo 'int exported(void) { return 1; }' > "$T/d.c"
+  $MCC -shared "$T/d.c" -o "$T/d.dll" || exit 2
+  check '^E [0-9a-f]{16} exported$' -e "$T/d.dll"
+
   if "$BIN" "$T/cut.o" 2>/dev/null; then
     echo "FAIL: binlist accepted a 30-byte COFF image" >&2
     failures=$((failures + 1))

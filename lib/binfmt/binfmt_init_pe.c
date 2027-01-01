@@ -25,5 +25,6 @@ binfmt_init_pe(binfmt_file* bf, const void* base, size_t size) {
   bf->next_symbol = binfmt_pe_symbol;
   bf->next_needed = binfmt_pe_needed;
   bf->next_import = binfmt_pe_import;
+  bf->next_export = binfmt_pe_export;
   return 0;
 }
