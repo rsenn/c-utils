@@ -2,6 +2,7 @@
 #define BINFMT_INTERNAL_H 1
 
 #include "binfmt.h"
+#include "uint32.h"
 
 /* section readers behind binfmt_next_section() */
 int binfmt_elf_section(const binfmt_file*, size_t* cursor, binfmt_section*);
@@ -14,5 +15,10 @@ void binfmt_coff_name(const binfmt_file*, const uint8*, binfmt_section*);
 /* symbol readers behind binfmt_next_symbol() */
 int binfmt_elf_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 int binfmt_coff_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+
+/* COFF symbol table walk shared by COFF and PE */
+int binfmt_coff_walk(const binfmt_file*, const void* fhdr,
+                     const void* sections, uint32 nsections,
+                     size_t* cursor, binfmt_symbol*, uint32* scnum);
 
 #endif
