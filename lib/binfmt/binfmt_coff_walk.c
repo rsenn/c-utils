@@ -1,7 +1,6 @@
 #include "../binfmt_internal.h"
 #include "../coff.h"
 #include "../byte.h"
-#include "../str.h"
 #include "../uint32.h"
 
 /* Walk COFF symbol table. fhdr is the COFF file header inside the image,
@@ -16,7 +15,8 @@ binfmt_coff_walk(const binfmt_file* bf, const void* fhdr,
   const coff_section_header* secs = (const coff_section_header*)sections;
   const coff_symtab_entry* e;
   uint32 nsyms, strsize;
-  uint32 symtab_off, symtab_size;
+  uint32 symtab_off;
+  size_t symtab_size, symsize;
   const char* strtab;
   uint8 numaux;
   size_t this_cursor;
@@ -29,9 +29,13 @@ binfmt_coff_walk(const binfmt_file* bf, const void* fhdr,
     return 0;
 
   /* Check symbol table against file size */
-  symtab_size = nsyms * (fh->machine == COFF_FILE_MACHINE_MICROCHIP_V2 ? 20 : 18);
-  if(!(symtab_off <= bf->filesize && symtab_size <= bf->filesize - symtab_off))
+  symsize = fh->machine == COFF_FILE_MACHINE_MICROCHIP_V2 ? 20 : 18;
+
+  /* divide, the product can wrap around */
+  if(!(symtab_off <= bf->filesize && nsyms <= (bf->filesize - symtab_off) / symsize))
     return -1;
+
+  symtab_size = (size_t)nsyms * symsize;
 
   strtab = (const char*)(x + symtab_off + symtab_size);
 
@@ -138,7 +142,7 @@ binfmt_coff_walk(const binfmt_file* bf, const void* fhdr,
       /* the offset comes from the file: a bad one skips the symbol */
       if(e->e.offset < strsize) {
         s->name.str = strtab + e->e.offset;
-        s->name.len = str_len(s->name.str);
+        s->name.len = byte_chr(s->name.str, strsize - e->e.offset, '\0');
       } else {
         s->name.str = "";
         s->name.len = 0;

@@ -105,11 +105,6 @@
   without "://" makes `hlen` underflow, as `byte_finds` returns the length
   when it finds nothing -- found by reading the code.
 
-- coff-walk-name-bounds: `binfmt_coff_walk()` calls `str_len()` on a string
-  table name without a bound, and multiplies the symbol count by 18 in 32 bits.
-  `pe_check()` does not look at the symbol table, so a damaged PE image makes
-  `binfmt_next_symbol()` read past its end.
-
 - pe-import-cursor-32bit: `binfmt_pe_import()` shifts `*cursor` by 32 bits,
   which is undefined for a 32 bit `size_t`. In an i686 build `binlist -i` on a
   PE executable never ends.

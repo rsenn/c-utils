@@ -1,5 +1,8 @@
 2027-01-01:
 
+- binfmt: fixed a read past the end of a damaged PE image in the symbol
+  reader
+
 - binfmt: added `binfmt_next_export()`, which lists the exported symbols of an
   ELF binary
 - binlist: added the `-e` / `--exports` option, which prints one `E <value>

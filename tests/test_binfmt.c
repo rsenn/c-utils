@@ -45,6 +45,28 @@ build_pe(unsigned char* x) {
   return IMG;
 }
 
+/* pe_check() does not look at the symbol table: a name at the end of the
+   string table without its NUL stops there */
+TEST(test_binfmt_pe_name_bounds) {
+  unsigned char x[IMG];
+  size_t n = build_pe(x), i = 0;
+  pe32_nt_headers* nt = (pe32_nt_headers*)(x + 64);
+  binfmt_file bf;
+  binfmt_symbol s;
+
+  /* one external symbol named by offset 4, then the string table "abcd"
+     followed by bytes that are not part of it */
+  nt->coff_header.number_of_symbols = 1;
+  byte_zero(x + 768, 32);
+  x[768 + 4] = 4;
+  x[768 + 16] = 2;
+  byte_copy(x + 786, 10, "\10\0\0\0abcdxx");
+
+  ASSERT_EQ(0, binfmt_init_pe(&bf, x, n));
+  ASSERT_EQ(1, binfmt_next_symbol(&bf, &i, &s));
+  ASSERT_EQ(4, s.name.len);
+}
+
 /*
  * int binfmt_open(binfmt_file*, const char* filename);
  * void binfmt_close(binfmt_file*);
@@ -190,6 +212,7 @@ TEST(test_binfmt_symbols) {
   RUN(test_binfmt_sections_elf); \
   RUN(test_binfmt_sections_pe); \
   RUN(test_binfmt_init); \
-  RUN(test_binfmt_symbols)
+  RUN(test_binfmt_symbols); \
+  RUN(test_binfmt_pe_name_bounds)
 
 TESTS(binfmt) { RUN_BINFMT_TESTS(); }
