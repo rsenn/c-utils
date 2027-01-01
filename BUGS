@@ -105,7 +105,3 @@
   without "://" makes `hlen` underflow, as `byte_finds` returns the length
   when it finds nothing -- found by reading the code.
 
-- pe-import-cursor-32bit: `binfmt_pe_import()` shifts `*cursor` by 32 bits,
-  which is undefined for a 32 bit `size_t`. In an i686 build `binlist -i` on a
-  PE executable never ends.
-

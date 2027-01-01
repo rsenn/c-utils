@@ -85,6 +85,12 @@ if command -v $MCC >/dev/null; then
     echo "FAIL: binlist -d missed KERNEL32.dll in $T/t.exe" >&2
     failures=$((failures + 1))
   fi
+  # the cursor of the import reader must advance, also with a 32 bit size_t
+  if "$BIN" -i "$T/t.exe" 2>/dev/null | head -n 5000 | sort | uniq -d | grep -q .; then
+    echo "not ok: binlist -i repeats imports of a PE"
+    failures=$((failures + 1))
+  fi
+
   if "$BIN" -i "$T/t.exe" 2>/dev/null | grep -Eqi '^I kernel32\.dll '; then
     echo "ok: binlist -i lists the PE imports with their library"
   else

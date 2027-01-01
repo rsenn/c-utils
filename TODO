@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF5e PE import reader loops with a 32 bit size_t
     BF6b exports, PE
     BF7a omf_record_next walks PUBDEF records wrongly
     BF7b OMF objects and sections
