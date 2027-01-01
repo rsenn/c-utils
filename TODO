@@ -283,7 +283,8 @@ or leave brotli to bcc102.
 - binfmt-object-writer:
   binfmt shall also write relocatable object files, for a compiler or an
   assembler that emits code. Converting existing objects between formats is
-  not the goal. Executables and shared libraries are out of scope.
+  not the goal. Executables and shared libraries are out of scope. Postponed,
+  not needed at the moment.
 
   The caller owns an object that takes sections, their bytes, symbols and
   relocations, and is then serialized into a stralloc. Relocations use kinds
