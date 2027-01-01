@@ -1,0 +1,25 @@
+.TH BINFMT_NEXT_EXPORT 3
+.SH NAME
+binfmt_next_export \- read the exported symbols of a binary
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_next_export(const binfmt_file* " bf ", size_t* " cursor ", binfmt_symbol* " sym ");"
+.SH DESCRIPTION
+.BR binfmt_next_export ()
+fills
+.I sym
+with the exported symbol at
+.I cursor
+and advances it. Start with a cursor of 0. The name points into the image and
+is not NUL terminated.
+ELF binaries yield the defined global and weak symbols of the
+.SB .dynsym
+section.
+.SH RETURN VALUE
+1 for an exported symbol, 0 at the end (or when there is no export table),
+\-1 with
+.I errno
+ENOSYS for a format without an export reader.
+.SH SEE ALSO
+binfmt_open(3), binfmt_next_import(3)

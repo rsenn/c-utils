@@ -7,7 +7,7 @@
 #include "../../lib/str.h"
 #include "../../lib/errmsg.h"
 
-static int show_header, show_sections, show_symbols, show_needed, show_imports;
+static int show_header, show_sections, show_symbols, show_needed, show_imports, show_exports;
 
 void
 usage(char* av0) {
@@ -23,6 +23,7 @@ usage(char* av0) {
                        "  -y, --symbols         Show the symbols\n",
                        "  -d, --needed          Show needed libraries\n",
                        "  -i, --imports         Show imported symbols\n",
+                       "  -e, --exports         Show exported symbols\n",
                        "\n",
                        NULL);
   buffer_flush(buffer_1);
@@ -147,6 +148,18 @@ list_file(const char* filename) {
     }
   }
 
+  if(show_exports) {
+    size_t expcursor = 0;
+
+    while(binfmt_next_export(&bf, &expcursor, &sym) == 1) {
+      buffer_puts(buffer_1, "E ");
+      buffer_putxlonglong0(buffer_1, sym.value, 16);
+      buffer_putspace(buffer_1);
+      buffer_put(buffer_1, sym.name.str, sym.name.len);
+      buffer_putnlflush(buffer_1);
+    }
+  }
+
   binfmt_close(&bf);
   return 0;
 }
@@ -159,12 +172,13 @@ main(int argc, char** argv) {
                                 {"symbols", 0, NULL, 'y'},
                                 {"needed", 0, NULL, 'd'},
                                 {"imports", 0, NULL, 'i'},
+                                {"exports", 0, NULL, 'e'},
                                 {0, 0, 0, 0}};
 
   errmsg_iam(argv[0]);
 
   for(;;) {
-    c = unix_getopt_long(argc, argv, "hsydi", opts, &index);
+    c = unix_getopt_long(argc, argv, "hsydie", opts, &index);
 
     if(c == -1)
       break;
@@ -178,11 +192,12 @@ main(int argc, char** argv) {
       case 'y': show_symbols = 1; break;
       case 'd': show_needed = 1; break;
       case 'i': show_imports = 1; break;
+      case 'e': show_exports = 1; break;
       default: usage(argv[0]); return 1;
     }
   }
 
-  if(!(show_header | show_sections | show_symbols | show_needed | show_imports))
+  if(!(show_header | show_sections | show_symbols | show_needed | show_imports | show_exports))
     show_header = show_sections = show_symbols = 1;
 
   for(; argv[unix_optind]; ++unix_optind) {

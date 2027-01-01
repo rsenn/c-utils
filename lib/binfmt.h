@@ -55,6 +55,7 @@ typedef struct binfmt_file {
   int (*next_symbol)(const struct binfmt_file*, size_t*, binfmt_symbol*);
   int (*next_needed)(const struct binfmt_file*, size_t*, const char**, size_t*);
   int (*next_import)(const struct binfmt_file*, size_t*, binfmt_import*);
+  int (*next_export)(const struct binfmt_file*, size_t*, binfmt_symbol*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -88,6 +89,10 @@ int binfmt_next_needed(const binfmt_file*, size_t* cursor, const char** lib, siz
 /* reads the next imported symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end (or no imports), -1 (ENOSYS) when unsupported */
 int binfmt_next_import(const binfmt_file*, size_t* cursor, binfmt_import*);
+
+/* reads the next exported symbol at *cursor (start with 0) and advances it
+   returns 1, 0 at the end (or no exports), -1 (ENOSYS) when unsupported */
+int binfmt_next_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
 /* COFF-specific: reads the symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 on error */

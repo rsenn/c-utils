@@ -155,5 +155,10 @@ if [ -x "$T/t_nopie" ]; then
   echo "ok: binlist -d works on -no-pie executable"
 fi
 
+# -e/--exports option (task BF6a)
+echo 'int exported(void) { return 1; }' > "$T/l.c"
+$CC -shared -fPIC "$T/l.c" -o "$T/l.so" || exit 2
+check '^E [0-9a-f]{16} exported$' -e "$T/l.so"
+
 [ $failures = 0 ] || exit 1
 exit 0

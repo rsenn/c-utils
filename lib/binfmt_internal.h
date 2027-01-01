@@ -16,6 +16,23 @@ void binfmt_coff_name(const binfmt_file*, const uint8*, binfmt_section*);
 int binfmt_elf_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 int binfmt_coff_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
+/* .dynsym and its string table */
+typedef struct {
+  const uint8* sym;
+  size_t count, entsize;
+  const char* str;
+  size_t strsize;
+} binfmt_elf_table;
+
+/* 1 when the image has a .dynsym that lies inside the file, else 0 */
+int binfmt_elf_dynsym(const binfmt_file*, binfmt_elf_table*);
+
+/* binfmt_flags of the ELF section with index shndx */
+unsigned binfmt_elf_secflags(const binfmt_file*, unsigned shndx);
+
+/* export readers behind binfmt_next_export() */
+int binfmt_elf_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+
 /* needed library readers behind binfmt_next_needed() */
 int binfmt_elf_needed(const binfmt_file*, size_t* cursor, const char**, size_t*);
 int binfmt_pe_needed(const binfmt_file*, size_t* cursor, const char**, size_t*);

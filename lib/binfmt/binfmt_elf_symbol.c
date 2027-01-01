@@ -125,28 +125,7 @@ binfmt_elf_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
     if(type == ELF_STT_OBJECT)
       s->flags |= BINFMT_OBJECT;
 
-    s->secflags = 0;
-    if(shndx < shnum && shndx != ELF_SHN_UNDEF) {
-      const uint8* p = x + shoff + (uint64)shndx * shentsize;
-      uint32 stype;
-      uint64 sflags;
-      if(bf->bits == B64) {
-        const elf64_shdr* sh = (const elf64_shdr*)p;
-        stype = sh->sh_type;
-        sflags = sh->sh_flags;
-      } else {
-        const elf32_shdr* sh = (const elf32_shdr*)p;
-        stype = sh->sh_type;
-        sflags = sh->sh_flags;
-      }
-      s->secflags = stype == ELF_SHT_NOBITS ? BINFMT_BSS : 0;
-      if(sflags & ELF_SHF_ALLOC)
-        s->secflags |= BINFMT_R;
-      if(sflags & ELF_SHF_WRITE)
-        s->secflags |= BINFMT_W;
-      if(sflags & ELF_SHF_EXECINSTR)
-        s->secflags |= BINFMT_X;
-    }
+    s->secflags = binfmt_elf_secflags(bf, shndx);
 
     return 1;
   }

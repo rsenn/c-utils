@@ -28,5 +28,6 @@ binfmt_init(binfmt_file* bf, const void* base, size_t size) {
   bf->next_symbol = 0;
   bf->next_needed = 0;
   bf->next_import = 0;
+  bf->next_export = 0;
   return 0;
 }

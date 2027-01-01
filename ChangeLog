@@ -1,5 +1,10 @@
 2027-01-01:
 
+- binfmt: added `binfmt_next_export()`, which lists the exported symbols of an
+  ELF binary
+- binlist: added the `-e` / `--exports` option, which prints one `E <value>
+  <name>` line per exported symbol
+
 - binfmt: added `binfmt_pe_import()` and `binfmt_pe_needed()` for PE
   binaries; `binfmt_pe_import()` walks the import descriptors (an import by
   ordinal gets an empty name and the ordinal) and `binfmt_pe_needed()` reads
