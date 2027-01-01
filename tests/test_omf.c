@@ -167,7 +167,27 @@ TEST(test_omf_names_and_iteration) {
   unlink(OBJFILE);
 }
 
+/*
+ * void* omf_record_next(omf_record*, void*);
+ */
+TEST(test_omf_pubdef_entries) {
+  /* PUBDEF of segment 1 with "ab" and "cd", then the checksum */
+  static unsigned char obj[] = {0x90, 15, 0, 0, 1, 2, 'a', 'b', 1, 0, 0, 2, 'c', 'd', 2, 0, 0, 0};
+  omf_record* r = (omf_record*)obj;
+  void* p;
+  int count = 0;
+  static const char* const names[] = {"ab", "cd"};
+
+  omf_record_foreach(r, p) {
+    ASSERT_EQ(2, omf_str_len(p));
+    ASSERT_EQ(0, byte_diff(omf_str_begin(p), 2, names[count]));
+    ++count;
+  }
+  ASSERT_EQ(2, count);
+}
+
 #define RUN_OMF_TESTS() \
+  RUN(test_omf_pubdef_entries); \
   RUN(test_omf_check); \
   RUN(test_omf_records); \
   RUN(test_omf_names_and_iteration)

@@ -1,5 +1,8 @@
 2027-01-01:
 
+- omf: fixed `omf_record_next()`, which read `PUBDEF` records with several
+  names wrong from the second name on
+
 - binfmt: `binfmt_next_export()` and `binlist -e` now work on PE binaries
 
 - binfmt: fixed the PE import reader, which never ended in 32 bit builds

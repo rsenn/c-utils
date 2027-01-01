@@ -86,12 +86,6 @@
   makes these loads misaligned, which UBSan reports and which can fault on
   targets with strict alignment.
 
-- omf-pubdef-next: `omf_record_next` in `lib/omf/omf_record_next.c` skips a
-  checksum byte after every entry of a `PUBDEF` record. Entries have no
-  checksum between them, so a record with several public names is read wrong
-  from the second name on. `omf_check` parses the entries itself and is not
-  affected.
-
 - stralloc-expand-mingw: `test_stralloc_expand` in `tests/test_stralloc.c` fails in
   the MinGW `all_tests.exe` under wine, the assertion at line 617 about
   `$STRALLOC_NOT_SET_X`. It stops the run, so the later tests are not run.

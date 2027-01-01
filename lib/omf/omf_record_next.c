@@ -40,8 +40,6 @@ omf_record_next(omf_record* rec, void* ptr) {
       /* skip public offset */
       p += (rec->type & 1) ? 4 : 2;
       p = (unsigned char*)omf_read_index(p, &type_index);
-      /* skip checksum */
-      p += 1;
       break;
     }
 
