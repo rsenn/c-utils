@@ -21,5 +21,6 @@ binfmt_init_elf(binfmt_file* bf, const void* base, size_t size) {
   bf->next_section = binfmt_elf_section;
   bf->next_symbol = binfmt_elf_symbol;
   bf->next_needed = binfmt_elf_needed;
+  bf->next_import = binfmt_elf_import;
   return 0;
 }

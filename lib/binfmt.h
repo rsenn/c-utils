@@ -40,6 +40,12 @@ typedef struct {
   unsigned secflags;  /* binfmt_flags of its section, 0 if none */
 } binfmt_symbol;
 
+typedef struct {
+  strview lib;     /* the library the symbol comes from, empty if unknown */
+  strview name;    /* the imported symbol, empty for ordinal imports */
+  unsigned ordinal; /* for ordinal imports, 0 for name imports */
+} binfmt_import;
+
 typedef struct binfmt_file {
   uint8* baseaddr;
   size_t filesize;
@@ -48,6 +54,7 @@ typedef struct binfmt_file {
   int (*next_section)(const struct binfmt_file*, size_t*, binfmt_section*);
   int (*next_symbol)(const struct binfmt_file*, size_t*, binfmt_symbol*);
   int (*next_needed)(const struct binfmt_file*, size_t*, const char**, size_t*);
+  int (*next_import)(const struct binfmt_file*, size_t*, binfmt_import*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -77,6 +84,10 @@ int binfmt_next_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 /* reads the next DT_NEEDED library at *cursor (start with 0) and advances it
    returns 1, 0 at the end (or no dynamic section), -1 (ENOSYS) when unsupported */
 int binfmt_next_needed(const binfmt_file*, size_t* cursor, const char** lib, size_t* len);
+
+/* reads the next imported symbol at *cursor (start with 0) and advances it
+   returns 1, 0 at the end (or no imports), -1 (ENOSYS) when unsupported */
+int binfmt_next_import(const binfmt_file*, size_t* cursor, binfmt_import*);
 
 /* COFF-specific: reads the symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 on error */

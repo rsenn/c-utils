@@ -1,8 +1,12 @@
 2027-01-01:
 
-- binfmt: fixed `binfmt_elf_needed()` to translate DT_STRTAB virtual address
-  to file offset via PT_LOAD segments; previously it treated DT_STRTAB as a
-  file offset, which crashed on non-PIE executables (gcc -no-pie)
+- binfmt: added `binfmt_next_import()` and `binfmt_elf_import()` to read the
+  imported symbols of a binary; `binfmt_elf_import()` walks the undefined,
+  named symbols of the .dynsym section and cuts the version part of a name
+  after an `@`
+- binlist: added the `-i` / `--imports` option, which prints one `I` line per
+  imported symbol as `I <library or -> <name or #ordinal>`; ELF binaries are
+  supported, other formats produce no lines
 - binfmt: added validation of e_phoff, e_phentsize and e_phnum against
   file size before reading program headers; check string table lies inside
   file and each name is NUL-terminated within it

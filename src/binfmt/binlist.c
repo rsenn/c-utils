@@ -7,7 +7,7 @@
 #include "../../lib/str.h"
 #include "../../lib/errmsg.h"
 
-static int show_header, show_sections, show_symbols, show_needed;
+static int show_header, show_sections, show_symbols, show_needed, show_imports;
 
 void
 usage(char* av0) {
@@ -22,6 +22,7 @@ usage(char* av0) {
                        "  -s, --sections        Show the sections\n",
                        "  -y, --symbols         Show the symbols\n",
                        "  -d, --needed          Show needed libraries\n",
+                       "  -i, --imports         Show imported symbols\n",
                        "\n",
                        NULL);
   buffer_flush(buffer_1);
@@ -126,6 +127,26 @@ list_file(const char* filename) {
     }
   }
 
+  if(show_imports) {
+    size_t impcursor = 0;
+    binfmt_import imp;
+    while(binfmt_next_import(&bf, &impcursor, &imp) == 1) {
+      buffer_puts(buffer_1, "I ");
+      if(imp.lib.len)
+        buffer_put(buffer_1, imp.lib.str, imp.lib.len);
+      else
+        buffer_putc(buffer_1, '-');
+      buffer_putspace(buffer_1);
+      if(imp.name.len)
+        buffer_put(buffer_1, imp.name.str, imp.name.len);
+      else {
+        buffer_putc(buffer_1, '#');
+        buffer_putulonglong(buffer_1, imp.ordinal);
+      }
+      buffer_putnlflush(buffer_1);
+    }
+  }
+
   binfmt_close(&bf);
   return 0;
 }
@@ -137,12 +158,13 @@ main(int argc, char** argv) {
                                 {"sections", 0, NULL, 's'},
                                 {"symbols", 0, NULL, 'y'},
                                 {"needed", 0, NULL, 'd'},
+                                {"imports", 0, NULL, 'i'},
                                 {0, 0, 0, 0}};
 
   errmsg_iam(argv[0]);
 
   for(;;) {
-    c = unix_getopt_long(argc, argv, "hsyd", opts, &index);
+    c = unix_getopt_long(argc, argv, "hsydi", opts, &index);
 
     if(c == -1)
       break;
@@ -155,11 +177,12 @@ main(int argc, char** argv) {
       case 's': show_sections = 1; break;
       case 'y': show_symbols = 1; break;
       case 'd': show_needed = 1; break;
+      case 'i': show_imports = 1; break;
       default: usage(argv[0]); return 1;
     }
   }
 
-  if(!(show_header | show_sections | show_symbols | show_needed))
+  if(!(show_header | show_sections | show_symbols | show_needed | show_imports))
     show_header = show_sections = show_symbols = 1;
 
   for(; argv[unix_optind]; ++unix_optind) {

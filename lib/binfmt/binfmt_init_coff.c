@@ -57,5 +57,6 @@ binfmt_init_coff(binfmt_file* bf, const void* base, size_t size) {
   bf->next_section = binfmt_coff_section;
   bf->next_symbol = binfmt_coff_symbol;
   bf->next_needed = 0;
+  bf->next_import = 0;
   return 0;
 }

@@ -112,6 +112,25 @@ else
   echo "ok: binlist -d on object file outputs nothing"
 fi
 
+# -i/--imports option (task BF5b)
+cat > "$T/i.c" <<'EOF'
+#include <stdlib.h>
+int main(void) { void *p = malloc(16); if (p) free(p); return 0; }
+EOF
+$CC -o "$T/ti" "$T/i.c" || exit 2
+if "$BIN" -i "$T/ti" 2>/dev/null | grep -Eq '^I - (free|malloc)$'; then
+  echo "ok: binlist -i lists imported symbols of a PIE executable"
+else
+  echo "FAIL: binlist -i missed the imported libc symbols in $T/ti" >&2
+  failures=$((failures + 1))
+fi
+if "$BIN" -i "$T/t.o" 2>/dev/null | grep -q '^I '; then
+  echo "FAIL: binlist -i on an object file should output nothing" >&2
+  failures=$((failures + 1))
+else
+  echo "ok: binlist -i on object file outputs nothing"
+fi
+
 # gcc -no-pie produces an executable with DT_STRTAB as virtual address
 # (not file offset like PIE). Test that we handle this correctly.
 $CC -no-pie -o "$T/t_nopie" "$T/t.c" "$T/e.c" 2>/dev/null || {

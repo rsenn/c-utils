@@ -1,0 +1,40 @@
+.TH BINFMT_NEXT_IMPORT 3
+.SH NAME
+binfmt_next_import \- read the imported symbols of a binary
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_next_import(const binfmt_file* " bf ", size_t* " cursor ", binfmt_import* " imp ");"
+.SH DESCRIPTION
+.BR binfmt_next_import ()
+fills
+.I imp
+with the imported symbol at
+.I cursor
+and advances it. Start with a cursor of 0.
+.IR lib
+is the library the symbol comes from and
+.IR name
+the symbol name; both point into the image and are not NUL
+terminated, their lengths are
+.IR lib.len
+and
+.IR name.len .
+.I ordinal
+is set for ordinal imports, whose
+.I name
+is empty, and 0 for name imports.
+Only the undefined, named symbols of the
+.SB .dynsym
+section of ELF binaries are supported; the version part of a name after an
+.RB `@'
+is cut and
+.I lib
+is empty.
+.SH RETURN VALUE
+1 for an imported symbol, 0 at the end (or when there is no .dynsym
+section), \-1 with
+.I errno
+ENOSYS for a format without an import reader (PE, COFF, Mach-O).
+.SH SEE ALSO
+binfmt_open(3)
