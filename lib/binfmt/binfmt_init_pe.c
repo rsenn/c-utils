@@ -21,6 +21,12 @@ binfmt_init_pe(binfmt_file* bf, const void* base, size_t size) {
   bf->type = PE;
   opt = (const uint8*)&pe_header_coff(bf->baseaddr)[1];
   bf->bits = (opt[0] | opt[1] << 8) == PE_MAGIC_PE64 ? B64 : B32;
+
+  if(bf->bits == B64)
+    bf->base = ((const pe64_opt_header*)opt)->image_base;
+  else
+    bf->base = ((const pe32_opt_header*)opt)->image_base;
+
   bf->next_section = binfmt_pe_section;
   bf->next_symbol = binfmt_pe_symbol;
   bf->next_needed = binfmt_pe_needed;

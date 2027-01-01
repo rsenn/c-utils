@@ -1,0 +1,15 @@
+.TH binfmt_addr2offset 3
+.SH NAME
+binfmt_addr2offset, binfmt_offset2addr \- convert between address and file offset
+.SH SYNTAX
+.B #include <binfmt.h>
+
+int \fBbinfmt_addr2offset\fP(const binfmt_file* bf, uint64 addr, uint64* offset);
+
+int \fBbinfmt_offset2addr\fP(const binfmt_file* bf, uint64 offset, uint64* addr);
+.SH DESCRIPTION
+\fBbinfmt_addr2offset\fP stores in \fIoffset\fP where in the file the bytes
+loaded to \fIaddr\fP are.  \fBbinfmt_offset2addr\fP is the opposite.  The
+headers of a PE image count as loaded at its base.
+
+Both return 1, or 0 when there is no such place.

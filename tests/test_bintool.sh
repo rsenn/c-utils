@@ -1,0 +1,69 @@
+#!/bin/sh
+# usage: test_bintool.sh /path/to/bintool (needs TMPDIR, cc, binutils)
+T=$1
+D=$TMPDIR/test_bintool.$$
+fail=0
+mkdir -p "$D" || exit 1
+trap 'rm -rf "$D"' EXIT
+
+check() { # name expected actual
+  if [ "$2" = "$3" ]; then echo "ok $1"; else echo "FAIL $1: '$2' != '$3'"; fail=1; fi
+}
+
+cat >"$D/a.c" <<'END'
+const char marker[] = "bintoolmarker";
+int answer(void) { return 42; }
+extern int puts(const char*);
+int main(void) { puts(marker); return answer(); }
+END
+${CC:-cc} -O1 -no-pie -o "$D/a" "$D/a.c" || exit 1
+
+# a function at its address, offset and back
+addr=0x$(nm "$D/a" | awk '$3=="answer"{print $1}')
+off=$("$T" -a "$addr" "$D/a")
+check offset2addr "$addr" "$("$T" -o "$off" "$D/a")"
+set -- $("$T" -N -f answer "$D/a")
+check cut-function-offset "$off" "$1"
+"$T" -f answer "$D/a" >"$D/f"
+dd if="$D/a" bs=1 skip=$(($1)) count=$(($2)) 2>/dev/null | cmp -s - "$D/f"
+check cut-function-bytes 0 $?
+
+# a section against objcopy
+"$T" -C .text "$D/a" >"$D/s1"
+objcopy -O binary --only-section=.text "$D/a" "$D/s2"
+cmp -s "$D/s1" "$D/s2"
+check cut-section 0 $?
+
+# search for text and for hex bytes
+set -- $("$T" -S bintoolmarker "$D/a")
+check search-section .rodata "$2"
+check search-offset bintoolmarker "$(dd if="$D/a" bs=1 skip=$(($1)) count=13 2>/dev/null)"
+check search-hex "$1 $2" "$("$T" -S 0x62696e746f6f6c6d61726b6572 "$D/a")"
+"$T" -S nothing-like-this-here-$$ "$D/a" >/dev/null 2>&1
+check search-none 1 $?
+
+# symbol filters
+check undefined-only 0 "$("$T" -U "$D/a" | grep -v ' U ' | wc -l)"
+check defined-only 0 "$("$T" -D "$D/a" | grep -c ' U ')"
+check defined-main 1 "$("$T" -D "$D/a" | grep -c ' T main$')"
+
+# the listing agrees with binlist where both exist
+B=${T%/*}/binlist
+if [ -x "$B" ]; then
+  check binlist-symbols "$("$B" -y "$D/a")" "$("$T" -y "$D/a")"
+  check binlist-imports "$("$B" -ide "$D/a")" "$("$T" -ide "$D/a")"
+fi
+
+# PE: headers are loaded at the image base, -R drops it
+if command -v x86_64-w64-mingw32-gcc >/dev/null; then
+  x86_64-w64-mingw32-gcc -O1 -o "$D/a.exe" "$D/a.c" || exit 1
+  base=0x$(x86_64-w64-mingw32-objdump -p "$D/a.exe" | awk '$1=="ImageBase"{print $2}')
+  check pe-header-addr "$(printf '0x%016x' $((base)))" "$("$T" -o 0 "$D/a.exe")"
+  check pe-header-offset 0x0000000000000000 "$("$T" -a "$base" "$D/a.exe")"
+  check pe-rva 0x0000000000000000 "$("$T" -R -o 0 "$D/a.exe")"
+  set -- $("$T" -R -S bintoolmarker "$D/a.exe")
+  off=$("$T" -R -a "$1" "$D/a.exe")
+  check pe-search-rva bintoolmarker "$(dd if="$D/a.exe" bs=1 skip=$(($off)) count=13 2>/dev/null)"
+fi
+
+exit $fail

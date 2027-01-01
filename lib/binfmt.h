@@ -53,6 +53,7 @@ typedef struct binfmt_file {
   size_t filesize;
   binfmt_type type;
   binfmt_bits bits;
+  uint64 base;      /* preferred load address of a PE image, else 0 */
   int (*next_section)(const struct binfmt_file*, size_t*, binfmt_section*);
   int (*next_symbol)(const struct binfmt_file*, size_t*, binfmt_symbol*);
   int (*next_needed)(const struct binfmt_file*, size_t*, const char**, size_t*);
@@ -97,6 +98,14 @@ int binfmt_next_import(const binfmt_file*, size_t* cursor, binfmt_import*);
 /* reads the next exported symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end (or no exports), -1 (ENOSYS) when unsupported */
 int binfmt_next_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+
+/* finds the position in the file of a loaded address in the sections
+   returns 1, 0 when no bytes of the file are loaded there */
+int binfmt_addr2offset(const binfmt_file*, uint64 addr, uint64* offset);
+
+/* finds the address a position in the file is loaded to, the headers of a
+   PE image included. Returns 1, 0 when it is not loaded */
+int binfmt_offset2addr(const binfmt_file*, uint64 offset, uint64* addr);
 
 /* COFF-specific: reads the symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 on error */

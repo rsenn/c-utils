@@ -1,5 +1,11 @@
 2027-01-01:
 
+- added `bintool`, which lists, searches and cuts ELF, PE, COFF, OMF and
+  Mach-O files and converts between file offsets and addresses
+
+- binfmt: added `binfmt_addr2offset`, `binfmt_offset2addr` and the image base
+  of a PE file (`base`)
+
 - added `bincut`, which writes the headers, one section or one function of a
   binary to stdout, ready to pipe into a disassembler
 
