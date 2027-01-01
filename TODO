@@ -280,6 +280,8 @@ or leave brotli to bcc102.
 
   Open tasks:
     BF6a exports, ELF
+    BF5d COFF symbol walk reads past a damaged image
+    BF5e PE import reader loops with a 32 bit size_t
     BF6b exports, PE
     BF7a omf_record_next walks PUBDEF records wrongly
     BF7b OMF objects and sections
