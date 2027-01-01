@@ -24,17 +24,22 @@ and
 is set for ordinal imports, whose
 .I name
 is empty, and 0 for name imports.
-Only the undefined, named symbols of the
+ELF binaries yield the undefined, named symbols of the
 .SB .dynsym
-section of ELF binaries are supported; the version part of a name after an
+section; the version part of a name after an
 .RB `@'
 is cut and
 .I lib
 is empty.
+PE binaries yield the imports of the import directory; an import by ordinal
+has an empty
+.I name
+and the ordinal in
+.IR ordinal .
 .SH RETURN VALUE
-1 for an imported symbol, 0 at the end (or when there is no .dynsym
-section), \-1 with
+1 for an imported symbol, 0 at the end (or when there is no import table),
+\-1 with
 .I errno
-ENOSYS for a format without an import reader (PE, COFF, Mach-O).
+ENOSYS for a format without an import reader (COFF, Mach-O).
 .SH SEE ALSO
 binfmt_open(3)

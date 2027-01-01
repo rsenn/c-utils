@@ -1,5 +1,14 @@
 2027-01-01:
 
+- binfmt: added `binfmt_pe_import()` and `binfmt_pe_needed()` for PE
+  binaries; `binfmt_pe_import()` walks the import descriptors (an import by
+  ordinal gets an empty name and the ordinal) and `binfmt_pe_needed()` reads
+  the names of the import descriptors; every RVA is resolved and checked
+  against the file size and the descriptors are read unaligned with
+  `byte_copy`
+- binlist: `-i` / `--imports` and `-d` / `--needed` now work on PE
+  executables as well
+
 - binfmt: added `binfmt_next_import()` and `binfmt_elf_import()` to read the
   imported symbols of a binary; `binfmt_elf_import()` walks the undefined,
   named symbols of the .dynsym section and cuts the version part of a name

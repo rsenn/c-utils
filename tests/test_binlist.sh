@@ -78,6 +78,20 @@ if command -v $MCC >/dev/null; then
   $MCC -g "$T/t.c" "$T/e.c" -o "$T/t.exe" || exit 2
   check ' \.debug_info$' -s "$T/t.exe"
 
+  # PE needed libraries and imports (task BF5c)
+  if "$BIN" -d "$T/t.exe" 2>/dev/null | grep -Eqi '^D kernel32\.dll$'; then
+    echo "ok: binlist -d lists the PE needed libraries"
+  else
+    echo "FAIL: binlist -d missed KERNEL32.dll in $T/t.exe" >&2
+    failures=$((failures + 1))
+  fi
+  if "$BIN" -i "$T/t.exe" 2>/dev/null | grep -Eqi '^I kernel32\.dll '; then
+    echo "ok: binlist -i lists the PE imports with their library"
+  else
+    echo "FAIL: binlist -i missed the KERNEL32.dll imports in $T/t.exe" >&2
+    failures=$((failures + 1))
+  fi
+
   # PE symbol checks from task BF4b2
   if "$BIN" -y "$T/t.exe" 2>/dev/null | grep -Eq '^Y 000000014000[0-9a-f]{4} T fn$'; then
     echo "ok: PE symbol with image base + section VA"

@@ -23,7 +23,7 @@ binfmt_init_pe(binfmt_file* bf, const void* base, size_t size) {
   bf->bits = (opt[0] | opt[1] << 8) == PE_MAGIC_PE64 ? B64 : B32;
   bf->next_section = binfmt_pe_section;
   bf->next_symbol = binfmt_pe_symbol;
-  bf->next_needed = 0;
-  bf->next_import = 0;
+  bf->next_needed = binfmt_pe_needed;
+  bf->next_import = binfmt_pe_import;
   return 0;
 }

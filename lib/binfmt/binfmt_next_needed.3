@@ -16,11 +16,12 @@ with the name of the needed library at
 and advances it. Start with a cursor of 0. The name points into the image and
 is not NUL terminated, its length is
 .IR len .
-Only ELF binaries with a dynamic section are supported.
+ELF binaries yield the DT_NEEDED entries of the dynamic section, PE
+binaries the names of the import descriptors.
 .SH RETURN VALUE
-1 for a needed library, 0 at the end (or when there is no dynamic section),
+1 for a needed library, 0 at the end (or when there is no import table),
 \-1 with
 .I errno
-ENOSYS for a format without a needed library reader (PE, COFF, Mach-O).
+ENOSYS for a format without a needed library reader (COFF, Mach-O).
 .SH SEE ALSO
 binfmt_open(3)
