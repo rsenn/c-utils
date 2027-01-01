@@ -13,5 +13,6 @@ void binfmt_coff_name(const binfmt_file*, const uint8*, binfmt_section*);
 
 /* symbol readers behind binfmt_next_symbol() */
 int binfmt_elf_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+int binfmt_coff_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
 #endif

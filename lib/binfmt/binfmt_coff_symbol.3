@@ -1,0 +1,31 @@
+.TH BINFMT_COFF_SYMBOL 3
+.SH NAME
+binfmt_coff_symbol \- read the next COFF symbol
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_coff_symbol(const binfmt_file* " bf ", size_t* " cursor ", binfmt_symbol* " s ");"
+.SH DESCRIPTION
+.BR binfmt_coff_symbol ()
+fills
+.I s
+with the COFF symbol at
+.I cursor
+and advances it. Start with a cursor of 0. The name points into the image and
+is not NUL terminated, its length is
+.IR name.len .
+.I value
+is the symbol value, and
+.I size
+its size (always 0 for COFF).
+.I flags
+holds BINFMT_GLOBAL for external symbols, BINFMT_WEAK for weak symbols,
+BINFMT_UNDEF for undefined symbols (section number 0), BINFMT_FUNC for
+functions (type 0x20), and BINFMT_OBJECT otherwise.
+.I secflags
+holds the section flags (BINFMT_R, BINFMT_W, BINFMT_X, BINFMT_BSS) of its
+section, or 0 if none (undefined, absolute or debug section).
+.SH RETURN VALUE
+1 for a symbol, 0 at the end, \-1 on error.
+.SH SEE ALSO
+binfmt_open(3), binfmt_next_symbol(3), binfmt_init_coff(3)

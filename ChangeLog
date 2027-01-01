@@ -1,5 +1,11 @@
 2027-01-01:
 
+- binfmt: added `binfmt_coff_symbol()`, which walks the symbol table of a COFF
+  image and fills a `binfmt_symbol` with the name, value, binding, object and
+  section flags; it skips file, section and auxiliary entries, and looks up
+  long names in the COFF string table
+- binlist: `-y` now prints symbols for COFF objects; `T` for functions,
+  `U` for undefined, `D` for data, `b` for static data
 - http, binfmt, macho, pathmap: changed to `strview`. `http_get_header()`
   returns one and lost its `result_len` argument, and the name and path
   members of `binfmt_section`, `binfmt_symbol`, `macho_section_rec`,

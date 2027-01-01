@@ -71,6 +71,10 @@ if command -v $MCC >/dev/null; then
   check '^S [0-9a-f]{16} [0-9a-f]{16} [0-9a-f]{16} r-x- \.text$' -s "$T/m.o"
   check '^S [0-9a-f]{16} [0-9a-f]{16} [0-9a-f]{16} rw-b \.bss$' -s "$T/m.o"
 
+  check '^Y [0-9a-f]{16} T fn$' -y "$T/m.o"
+  check ' U ext$' -y "$T/m.o"
+  check '^Y [0-9a-f]{16} T main$' -y "$T/m.o"
+
   $MCC -g "$T/t.c" "$T/e.c" -o "$T/t.exe" || exit 2
   check ' \.debug_info$' -s "$T/t.exe"
 
