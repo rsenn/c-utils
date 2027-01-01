@@ -183,6 +183,10 @@ EOS
   nasm -f obj "$T/o.asm" -o "$T/o.obj" || exit 2
   check '^H OMF 32$' -h "$T/o.obj"
   check '^S .* r-x- CODE$' -s "$T/o.obj"
+
+  # OMF symbols (task BF7c)
+  check ' T fn$' -y "$T/o.obj"
+  check ' U ext$' -y "$T/o.obj"
 fi
 
 [ $failures = 0 ] || exit 1

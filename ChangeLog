@@ -1,5 +1,7 @@
 2027-01-01:
 
+- binlist: `-y` now shows the public and external names of OMF objects
+
 - binfmt: added OMF objects (`binfmt_init_omf()`); `binlist` shows their
   header and segments
 
