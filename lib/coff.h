@@ -75,6 +75,43 @@ coff_file_header;
 #define COFF_FILE_MACHINE_ARM64 0xaa64
 #define COFF_FILE_MACHINE_CEE 0xc0ee
 
+#define COFF_FILE_MACHINE_ARM64EC 0xa641
+#define COFF_FILE_MACHINE_ARM64X 0xa64e
+
+/* the header of an object with more than 65279 sections (cl /bigobj, mingw
+   -mbig-obj): sig1 0, sig2 0xffff, version 2 and this class id. The section
+   headers follow it, the symbols are 20 bytes with a 32 bit section number */
+typedef struct __unaligned {
+  uint16 sig1;
+  uint16 sig2;
+  uint16 version;
+  uint16 machine;
+  uint32 time_date_stamp;
+  uint8 class_id[16];
+  uint32 size_of_data;
+  uint32 flags;
+  uint32 meta_data_size;
+  uint32 meta_data_offset;
+  uint32 number_of_sections;
+  uint32 pointer_to_symbol_table;
+  uint32 number_of_symbols;
+}
+coff_bigobj_header;
+
+#define COFF_BIGOBJ_CLASS_ID \
+  "\xc7\xa1\xba\xd1\xee\xba\xa9\x4b\xaf\x20\xfa\xf6\x6a\xa4\xdc\xb8"
+
+/* section flags of Microchip, not those of IMAGE_SCN_* */
+#define COFF_STYP_TEXT 0x20
+#define COFF_STYP_DATA 0x40
+#define COFF_STYP_BSS 0x80
+#define COFF_STYP_DATA_ROM 0x100
+
+/* line number entries of Microchip are 16 bytes: source file symbol (4),
+   line (2), address (4), flags (2), function symbol (4) */
+#define COFF_LINE_SIZE 6
+#define COFF_LINE_SIZE_MICROCHIP 16
+
 #define COFF_SECTION_NAME_SIZE 8
 
 /* Quoting pecoff_v8.docx: "Entries in the section table are numbered
@@ -291,6 +328,11 @@ coff_symtab_entry_microchip;
 #define COFF_C_HIDDEN 106 /* ext symbol in dmert public lib */
 #define COFF_C_EFCN 255   /* physical end of function */
 
+/* Microchip only, MS uses 107 for CLR tokens */
+#define COFF_C_EOF 107     /* end of file */
+#define COFF_C_LIST 108    /* listing on or off */
+#define COFF_C_SECTION 109 /* section */
+
 coff_section_header* coff_get_section(void*, uint16 index);
 const char* coff_get_strtab(void*, uint32* szptr);
 coff_symtab_entry* coff_get_symtab(void*, uint32* num);
@@ -304,6 +346,9 @@ const char* coff_storage_class(uint8);
 const char* coff_symbol_name(void*, coff_symtab_entry* sym);
 range coff_symbol_table(void*);
 const char* coff_check(void*, size_t);
+
+/* like coff_check() for an image that starts with a coff_bigobj_header */
+const char* coff_check_bigobj(const void*, size_t);
 
 #define COFF_TYPE(coff) ((coff_type) * (uint16*)coff_header_opt((coff)))
 #define COFF_FIELD_OFFSET(type, field) ((size_t)(uint8*)&(((type*)0)->field))

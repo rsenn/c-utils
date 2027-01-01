@@ -85,10 +85,16 @@ addresses and file positions through the sections.
 
 ### COFF
 
-- Accepted machines: i386, ARMNT, AMD64 and ARM64.
-- Microchip COFF is refused by `binfmt_init_coff()`, although the readers
-  below it have code for it (see `BUGS`, `binfmt-coff-microchip`). `cofflist`
-  reads such files.
+- Accepted machines: i386, ARMNT, AMD64, ARM64, ARM64EC, ARM64X and the two
+  Microchip types `0x1234` (old) and `0x1240`.
+- Windows bigobj files (`-mbig-obj`, `/bigobj`) are read like other objects.
+- Microchip program memory is addressed in words, except on the PIC18.
+  Section addresses, symbol values and line entries of code are given in
+  bytes, so a PIC14 address is twice the one in a `gplink` map file.
+- A Microchip line entry names the source file. The list marker classes
+  (`.eof`, `.list`) are left out of the symbols.
+- Link-time optimisation objects (LLVM bitcode) and `.lib` archives are not
+  COFF and are refused.
 
 ### OMF
 
@@ -140,8 +146,7 @@ bintool -f main a.out | ndisasm -b 64 -
 
 The older listers `elflist`, `elf64list`, `pelist`, `cofflist`, `omflist` and
 `macho32list` are still there. `bintool` was checked against their lists of
-features, not against their output, which has a different layout. It does not
-replace `cofflist` for Microchip files.
+features, not against their output, which has a different layout.
 
 Tests: `tests/test_binfmt.c` (part of `all_tests`), `tests/test_bintool.sh`,
 `tests/test_binlist.sh` and `tests/test_bincut.sh`. The Mach-O listings of

@@ -127,4 +127,28 @@ if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   check pe-import-hint "${want:-none}" "$got"
 fi
 
+# Windows COFF: a bigobj lists the same symbols, ARM64EC is accepted
+if command -v x86_64-w64-mingw32-gcc >/dev/null; then
+  echo 'int g = 1; static int s(void) { return g; } int f(void) { return s(); }' >"$D/w.c"
+  x86_64-w64-mingw32-gcc -c -o "$D/n.obj" "$D/w.c" || exit 1
+  x86_64-w64-mingw32-gcc -Wa,-mbig-obj -c -o "$D/big.obj" "$D/w.c" || exit 1
+  check coff-bigobj-symbols "$("$T" -y "$D/n.obj")" "$("$T" -y "$D/big.obj")"
+  check coff-bigobj-sections "$("$T" -s "$D/n.obj" | wc -l)" "$("$T" -s "$D/big.obj" | wc -l)"
+  if command -v clang >/dev/null && clang --target=arm64ec-pc-windows-msvc -c -o "$D/ec.obj" "$D/w.c" 2>/dev/null; then
+    check coff-arm64ec 'H COFF 64' "$("$T" -H "$D/ec.obj")"
+  fi
+fi
+
+# Microchip COFF of both versions, and a linked file; addresses are in bytes
+if command -v gpasm >/dev/null && command -v gplink >/dev/null; then
+  printf '\tlist p=16f877a\n\tglobal start, myfunc\nprog\tcode\nstart\n\tmovlw 1\n\tnop\n\tcall myfunc\n\tgoto start\nmyfunc\n\tretlw 0\n\tend\n' >"$D/m.asm"
+  (cd "$D" && gpasm -c -o m.o m.asm && gpasm -C -c -o m1.o m.asm && gplink -c -o m.cof m.o) >/dev/null 2>&1 || exit 1
+  for f in m.o m1.o m.cof; do
+    check "microchip-$f-symbols" 'T start T myfunc' "$(echo $("$T" -y "$D/$f" | awk '$4=="start" || $4=="myfunc"{print $3, $4}'))"
+    check "microchip-$f-address" 0000000000000008 "$("$T" -y "$D/$f" | awk '$4=="myfunc"{print $2}')"
+    check "microchip-$f-lines" '0000000000000000 0000000000000002 0000000000000004 0000000000000006 0000000000000008' "$(echo $("$T" -j "$D/$f" | awk '{print $4}'))"
+    check "microchip-$f-function" ' 00 34' "$("$T" -f myfunc "$D/$f" | od -An -tx1)"
+  done
+fi
+
 exit $fail

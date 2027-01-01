@@ -16,6 +16,16 @@ binfmt_section_flagname(const binfmt_file* bf, unsigned bit) {
       "MEM_NOT_CACHED",             "MEM_NOT_PAGED", "MEM_SHARED",   "MEM_EXECUTE",
       "MEM_READ",    "MEM_WRITE"};
 
+  static const char* const pic[] = {
+      NULL,     NULL,      NULL,     NULL,  NULL,     "TEXT",   "DATA",  "BSS",
+      "DATA_ROM", NULL,    NULL,     NULL,  "ABS",    "SHARED", "OVERLAY",
+      "ACCESS", "ACTREC",  "RELOC",  "BPACK"};
+
+  /* Microchip COFF: magic 0x1234 or 0x1240 */
+  if(bf->type == COFF && bf->baseaddr[1] == 0x12 &&
+     (bf->baseaddr[0] == 0x34 || bf->baseaddr[0] == 0x40))
+    return bit < sizeof(pic) / sizeof(*pic) ? pic[bit] : NULL;
+
   if(bf->type == ELF)
     return bit < sizeof(elf) / sizeof(*elf) ? elf[bit] : NULL;
 

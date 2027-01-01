@@ -1,5 +1,10 @@
 2027-01-01:
 
+- binfmt: added Microchip COFF of both versions, with addresses in bytes and
+  source line numbers
+- binfmt: added Windows bigobj objects and the ARM64EC and ARM64X machines
+- binfmt: fixed a COFF symbol with a dot inside its name being treated as a
+  section symbol
 - added doc/binfmt.md, which describes the binfmt API, what it reads of each
   format, the tools and the limits
 - bintool: added -k to list all symbols, load commands or OMF records with

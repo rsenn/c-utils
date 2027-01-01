@@ -11,6 +11,7 @@ binfmt_pe_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   const pe_coff_header* coff = pe_header_coff(bf->baseaddr);
   const uint8* opt = (const uint8*)&coff[1];
   const pe_section_header* sh;
+  binfmt_coff_symtab t;
   uint16 count;
   uint32 chars;
 
@@ -25,7 +26,8 @@ binfmt_pe_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
   s->name.str = sh->name;
   s->name.len = byte_chr(sh->name, PE_SECTION_NAME_SIZE, '\0');
 
-  binfmt_coff_name(bf, (const uint8*)coff, s);
+  binfmt_coff_table(bf, &t);
+  binfmt_coff_name(&t, bf, s);
   s->index = *cursor;
 
   s->addr = sh->virtual_address;

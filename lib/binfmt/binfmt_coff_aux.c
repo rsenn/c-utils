@@ -28,6 +28,9 @@ binfmt_coff_aux(const binfmt_file* bf, const binfmt_record* r, size_t* cursor, b
   if(!naux)
     return 0;
 
+  if(t.microchip)
+    return binfmt_coff_aux_microchip(&t, r, cursor, f);
+
   aux = e + t.entsize;
 
   if(r->type == COFF_C_FILE) {
@@ -44,7 +47,7 @@ binfmt_coff_aux(const binfmt_file* bf, const binfmt_record* r, size_t* cursor, b
     return 1;
   }
 
-  type = t.entsize == 20 ? 0 : (unsigned)binfmt_le(e + 14, 2);
+  type = (unsigned)binfmt_le(e + (t.bigobj ? 16 : 14), 2);
 
   if(r->name.len == 3 && (byte_equal(r->name.str, 3, ".bf") || byte_equal(r->name.str, 3, ".ef"))) {
     m = bfef;

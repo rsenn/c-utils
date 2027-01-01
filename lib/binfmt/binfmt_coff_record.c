@@ -1,12 +1,15 @@
 #include "../binfmt_internal.h"
 #include "../coff.h"
 
-/* every entry of the symbol table, *cursor is its index */
+/* every entry of the symbol table, *cursor is its index, value and section as
+   the file holds them */
 int
 binfmt_coff_record(const binfmt_file* bf, size_t* cursor, binfmt_record* r) {
-  static const char* const types[] = {"null", "void", "char", "short", "int", "long", "float", "double",
-                                      "struct", "union", "enum", "moe", "uchar", "ushort", "uint", "ulong"};
+  static const char* const types[] = {"null", "void", "char", "short", "int", "long", "float",
+                                      "double", "struct", "union", "enum", "moe", "uchar",
+                                      "ushort", "uint", "ulong", "longdouble", "slong", "uslong"};
   binfmt_coff_symtab t;
+  binfmt_coff_sym sym;
   const uint8* e;
   const char* kind;
 
@@ -14,28 +17,32 @@ binfmt_coff_record(const binfmt_file* bf, size_t* cursor, binfmt_record* r) {
     return 0;
 
   e = t.symbols + *cursor * t.entsize;
+  binfmt_coff_entry(&t, e, &sym);
+
   r->number = *cursor;
   r->offset = (uint64)(e - bf->baseaddr);
   r->size = t.entsize;
-  r->value = binfmt_le(e + 8, 4);
-  r->section = (unsigned)binfmt_le(e + 12, 2);
+  r->value = sym.value;
+  r->section = t.bigobj ? (unsigned)sym.scnum : (unsigned)(uint16)sym.scnum;
+  r->type = sym.sclass;
+  r->naux = sym.naux;
   r->bind = "";
+  kind = coff_sclass_name((uint8)sym.sclass);
 
-  /* Microchip has a 32 bit type, then class and number of aux entries */
-  if(t.entsize == 20) {
-    uint64 type = binfmt_le(e + 14, 4);
+  if(t.microchip) {
+    uint32 basic = sym.type & (t.entsize == 20 ? 0x1f : 0x0f);
 
-    if(type < sizeof(types) / sizeof(*types))
-      r->bind = types[type];
+    if(basic < sizeof(types) / sizeof(*types))
+      r->bind = types[basic];
 
-    r->type = e[18];
-    r->naux = e[19];
-  } else {
-    r->type = e[16];
-    r->naux = e[17];
+    if(sym.sclass == COFF_C_EOF)
+      kind = "EOF";
+    else if(sym.sclass == COFF_C_LIST)
+      kind = "LIST";
+    else if(sym.sclass == COFF_C_SECTION)
+      kind = "SECTION";
   }
 
-  kind = coff_sclass_name((uint8)r->type);
   r->kind = kind ? kind : "";
   binfmt_coff_entryname(&t, e, &r->name);
 

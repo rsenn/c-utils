@@ -13,16 +13,23 @@ from a COFF object in
 .I base
 when
 .I size
-holds the file header, the machine type is I386, ARMNT, AMD64 or ARM64,
+holds the file header, the machine type is I386, ARMNT, AMD64, ARM64,
+ARM64EC, ARM64X or one of the Microchip types 0x1234 and 0x1240,
 .BR coff_check ()
 accepts the image, and every section's raw data except the BSS sections
 lies inside the file.
+A Windows bigobj, with its 56 byte header and 32 bit section numbers, is
+accepted too.
 .I bits
-is B64 for AMD64 and ARM64 objects.
+is B64 for AMD64 and the ARM64 types.
 .I next_section
 and
 .I next_symbol
 are left 0.
+.P
+In a Microchip file the program memory is addressed in words, except for the
+PIC18.
+Section and symbol addresses and line entries are given in bytes.
 .SH RETURN VALUE
 0 on success, \-1 with
 .I errno

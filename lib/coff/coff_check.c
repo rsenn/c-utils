@@ -15,6 +15,7 @@ coff_check(void* base, size_t size) {
   coff_section_header* sections;
   uint32 nsyms, symoff, elem, end, i;
   uint16 nsections, optsize, n;
+  unsigned line;
 
   if(size < sizeof(*fhdr))
     return "truncated file header";
@@ -26,10 +27,15 @@ coff_check(void* base, size_t size) {
      !within(sizeof(*fhdr) + optsize, nsections, sizeof(*sections), size))
     return "the section table is outside the file";
 
+  line = fhdr->machine == COFF_FILE_MACHINE_MICROCHIP_V1 ||
+                 fhdr->machine == COFF_FILE_MACHINE_MICROCHIP_V2
+             ? COFF_LINE_SIZE_MICROCHIP
+             : COFF_LINE_SIZE;
+
   for(i = 0; i < nsections; i++) {
     n = uint16_get(&sections[i].number_of_linenumbers);
 
-    if(n && !within(uint32_get(&sections[i].pointer_to_linenumbers), n, 6, size))
+    if(n && !within(uint32_get(&sections[i].pointer_to_linenumbers), n, line, size))
       return "line numbers are outside the file";
   }
 

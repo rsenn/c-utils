@@ -94,7 +94,7 @@ typedef struct {
   unsigned line;    /* 0 for the entry that starts a function */
   uint64 addr;      /* of the code, 0 when line is 0 */
   uint64 offset;    /* of the code in the file, 0 when line is 0 */
-  strview name;     /* the function, when line is 0 */
+  strview name;     /* the function, when line is 0, Microchip: the file */
 } binfmt_line;
 
 typedef struct binfmt_file {

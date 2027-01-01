@@ -94,8 +94,3 @@
   without "://" makes `hlen` underflow, as `byte_finds` returns the length
   when it finds nothing -- found by reading the code.
 
-- binfmt-coff-microchip: `binfmt_init_coff()` accepts only the i386, ARMNT,
-  AMD64 and ARM64 machines, so a Microchip COFF file (`0x1234`, `0x1240`) is
-  refused with `EINVAL`. The Microchip code in `lib/binfmt/binfmt_coff_*.c`
-  cannot be reached, and `bintool` does not replace `cofflist` for these files.
-

@@ -1,46 +1,33 @@
 #include "../binfmt_internal.h"
-#include "../coff.h"
 #include "../byte.h"
-#include "../uint32.h"
 
 /* the image has passed binfmt_init_coff() */
 int
 binfmt_coff_section(const binfmt_file* bf, size_t* cursor, binfmt_section* s) {
-  const uint8* x = bf->baseaddr;
-  const coff_file_header* fhdr = (const coff_file_header*)x;
-  const coff_section_header* sh;
+  binfmt_coff_symtab t;
+  const uint8* sh;
   uint32 chars;
-  uint16 count;
 
-  count = uint16_get(&fhdr->number_of_sections);
+  binfmt_coff_table(bf, &t);
 
-  if(*cursor >= count)
+  if(*cursor >= t.nsections)
     return 0;
 
-  sh = coff_header_sections((const uint8*)x, NULL) + (*cursor)++;
-  chars = uint32_get(&sh->characteristics);
+  sh = t.sections + (*cursor)++ * 40;
+  chars = (uint32)binfmt_le(sh + 36, 4);
 
-  s->name.str = sh->name;
-  s->name.len = byte_chr(sh->name, COFF_SECTION_NAME_SIZE, '\0');
-  binfmt_coff_name(bf, x, s);
+  s->name.str = (const char*)sh;
+  s->name.len = byte_chr(s->name.str, 8, '\0');
+  binfmt_coff_name(&t, bf, s);
   s->index = *cursor;
 
-  s->addr = uint32_get(&sh->virtual_address);
-  s->size = uint32_get(&sh->size_of_raw_data);
-  s->offset = uint32_get(&sh->pointer_to_raw_data);
+  s->addr = binfmt_le(sh + 12, 4) << binfmt_coff_shift(&t, chars);
+  s->size = binfmt_le(sh + 16, 4);
+  s->offset = binfmt_le(sh + 20, 4);
   s->filesize = chars & 0x80 ? 0 : s->size;
-  s->flags = 0;
+  s->flags = binfmt_coff_scnflags(&t, chars);
   s->rawflags = chars;
-  s->align = chars >> 20 & 0xf ? (uint64)1 << ((chars >> 20 & 0xf) - 1) : 0;
-
-  if(chars & 0x40000000)
-    s->flags |= BINFMT_R;
-  if(chars & 0x80000000)
-    s->flags |= BINFMT_W;
-  if(chars & 0x20000000)
-    s->flags |= BINFMT_X;
-  if(chars & 0x00000080)
-    s->flags |= BINFMT_BSS;
+  s->align = !t.microchip && (chars >> 20 & 0xf) ? (uint64)1 << ((chars >> 20 & 0xf) - 1) : 0;
 
   return 1;
 }

@@ -30,21 +30,44 @@ int binfmt_elf_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
 int binfmt_macho_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
 int binfmt_elf_dynamic(const binfmt_file*, size_t* cursor, binfmt_dynamic*);
 
-/* the symbol table of a COFF or PE image */
+/* the tables of a COFF or PE image */
 typedef struct {
-  const uint8* fhdr; /* the COFF file header */
+  const uint8* fhdr;     /* the file header, classic or bigobj */
+  const uint8* sections; /* section headers of 40 bytes */
+  uint32 nsections;
   const uint8* symbols;
   uint32 count;
-  unsigned entsize;  /* 18, Microchip 20 */
+  unsigned entsize;      /* of a symbol: 18, Microchip v2 and bigobj 20 */
   const char* strings;
   uint32 strsize;
+  unsigned machine;
+  unsigned bigobj : 1;
+  unsigned microchip : 1;
+  unsigned shift : 1;    /* code addresses of Microchip count 2 byte words */
 } binfmt_coff_symtab;
+
+/* the members of a symbol table entry behind its name */
+typedef struct {
+  uint32 value;
+  int32 scnum;           /* 0 undefined, -1 absolute, -2 debug */
+  uint32 type;
+  unsigned sclass, naux;
+} binfmt_coff_sym;
 
 /* little endian value of n bytes */
 uint64 binfmt_le(const uint8* p, unsigned n);
 
+/* fills the headers always, returns 1 when the image has a symbol table that
+   lies in the file, else 0 and count and strsize are 0 */
 int binfmt_coff_table(const binfmt_file*, binfmt_coff_symtab*);
+void binfmt_coff_entry(const binfmt_coff_symtab*, const uint8* entry, binfmt_coff_sym*);
 void binfmt_coff_entryname(const binfmt_coff_symtab*, const uint8* entry, strview*);
+
+/* binfmt_flags of a section with these characteristics */
+unsigned binfmt_coff_scnflags(const binfmt_coff_symtab*, uint32 characteristics);
+
+/* bits to shift an address of such a section to count bytes */
+unsigned binfmt_coff_shift(const binfmt_coff_symtab*, uint32 characteristics);
 
 int binfmt_elf_record(const binfmt_file*, size_t* cursor, binfmt_record*);
 int binfmt_macho_record(const binfmt_file*, size_t* cursor, binfmt_record*);
@@ -52,6 +75,7 @@ int binfmt_omf_records(const binfmt_file*, size_t* cursor, binfmt_record*);
 int binfmt_omf_aux(const binfmt_file*, const binfmt_record*, size_t* cursor, binfmt_field*);
 int binfmt_coff_record(const binfmt_file*, size_t* cursor, binfmt_record*);
 int binfmt_coff_aux(const binfmt_file*, const binfmt_record*, size_t* cursor, binfmt_field*);
+int binfmt_coff_aux_microchip(const binfmt_coff_symtab*, const binfmt_record*, size_t* cursor, binfmt_field*);
 int binfmt_coff_line(const binfmt_file*, size_t* cursor, binfmt_line*);
 
 /* section readers behind binfmt_next_section() */
@@ -73,8 +97,8 @@ int binfmt_macho_import(const binfmt_file*, size_t* cursor, binfmt_import*);
 int binfmt_macho_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 int binfmt_macho_needed(const binfmt_file*, size_t* cursor, const char** lib, size_t* len);
 
-/* rewrite a "/123" section name into the image's COFF string table */
-void binfmt_coff_name(const binfmt_file*, const uint8*, binfmt_section*);
+/* rewrite a "/123" or Microchip long section name into the string table */
+void binfmt_coff_name(const binfmt_coff_symtab*, const binfmt_file*, binfmt_section*);
 
 /* symbol readers behind binfmt_next_symbol() */
 int binfmt_elf_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
@@ -106,9 +130,7 @@ int binfmt_pe_needed(const binfmt_file*, size_t* cursor, const char**, size_t*);
 int binfmt_elf_import(const binfmt_file*, size_t* cursor, binfmt_import*);
 int binfmt_pe_import(const binfmt_file*, size_t* cursor, binfmt_import*);
 
-/* COFF symbol table walk shared by COFF and PE */
-int binfmt_coff_walk(const binfmt_file*, const void* fhdr,
-                     const void* sections, uint32 nsections,
-                     size_t* cursor, binfmt_symbol*, uint32* scnum);
+/* next symbol of the walk shared by COFF and PE, *scnum is its section */
+int binfmt_coff_walk(const binfmt_file*, size_t* cursor, binfmt_symbol*, uint32* scnum);
 
 #endif

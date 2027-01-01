@@ -16,7 +16,7 @@ binfmt_pe_symbol(const binfmt_file* bf, size_t* cursor, binfmt_symbol* s) {
   int r;
 
   sections = pe_header_sections(bf->baseaddr, &nsections);
-  r = binfmt_coff_walk(bf, coff, sections, nsections, cursor, s, &scnum);
+  r = binfmt_coff_walk(bf, cursor, s, &scnum);
   if(r <= 0)
     return r;
 

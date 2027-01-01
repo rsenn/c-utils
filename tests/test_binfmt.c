@@ -211,6 +211,115 @@ TEST(test_binfmt_symbols) {
 #endif
 }
 
+static void
+put16(unsigned char* p, unsigned v) {
+  p[0] = v;
+  p[1] = v >> 8;
+}
+
+static void
+put32(unsigned char* p, uint32 v) {
+  put16(p, v);
+  put16(p + 2, v >> 16);
+}
+
+/* one code section of four bytes and one external symbol in it, at value 2 */
+static size_t
+build_microchip(unsigned char* x) {
+  unsigned char *sec = x + 38, *sym = x + 82;
+
+  byte_zero(x, IMG);
+  put16(x, 0x1240);
+  put16(x + 2, 1);
+  put32(x + 8, 82);
+  put32(x + 12, 1);
+  put16(x + 16, 18);
+  put16(x + 20, 0x5678);
+  put32(x + 30, 14); /* ROM width of a PIC16 */
+
+  byte_copy(sec, 4, "code");
+  put32(sec + 8, 0x10);
+  put32(sec + 12, 0x10);
+  put32(sec + 16, 4);
+  put32(sec + 20, 78);
+  put32(sec + 36, 0x20);
+
+  byte_copy(sym, 4, "main");
+  put32(sym + 8, 2);
+  put16(sym + 12, 1);
+  sym[18] = 2;
+  put32(x + 102, 4);
+  return 106;
+}
+
+/* a bigobj of the same shape, for AMD64 */
+static size_t
+build_bigobj(unsigned char* x) {
+  static const unsigned char id[16] = {0xc7, 0xa1, 0xba, 0xd1, 0xee, 0xba, 0xa9, 0x4b,
+                                       0xaf, 0x20, 0xfa, 0xf6, 0x6a, 0xa4, 0xdc, 0xb8};
+  unsigned char *sec = x + 56, *sym = x + 100;
+
+  byte_zero(x, IMG);
+  put16(x + 2, 0xffff);
+  put16(x + 4, 2);
+  put16(x + 6, 0x8664);
+  byte_copy(x + 12, 16, id);
+  put32(x + 44, 1);
+  put32(x + 48, 100);
+  put32(x + 52, 1);
+
+  byte_copy(sec, 5, ".text");
+  put32(sec + 16, 4);
+  put32(sec + 20, 96);
+  put32(sec + 36, 0x60000020);
+
+  byte_copy(sym, 4, "main");
+  put32(sym + 12, 1);
+  put16(sym + 16, 0x20);
+  sym[18] = 2;
+  put32(x + 120, 4);
+  return 124;
+}
+
+TEST(test_binfmt_coff_microchip) {
+  unsigned char x[IMG];
+  size_t n = build_microchip(x), i = 0;
+  binfmt_file bf;
+  binfmt_section s;
+  binfmt_symbol sym;
+
+  ASSERT_EQ(0, binfmt_init(&bf, x, n));
+  ASSERT_EQ(COFF, bf.type);
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(0x20, s.addr); /* program words become bytes */
+  ASSERT_EQ(4, s.size);
+  ASSERT_EQ(BINFMT_R | BINFMT_X, s.flags);
+  i = 0;
+  ASSERT_EQ(1, binfmt_next_symbol(&bf, &i, &sym));
+  ASSERT_EQ(4, sym.value);
+  ASSERT_EQ(0, byte_diff(sym.name.str, 4, "main"));
+  ASSERT_EQ(-1, binfmt_init_coff(&bf, x, 60));
+}
+
+TEST(test_binfmt_coff_bigobj) {
+  unsigned char x[IMG];
+  size_t n = build_bigobj(x), i = 0;
+  binfmt_file bf;
+  binfmt_section s;
+  binfmt_symbol sym;
+
+  ASSERT_EQ(0, binfmt_init(&bf, x, n));
+  ASSERT_EQ(COFF, bf.type);
+  ASSERT_EQ(B64, bf.bits);
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(4, s.size);
+  ASSERT_EQ(96, s.offset);
+  i = 0;
+  ASSERT_EQ(1, binfmt_next_symbol(&bf, &i, &sym));
+  ASSERT_EQ(1, sym.section);
+  ASSERT_EQ(-1, binfmt_init_coff(&bf, x, 80));
+}
+
 /*
  * int binfmt_init_omf(binfmt_file*, const void*, size_t);
  */
@@ -304,6 +413,8 @@ TEST(test_binfmt_macho_dylib) {
 
 #define RUN_BINFMT_TESTS() \
   RUN(test_binfmt_macho_dylib); \
+  RUN(test_binfmt_coff_microchip); \
+  RUN(test_binfmt_coff_bigobj); \
   RUN(test_binfmt_omf); \
   RUN(test_binfmt_open); \
   RUN(test_binfmt_sections_elf); \
