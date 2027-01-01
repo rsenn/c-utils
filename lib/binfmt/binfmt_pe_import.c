@@ -63,6 +63,7 @@ binfmt_pe_import(const binfmt_file* bf, size_t* cursor, binfmt_import* imp) {
 
     if(entry >> (tsize * 8 - 1)) {
       imp->ordinal = (unsigned)(entry & 0xffff);
+      imp->hint = 0;
       imp->name.str = "";
       imp->name.len = 0;
     } else {
@@ -76,6 +77,7 @@ binfmt_pe_import(const binfmt_file* bf, size_t* cursor, binfmt_import* imp) {
         return 0;
 
       imp->ordinal = 0;
+      imp->hint = x[n] | x[n + 1] << 8;
       imp->name.str = (const char*)x + n + 2;
       imp->name.len = len;
     }

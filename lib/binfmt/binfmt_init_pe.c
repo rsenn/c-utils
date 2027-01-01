@@ -27,6 +27,8 @@ binfmt_init_pe(binfmt_file* bf, const void* base, size_t size) {
   else
     bf->base = ((const pe32_opt_header*)opt)->image_base;
 
+  bf->next_field = binfmt_pe_field;
+  bf->next_directory = binfmt_pe_directory;
   bf->next_section = binfmt_pe_section;
   bf->next_symbol = binfmt_pe_symbol;
   bf->next_needed = binfmt_pe_needed;

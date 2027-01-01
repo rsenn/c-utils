@@ -66,4 +66,23 @@ if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   check pe-search-rva bintoolmarker "$(dd if="$D/a.exe" bs=1 skip=$(($off)) count=13 2>/dev/null)"
 fi
 
+# header members against readelf
+entry=$(readelf -h "$D/a" | awk '/Entry point/{print $NF}')
+check elf-entry "$(printf '%016x' $((entry)))" "$("$T" -F "$D/a" | awk '$3=="e_entry"{print $4}')"
+
+# PE: optional header, data directories, export directory and ordinals
+if command -v x86_64-w64-mingw32-gcc >/dev/null; then
+  echo '__declspec(dllexport) int exported(void) { return 1; }' >"$D/l.c"
+  x86_64-w64-mingw32-gcc -shared -O1 -o "$D/l.dll" "$D/l.c" || exit 1
+  base=0x$(x86_64-w64-mingw32-objdump -p "$D/l.dll" | awk '$1=="ImageBase"{print $2}')
+  check pe-image-base "$(printf '%016x' $((base)))" "$("$T" -O "$D/l.dll" | awk '$3=="image_base"{print $4}')"
+  check pe-optional-only 0 "$("$T" -O "$D/l.dll" | grep -vc '^F optional ')"
+  check pe-dll-name l.dll "$("$T" -E "$D/l.dll" | awk '$3=="name"{print $5}')"
+  check pe-directories 16 "$("$T" -T "$D/l.dll" | wc -l)"
+  check pe-export-ordinal @1 "$("$T" -e "$D/l.dll" | awk '$3=="exported"{print $4}')"
+  want=$(x86_64-w64-mingw32-objdump -p "$D/a.exe" | awk '$NF=="puts" && NF>=3 {print $(NF-1); exit}')
+  got=$("$T" -i "$D/a.exe" | awk '$3=="puts"{print $4}')
+  check pe-import-hint "${want:-none}" "$got"
+fi
+
 exit $fail

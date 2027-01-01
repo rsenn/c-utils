@@ -1,0 +1,19 @@
+.TH binfmt_next_field 3
+.SH NAME
+binfmt_next_field, binfmt_next_directory \- read header members and directories
+.SH SYNTAX
+.B #include <binfmt.h>
+
+int \fBbinfmt_next_field\fP(const binfmt_file* bf, size_t* cursor, binfmt_field* f);
+
+int \fBbinfmt_next_directory\fP(const binfmt_file* bf, size_t* cursor, binfmt_section* s);
+.SH DESCRIPTION
+Start with a cursor of 0. \fBbinfmt_next_field\fP returns one header member
+per call: its group ("file", "optional" or "export"), its name, value and size,
+and the text it points to, if any. OMF has no header.
+
+\fBbinfmt_next_directory\fP returns the data directories of a PE image, empty
+ones included. The address of the certificate table is a file offset.
+.SH "RETURN VALUE"
+1 when one was read, 0 at the end, -1 with errno ENOSYS when the format has
+none.

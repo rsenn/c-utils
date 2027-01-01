@@ -15,6 +15,10 @@ enum {
   SHOW_NEEDED = 1 << 3,
   SHOW_IMPORTS = 1 << 4,
   SHOW_EXPORTS = 1 << 5,
+  SHOW_FILE = 1 << 6,
+  SHOW_OPTIONAL = 1 << 7,
+  SHOW_EXPORTDIR = 1 << 8,
+  SHOW_DIRECTORIES = 1 << 9,
 };
 
 enum { DEFINED = 1, UNDEFINED = 2 };
@@ -50,6 +54,10 @@ usage(const char* av0) {
                        "  -n, -d, --needed        Needed libraries\n",
                        "  -i, --imports           Imported symbols\n",
                        "  -e, --exports           Exported symbols\n",
+                       "  -F, --file-header       Members of the file headers\n",
+                       "  -O, --optional-header   Members of the optional header\n",
+                       "  -E, --export-directory  Members of the PE export directory\n",
+                       "  -T, --data-directory    PE data directories\n",
                        "\n",
                        "Addresses and searching:\n",
                        "  -o, --offset-rva OFF    The address of a file offset\n",
@@ -170,6 +178,56 @@ list_symbols(const binfmt_file* bf, const options* o) {
   }
 }
 
+/* the header members of the chosen groups */
+static void
+list_fields(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_field f;
+
+  while(binfmt_next_field(bf, &cursor, &f) == 1) {
+    unsigned show = f.group[0] == 'o' ? SHOW_OPTIONAL : f.group[0] == 'e' ? SHOW_EXPORTDIR : SHOW_FILE;
+
+    if(!(o->show & show))
+      continue;
+
+    buffer_puts(buffer_1, "F ");
+    buffer_puts(buffer_1, f.group);
+    buffer_putspace(buffer_1);
+    buffer_puts(buffer_1, f.name);
+    buffer_putspace(buffer_1);
+    put_num(o, f.value);
+
+    if(f.str.len) {
+      buffer_putspace(buffer_1);
+      put_strview(f.str);
+    }
+
+    buffer_putnlflush(buffer_1);
+  }
+}
+
+static void
+list_directories(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_section dir;
+
+  while(binfmt_next_directory(bf, &cursor, &dir) == 1) {
+    buffer_puts(buffer_1, "T ");
+    put_num(o, o->rva && dir.addr ? dir.addr - bf->base : dir.addr);
+    buffer_putspace(buffer_1);
+    put_num(o, dir.size);
+    buffer_putspace(buffer_1);
+    put_num(o, dir.offset);
+    buffer_putspace(buffer_1);
+    if(dir.name.len)
+      put_strview(dir.name);
+    else
+      buffer_puts(buffer_1, "-");
+
+    buffer_putnlflush(buffer_1);
+  }
+}
+
 static void
 list_needed(const binfmt_file* bf) {
   size_t cursor = 0, len;
@@ -204,6 +262,11 @@ list_imports(const binfmt_file* bf) {
       buffer_putulonglong(buffer_1, imp.ordinal);
     }
 
+    if(bf->type == PE && imp.name.len) {
+      buffer_putspace(buffer_1);
+      buffer_putulonglong(buffer_1, imp.hint);
+    }
+
     buffer_putnlflush(buffer_1);
   }
 }
@@ -218,6 +281,12 @@ list_exports(const binfmt_file* bf, const options* o) {
     put_num(o, o->rva && sym.value >= bf->base ? sym.value - bf->base : sym.value);
     buffer_putspace(buffer_1);
     put_strview(sym.name);
+
+    if(sym.ordinal) {
+      buffer_puts(buffer_1, " @");
+      buffer_putulonglong(buffer_1, sym.ordinal);
+    }
+
     buffer_putnlflush(buffer_1);
   }
 }
@@ -229,6 +298,12 @@ list_file(const binfmt_file* bf, const options* o) {
     buffer_puts(buffer_1, type_name(bf->type));
     buffer_puts(buffer_1, bf->bits == B64 ? " 64\n" : " 32\n");
   }
+
+  if(o->show & (SHOW_FILE | SHOW_OPTIONAL | SHOW_EXPORTDIR))
+    list_fields(bf, o);
+
+  if(o->show & SHOW_DIRECTORIES)
+    list_directories(bf, o);
 
   if(o->show & SHOW_SECTIONS)
     list_sections(bf, o);
@@ -590,6 +665,10 @@ main(int argc, char** argv) {
                                 {"deps", 0, NULL, 'd'},
                                 {"imports", 0, NULL, 'i'},
                                 {"exports", 0, NULL, 'e'},
+                                {"file-header", 0, NULL, 'F'},
+                                {"optional-header", 0, NULL, 'O'},
+                                {"export-directory", 0, NULL, 'E'},
+                                {"data-directory", 0, NULL, 'T'},
                                 {"offset-rva", 1, NULL, 'o'},
                                 {"rva-offset", 1, NULL, 'a'},
                                 {"search", 1, NULL, 'S'},
@@ -605,7 +684,7 @@ main(int argc, char** argv) {
   byte_zero(&o, sizeof(o));
   o.radix = 16;
 
-  while((c = unix_getopt_long(argc, argv, "hHsyDUndieo:a:S:Rr:PC:f:N", opts, &index)) != -1) {
+  while((c = unix_getopt_long(argc, argv, "hHsyDUndieFOETo:a:S:Rr:PC:f:N", opts, &index)) != -1) {
     switch(c) {
       case '\0': break;
       case 'h': usage(argv[0]); return 0;
@@ -618,6 +697,10 @@ main(int argc, char** argv) {
       case 'd': o.show |= SHOW_NEEDED; break;
       case 'i': o.show |= SHOW_IMPORTS; break;
       case 'e': o.show |= SHOW_EXPORTS; break;
+      case 'F': o.show |= SHOW_FILE | SHOW_OPTIONAL; break;
+      case 'O': o.show |= SHOW_OPTIONAL; break;
+      case 'E': o.show |= SHOW_EXPORTDIR; break;
+      case 'T': o.show |= SHOW_DIRECTORIES; break;
       case 'o': o.to_addr = unix_optarg; break;
       case 'a': o.to_offset = unix_optarg; break;
       case 'S': o.search = unix_optarg; break;

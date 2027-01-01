@@ -2,7 +2,29 @@
 #define BINFMT_INTERNAL_H 1
 
 #include "binfmt.h"
+#include "uint16.h"
 #include "uint32.h"
+
+/* a header member: its name, place and length in bytes */
+typedef struct {
+  const char* name;
+  uint16 offset, size;
+} binfmt_member;
+
+#define BINFMT_MEMBER(type, member) \
+  { #member, (uint16)(size_t) & ((type*)0)->member, sizeof(((type*)0)->member) }
+
+/* member *index of the struct at p, 1 when there is one, else subtracts n
+   from *index and returns 0 */
+int binfmt_field_read(const uint8* p, const binfmt_member*, size_t n,
+                      const char* group, size_t* index, binfmt_field*);
+
+/* header readers behind binfmt_next_field() */
+int binfmt_elf_field(const binfmt_file*, size_t* cursor, binfmt_field*);
+int binfmt_coff_field(const binfmt_file*, size_t* cursor, binfmt_field*);
+int binfmt_pe_field(const binfmt_file*, size_t* cursor, binfmt_field*);
+int binfmt_macho_field(const binfmt_file*, size_t* cursor, binfmt_field*);
+int binfmt_pe_directory(const binfmt_file*, size_t* cursor, binfmt_section*);
 
 /* section readers behind binfmt_next_section() */
 int binfmt_elf_section(const binfmt_file*, size_t* cursor, binfmt_section*);

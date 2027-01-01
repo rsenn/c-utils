@@ -40,13 +40,23 @@ typedef struct {
   unsigned flags;     /* binfmt_symflags */
   unsigned secflags;  /* binfmt_flags of its section, 0 if none */
   unsigned section;   /* index of its section, 0 when the reader knows none */
+  unsigned ordinal;   /* export number of a PE, else 0 */
 } binfmt_symbol;
 
 typedef struct {
   strview lib;     /* the library the symbol comes from, empty if unknown */
   strview name;    /* the imported symbol, empty for ordinal imports */
   unsigned ordinal; /* for ordinal imports, 0 for name imports */
+  unsigned hint;    /* PE name imports: guess of the export number, else 0 */
 } binfmt_import;
+
+typedef struct {
+  const char* group; /* "file", "optional" or "export" */
+  const char* name;  /* the member, as the format calls it */
+  uint64 value;
+  unsigned size;     /* bytes of the member */
+  strview str;       /* the text the value points to, mostly empty */
+} binfmt_field;
 
 typedef struct binfmt_file {
   uint8* baseaddr;
@@ -59,6 +69,8 @@ typedef struct binfmt_file {
   int (*next_needed)(const struct binfmt_file*, size_t*, const char**, size_t*);
   int (*next_import)(const struct binfmt_file*, size_t*, binfmt_import*);
   int (*next_export)(const struct binfmt_file*, size_t*, binfmt_symbol*);
+  int (*next_field)(const struct binfmt_file*, size_t*, binfmt_field*);
+  int (*next_directory)(const struct binfmt_file*, size_t*, binfmt_section*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -98,6 +110,14 @@ int binfmt_next_import(const binfmt_file*, size_t* cursor, binfmt_import*);
 /* reads the next exported symbol at *cursor (start with 0) and advances it
    returns 1, 0 at the end (or no exports), -1 (ENOSYS) when unsupported */
 int binfmt_next_export(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+
+/* reads the next header member at *cursor (start with 0) and advances it
+   returns 1, 0 at the end, -1 (ENOSYS) when unsupported */
+int binfmt_next_field(const binfmt_file*, size_t* cursor, binfmt_field*);
+
+/* reads the next PE data directory, empty ones included
+   returns 1, 0 at the end, -1 (ENOSYS) when the format has none */
+int binfmt_next_directory(const binfmt_file*, size_t* cursor, binfmt_section*);
 
 /* finds the position in the file of a loaded address in the sections
    returns 1, 0 when no bytes of the file are loaded there */

@@ -18,6 +18,7 @@ binfmt_init_macho(binfmt_file* bf, const void* base, size_t size) {
   bf->filesize = size;
   bf->type = MACH_O;
   bf->bits = macho_bits(base) == 64 ? B64 : B32;
+  bf->next_field = binfmt_macho_field;
   bf->next_section = binfmt_macho_section;
   bf->next_symbol = binfmt_macho_symbol;
   bf->next_needed = binfmt_macho_needed;

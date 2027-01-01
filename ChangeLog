@@ -1,5 +1,10 @@
 2027-01-01:
 
+- bintool: added -F, -O, -E and -T for the file header, optional header, PE
+  export directory and PE data directories; imports show the PE hint and
+  exports the ordinal
+- binfmt: added binfmt_next_field and binfmt_next_directory, ordinal in
+  binfmt_symbol and hint in binfmt_import
 - added `bintool`, which lists, searches and cuts ELF, PE, COFF, OMF and
   Mach-O files and converts between file offsets and addresses
 
