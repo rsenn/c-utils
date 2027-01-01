@@ -271,15 +271,6 @@ or leave brotli to bcc102.
   BUILD_TESTS on, since /usr/local/lib/libbz2.a has the wrong format. A build
   configured with CMAKE_IGNORE_PREFIX_PATH set to /usr/local works.
 
-- binfmt-listing:
-  Make lib/binfmt a format-neutral API and write one listing tool, binlist,
-  that can replace what cofflist, elflist, pelist, omflist and macho32list each
-  do for one format. Sections of ELF and PE are done. The tasks run in this
-  order; their prompt files are in handoff/binfmt-listing, which git ignores.
-  Delete a line when its task is done.
-
-  Open tasks:
-    BF9b Mach-O imports, exports, needed
-
-  Left out for now: archives, fat Mach-O, relocations, debug information.
-
+- binfmt-left-out:
+  binlist does not read archives, fat Mach-O files, relocations or debug
+  information. Each of these would be a further reader in lib/binfmt.

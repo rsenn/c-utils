@@ -239,7 +239,69 @@ TEST(test_binfmt_omf) {
   ASSERT_EQ(-1, binfmt_init_omf(&bf, obj, 20));
 }
 
+/* the load commands of a Mach-O that links one dylib */
+TEST(test_binfmt_macho_dylib) {
+  uint64 img[18];
+  uint8* x = (uint8*)img;
+  uint32* w = (uint32*)img;
+  binfmt_file bf;
+  binfmt_import imp;
+  binfmt_symbol sym;
+  const char* lib;
+  size_t len, i = 0;
+
+  byte_zero(img, sizeof(img));
+
+  w[0] = 0xfeedfacf; /* mach_header_64 */
+  w[3] = 2;          /* MH_EXECUTE */
+  w[4] = 2;          /* ncmds */
+  w[5] = 64;         /* sizeofcmds */
+  w[6] = 0x80;       /* MH_TWOLEVEL */
+
+  w[8] = 0xc; /* LC_LOAD_DYLIB */
+  w[9] = 40;
+  w[10] = 24; /* offset of the name */
+  byte_copy(x + 56, 11, "libx.dylib");
+
+  w[18] = 0x2; /* LC_SYMTAB */
+  w[19] = 24;
+  w[20] = 96;  /* symoff */
+  w[21] = 2;   /* nsyms */
+  w[22] = 128; /* stroff */
+  w[23] = 11;  /* strsize */
+
+  w[24] = 1; /* _ext: N_EXT, undefined, library ordinal 1 */
+  x[100] = 0x01;
+  x[103] = 1;
+  w[28] = 6; /* _abs: N_ABS | N_EXT, value 5 */
+  x[116] = 0x03;
+  x[120] = 5;
+  byte_copy(x + 128, 11, "\0_ext\0_abs");
+
+  ASSERT_EQ(0, binfmt_init(&bf, img, sizeof(img)));
+  ASSERT_EQ(MACH_O, bf.type);
+
+  ASSERT_EQ(1, binfmt_next_needed(&bf, &i, &lib, &len));
+  ASSERT_EQ(10, len);
+  ASSERT_EQ(0, byte_diff(lib, 10, "libx.dylib"));
+  ASSERT_EQ(0, binfmt_next_needed(&bf, &i, &lib, &len));
+
+  i = 0;
+  ASSERT_EQ(1, binfmt_next_import(&bf, &i, &imp));
+  ASSERT_EQ(10, imp.lib.len);
+  ASSERT_EQ(4, imp.name.len);
+  ASSERT_EQ(0, byte_diff(imp.name.str, 4, "_ext"));
+  ASSERT_EQ(0, binfmt_next_import(&bf, &i, &imp));
+
+  i = 0;
+  ASSERT_EQ(1, binfmt_next_export(&bf, &i, &sym));
+  ASSERT_EQ(0, byte_diff(sym.name.str, 4, "_abs"));
+  ASSERT_EQ(5, sym.value);
+  ASSERT_EQ(0, binfmt_next_export(&bf, &i, &sym));
+}
+
 #define RUN_BINFMT_TESTS() \
+  RUN(test_binfmt_macho_dylib); \
   RUN(test_binfmt_omf); \
   RUN(test_binfmt_open); \
   RUN(test_binfmt_sections_elf); \

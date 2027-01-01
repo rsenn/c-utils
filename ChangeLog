@@ -1,5 +1,7 @@
 01/01/2027:
 
+- binlist: `-i`, `-e` and `-d` now work on Mach-O images
+
 - binlist: `-y` now shows the symbols of Mach-O images
 
 - binlist: `-s` now shows the sections of Mach-O images
