@@ -1,5 +1,13 @@
 2027-01-01:
 
+- binfmt: fixed `binfmt_elf_needed()` to translate DT_STRTAB virtual address
+  to file offset via PT_LOAD segments; previously it treated DT_STRTAB as a
+  file offset, which crashed on non-PIE executables (gcc -no-pie)
+- binfmt: added validation of e_phoff, e_phentsize and e_phnum against
+  file size before reading program headers; check string table lies inside
+  file and each name is NUL-terminated within it
+- binlist: added test case for gcc -no-pie executable to test_binlist.sh
+
 - binfmt: added `binfmt_next_needed()`, `binfmt_elf_needed()` and the
   `next_needed` function pointer in `binfmt_file` to list DT_NEEDED entries
   from the dynamic section of ELF binaries; object files and formats without

@@ -112,5 +112,15 @@ else
   echo "ok: binlist -d on object file outputs nothing"
 fi
 
+# gcc -no-pie produces an executable with DT_STRTAB as virtual address
+# (not file offset like PIE). Test that we handle this correctly.
+$CC -no-pie -o "$T/t_nopie" "$T/t.c" "$T/e.c" 2>/dev/null || {
+  echo "ok: -no-pie not supported, skipping"
+}
+if [ -x "$T/t_nopie" ]; then
+  check '^D libc\.so' -d "$T/t_nopie"
+  echo "ok: binlist -d works on -no-pie executable"
+fi
+
 [ $failures = 0 ] || exit 1
 exit 0
