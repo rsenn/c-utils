@@ -80,6 +80,37 @@ printf 'int f(void) { return 0; }\n' >"$D/so.c"
 gcc -shared -fPIC -Wl,-soname,libx.so.7 -o "$D/libx.so" "$D/so.c" || exit 1
 check elf-soname libx.so.7 "$("$T" -L "$D/libx.so" | cut -c3-)"
 
+text=$("$T" -s -r 10 "$D/a" | awk '$NF==".text"')
+end=$("$T" -s -w -r 10 "$D/a" | awk '$NF==".text"{print $3}')
+check section-range "$(echo "$text" | awk '{print $2 + $3}')" "$end"
+
+# records against readelf, and COFF aux entries and line numbers of an object
+check elf-records "$(readelf -sW "$D/a" | grep -c '^ *[0-9]*:')" "$("$T" -k "$D/a" | grep -c '^K')"
+if command -v i686-w64-mingw32-gcc >/dev/null; then
+  i686-w64-mingw32-gcc -c -o "$D/c.obj" "$D/so.c" || exit 1
+  check coff-file-aux so.c "$("$T" -k "$D/c.obj" | awk '$2=="file_name"{print $4}')"
+  check coff-section-aux yes "$("$T" -k "$D/c.obj" | awk '$2=="number_of_relocations"{f=1} END{print f?"yes":"no"}')"
+  check coff-sclass STATIC "$("$T" -k "$D/c.obj" | awk '$NF==".text"{print $8; exit}')"
+fi
+
+# line numbers: a COFF object with one section of four bytes and two entries
+python3 - "$D/ln.obj" <<'EOT'
+import struct, sys
+head = struct.pack("<HHIIIHH", 0x14c, 1, 0, 76, 1, 0, 0)
+sect = struct.pack("<8sIIIIIIHHI", b".text", 0, 0, 4, 60, 0, 64, 0, 2, 0x60000020)
+lines = struct.pack("<IHIH", 0, 0, 2, 7)
+sym = struct.pack("<8sIhHBB", b"main", 0, 1, 0x20, 2, 0)
+open(sys.argv[1], "wb").write(head + sect + b"\x90" * 4 + lines + sym + struct.pack("<I", 4))
+EOT
+check coff-line-function main "$("$T" -j "$D/ln.obj" | awk '$3==0{print $6}')"
+check coff-line-offset '7 0000000000000002 000000000000003e' "$("$T" -j "$D/ln.obj" | awk '$3==7{print $3, $4, $5}')"
+if command -v nasm >/dev/null; then
+  printf 'section .text\nglobal f\nextern g\nf: call g\nret\n' >"$D/o.asm"
+  nasm -f obj -o "$D/o.obj" "$D/o.asm" || exit 1
+  check omf-names 'f g' "$(echo $("$T" -k "$D/o.obj" | awk '$1=="A" && ($4=="f" || $4=="g"){print $4}'))"
+  check omf-number 1 "$("$T" -k -r 10 "$D/o.obj" | awk '$8=="COMENT"{print $2; exit}')"
+fi
+
 # PE: optional header, data directories, export directory and ordinals
 if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   echo '__declspec(dllexport) int exported(void) { return 1; }' >"$D/l.c"

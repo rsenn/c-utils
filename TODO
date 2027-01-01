@@ -1,17 +1,6 @@
 TODO
 ====
 
-- bintool-all-listers:
-  One tool, src/binfmt/bintool.c, shall do everything the per format listers
-  and bincut do. The binfmt API grows until the tool needs no other format
-  library. The old tools stay. In progress, one commit per stage.
-
-  Stages:
-    listing, cutting, address conversion, byte search, symbol filters (done)
-    header fields, data directories, export directory, import hints (done)
-    segments, dynamic entries, interpreter, soname, section type and flag names (done)
-    COFF symbol class, aux records, line numbers, OMF records
-
 - path-lib-adopt-remaining:
   A survey of 2026-10-17 found much hand rolled path handling that does not
   use lib/path.h yet. The functions path_isname, path_isrel, path_parentlen,

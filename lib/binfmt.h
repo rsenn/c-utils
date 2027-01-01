@@ -76,6 +76,27 @@ typedef struct {
   strview str;       /* the text the value points to, mostly empty */
 } binfmt_field;
 
+typedef struct {
+  uint64 number;    /* of the entry in its table */
+  uint64 offset;    /* position of the entry in the file */
+  uint64 size;      /* of the symbol, or bytes of the record or command */
+  uint64 value;
+  unsigned type;    /* the type or storage class number */
+  unsigned section; /* section number of a symbol, else 0 */
+  unsigned naux;    /* COFF: auxiliary entries that follow */
+  const char* kind; /* name of the type, "" if unknown */
+  const char* bind; /* ELF binding, Microchip data type, else "" */
+  strview name;
+} binfmt_record;
+
+typedef struct {
+  unsigned section; /* number of the section the entry belongs to */
+  unsigned line;    /* 0 for the entry that starts a function */
+  uint64 addr;      /* of the code, 0 when line is 0 */
+  uint64 offset;    /* of the code in the file, 0 when line is 0 */
+  strview name;     /* the function, when line is 0 */
+} binfmt_line;
+
 typedef struct binfmt_file {
   uint8* baseaddr;
   size_t filesize;
@@ -91,6 +112,9 @@ typedef struct binfmt_file {
   int (*next_directory)(const struct binfmt_file*, size_t*, binfmt_section*);
   int (*next_segment)(const struct binfmt_file*, size_t*, binfmt_segment*);
   int (*next_dynamic)(const struct binfmt_file*, size_t*, binfmt_dynamic*);
+  int (*next_record)(const struct binfmt_file*, size_t*, binfmt_record*);
+  int (*next_aux)(const struct binfmt_file*, const binfmt_record*, size_t*, binfmt_field*);
+  int (*next_line)(const struct binfmt_file*, size_t*, binfmt_line*);
 } binfmt_file;
 
 /* maps filename and calls binfmt_init() on it, 0 on success, -1 on error
@@ -156,6 +180,18 @@ int binfmt_soname(const binfmt_file*, strview*);
 /* names of section types and flag bits, "" and NULL when unknown */
 const char* binfmt_section_typename(const binfmt_file*, uint32 type);
 const char* binfmt_section_flagname(const binfmt_file*, unsigned bit);
+
+/* the entries of the format's main table: every ELF symbol, every COFF
+   symbol table entry, the Mach-O load commands, the OMF records
+   returns 1, 0 at the end, -1 (ENOSYS) without a reader */
+int binfmt_next_record(const binfmt_file*, size_t* cursor, binfmt_record*);
+
+/* the details of a record: the members of COFF auxiliary entries, the names
+   an OMF record holds. start with *cursor = 0 for each record */
+int binfmt_next_aux(const binfmt_file*, const binfmt_record*, size_t* cursor, binfmt_field*);
+
+/* the line number entries of COFF and PE */
+int binfmt_next_line(const binfmt_file*, size_t* cursor, binfmt_line*);
 
 /* finds the position in the file of a loaded address in the sections
    returns 1, 0 when no bytes of the file are loaded there */

@@ -55,6 +55,9 @@ binfmt_init_coff(binfmt_file* bf, const void* base, size_t size) {
   bf->bits = (machine == COFF_FILE_MACHINE_AMD64 || machine == COFF_FILE_MACHINE_ARM64)
                ? B64 : B32;
   bf->next_field = binfmt_coff_field;
+  bf->next_record = binfmt_coff_record;
+  bf->next_aux = binfmt_coff_aux;
+  bf->next_line = binfmt_coff_line;
   bf->next_section = binfmt_coff_section;
   bf->next_symbol = binfmt_coff_symbol;
   bf->next_needed = 0;

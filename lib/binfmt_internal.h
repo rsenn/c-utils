@@ -30,6 +30,30 @@ int binfmt_elf_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
 int binfmt_macho_segment(const binfmt_file*, size_t* cursor, binfmt_segment*);
 int binfmt_elf_dynamic(const binfmt_file*, size_t* cursor, binfmt_dynamic*);
 
+/* the symbol table of a COFF or PE image */
+typedef struct {
+  const uint8* fhdr; /* the COFF file header */
+  const uint8* symbols;
+  uint32 count;
+  unsigned entsize;  /* 18, Microchip 20 */
+  const char* strings;
+  uint32 strsize;
+} binfmt_coff_symtab;
+
+/* little endian value of n bytes */
+uint64 binfmt_le(const uint8* p, unsigned n);
+
+int binfmt_coff_table(const binfmt_file*, binfmt_coff_symtab*);
+void binfmt_coff_entryname(const binfmt_coff_symtab*, const uint8* entry, strview*);
+
+int binfmt_elf_record(const binfmt_file*, size_t* cursor, binfmt_record*);
+int binfmt_macho_record(const binfmt_file*, size_t* cursor, binfmt_record*);
+int binfmt_omf_records(const binfmt_file*, size_t* cursor, binfmt_record*);
+int binfmt_omf_aux(const binfmt_file*, const binfmt_record*, size_t* cursor, binfmt_field*);
+int binfmt_coff_record(const binfmt_file*, size_t* cursor, binfmt_record*);
+int binfmt_coff_aux(const binfmt_file*, const binfmt_record*, size_t* cursor, binfmt_field*);
+int binfmt_coff_line(const binfmt_file*, size_t* cursor, binfmt_line*);
+
 /* section readers behind binfmt_next_section() */
 int binfmt_elf_section(const binfmt_file*, size_t* cursor, binfmt_section*);
 int binfmt_coff_section(const binfmt_file*, size_t* cursor, binfmt_section*);

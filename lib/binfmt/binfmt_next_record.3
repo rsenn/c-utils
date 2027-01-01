@@ -1,0 +1,24 @@
+.TH binfmt_next_record 3
+.SH NAME
+binfmt_next_record, binfmt_next_aux, binfmt_next_line \- read the tables of a
+binary
+.SH SYNTAX
+.B #include <binfmt.h>
+
+int \fBbinfmt_next_record\fP(const binfmt_file* bf, size_t* cursor, binfmt_record* r);
+
+int \fBbinfmt_next_aux\fP(const binfmt_file* bf, const binfmt_record* r, size_t* cursor, binfmt_field* f);
+
+int \fBbinfmt_next_line\fP(const binfmt_file* bf, size_t* cursor, binfmt_line* l);
+.SH DESCRIPTION
+Start with a cursor of 0. \fBbinfmt_next_record\fP returns every entry of the
+main table of a format: the symbols of the ELF symbol tables, the entries of
+the COFF symbol table, the Mach-O load commands and the OMF records.
+
+\fBbinfmt_next_aux\fP returns the details of a record: the members of COFF
+auxiliary entries and the names of OMF LNAMES, EXTDEF and PUBDEF records.
+
+\fBbinfmt_next_line\fP returns the line number entries of COFF and PE. An entry
+with line 0 names the function the following entries belong to.
+.SH "RETURN VALUE"
+1 when one was read, 0 at the end, -1 with errno ENOSYS without a reader.

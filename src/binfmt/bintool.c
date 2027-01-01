@@ -24,6 +24,8 @@ enum {
   SHOW_INTERP = 1 << 12,
   SHOW_SONAME = 1 << 13,
   SHOW_VERBOSE = 1 << 14,
+  SHOW_RECORDS = 1 << 15,
+  SHOW_LINES = 1 << 16,
 };
 
 enum { DEFINED = 1, UNDEFINED = 2 };
@@ -33,6 +35,7 @@ typedef struct {
   unsigned symbols;  /* DEFINED, UNDEFINED */
   unsigned radix;    /* 10 or 16 */
   int rva;           /* addresses are relative to the image base */
+  int range;         /* sections show where they end, not their sizes */
   int info;          /* cut: print where the part is */
   int cut_headers;
   const char *cut_section, *cut_symbol;
@@ -68,6 +71,8 @@ usage(const char* av0) {
                        "  -I, --interp            Program interpreter\n",
                        "  -L, --soname            Name of the library\n",
                        "  -V, --section-info      Type, flags and alignment of sections\n",
+                       "  -k, --records           All symbols, load commands or OMF records\n",
+                       "  -j, --lines             COFF line numbers\n",
                        "\n",
                        "Addresses and searching:\n",
                        "  -o, --offset-rva OFF    The address of a file offset\n",
@@ -75,6 +80,7 @@ usage(const char* av0) {
                        "  -S, --search BYTES      Offsets of a text or of 0xHEXBYTES\n",
                        "  -R, --rva               Addresses relative to the image base\n",
                        "  -r, --radix 10|16       Radix of the numbers\n",
+                       "  -w, --range             Section ends instead of sizes\n",
                        "\n",
                        "Writing raw bytes of one part:\n",
                        "  -P, --cut-headers       The headers before the first section\n",
@@ -153,11 +159,11 @@ list_sections(const binfmt_file* bf, const options* o) {
     buffer_puts(buffer_1, "S ");
     put_num(o, o->rva ? sec.addr - bf->base : sec.addr);
     buffer_putspace(buffer_1);
-    put_num(o, sec.size);
+    put_num(o, o->range ? (o->rva ? sec.addr - bf->base : sec.addr) + sec.size : sec.size);
     buffer_putspace(buffer_1);
     put_num(o, sec.offset);
     buffer_putspace(buffer_1);
-    put_num(o, sec.filesize);
+    put_num(o, o->range ? sec.offset + sec.filesize : sec.filesize);
     buffer_putspace(buffer_1);
     buffer_putc(buffer_1, (sec.flags & BINFMT_R) ? 'r' : '-');
     buffer_putc(buffer_1, (sec.flags & BINFMT_W) ? 'w' : '-');
@@ -335,6 +341,81 @@ list_section_info(const binfmt_file* bf, const options* o) {
 }
 
 static void
+put_word(const char* s) {
+  buffer_putspace(buffer_1);
+  buffer_puts(buffer_1, *s ? s : "-");
+}
+
+/* every entry of the main table, each followed by its details */
+static void
+list_records(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_record r;
+
+  while(binfmt_next_record(bf, &cursor, &r) == 1) {
+    uint64 numbers[] = {r.number, r.offset, r.type, r.value, r.size, r.section};
+    size_t acur = 0;
+    binfmt_field f;
+    unsigned i;
+
+    buffer_puts(buffer_1, "K");
+
+    for(i = 0; i < sizeof(numbers) / sizeof(*numbers); i++) {
+      buffer_putspace(buffer_1);
+      put_num(o, numbers[i]);
+    }
+
+    put_word(r.kind);
+    put_word(r.bind);
+
+    if(r.name.len) {
+      buffer_putspace(buffer_1);
+      put_strview(r.name);
+    }
+
+    buffer_putnlflush(buffer_1);
+
+    while(binfmt_next_aux(bf, &r, &acur, &f) == 1) {
+      buffer_puts(buffer_1, "A ");
+      buffer_puts(buffer_1, f.name);
+      buffer_putspace(buffer_1);
+      put_num(o, f.value);
+
+      if(f.str.len) {
+        buffer_putspace(buffer_1);
+        put_strview(f.str);
+      }
+
+      buffer_putnlflush(buffer_1);
+    }
+  }
+}
+
+static void
+list_lines(const binfmt_file* bf, const options* o) {
+  size_t cursor = 0;
+  binfmt_line l;
+
+  while(binfmt_next_line(bf, &cursor, &l) == 1) {
+    buffer_puts(buffer_1, "J ");
+    buffer_putulonglong(buffer_1, l.section);
+    buffer_putspace(buffer_1);
+    buffer_putulonglong(buffer_1, l.line);
+    buffer_putspace(buffer_1);
+    put_num(o, l.addr);
+    buffer_putspace(buffer_1);
+    put_num(o, l.offset);
+
+    if(l.name.len) {
+      buffer_putspace(buffer_1);
+      put_strview(l.name);
+    }
+
+    buffer_putnlflush(buffer_1);
+  }
+}
+
+static void
 list_needed(const binfmt_file* bf) {
   size_t cursor = 0, len;
   const char* lib;
@@ -433,6 +514,12 @@ list_file(const binfmt_file* bf, const options* o) {
 
   if(o->show & SHOW_VERBOSE)
     list_section_info(bf, o);
+
+  if(o->show & SHOW_RECORDS)
+    list_records(bf, o);
+
+  if(o->show & SHOW_LINES)
+    list_lines(bf, o);
 
   if(o->show & SHOW_SECTIONS)
     list_sections(bf, o);
@@ -803,11 +890,14 @@ main(int argc, char** argv) {
                                 {"interp", 0, NULL, 'I'},
                                 {"soname", 0, NULL, 'L'},
                                 {"section-info", 0, NULL, 'V'},
+                                {"records", 0, NULL, 'k'},
+                                {"lines", 0, NULL, 'j'},
                                 {"offset-rva", 1, NULL, 'o'},
                                 {"rva-offset", 1, NULL, 'a'},
                                 {"search", 1, NULL, 'S'},
                                 {"rva", 0, NULL, 'R'},
                                 {"radix", 1, NULL, 'r'},
+                                {"range", 0, NULL, 'w'},
                                 {"cut-headers", 0, NULL, 'P'},
                                 {"cut-section", 1, NULL, 'C'},
                                 {"cut-function", 1, NULL, 'f'},
@@ -818,7 +908,7 @@ main(int argc, char** argv) {
   byte_zero(&o, sizeof(o));
   o.radix = 16;
 
-  while((c = unix_getopt_long(argc, argv, "hHsyDUndieFOETlYILVo:a:S:Rr:PC:f:N", opts, &index)) != -1) {
+  while((c = unix_getopt_long(argc, argv, "hHsyDUndieFOETlYILVkjwo:a:S:Rr:PC:f:N", opts, &index)) != -1) {
     switch(c) {
       case '\0': break;
       case 'h': usage(argv[0]); return 0;
@@ -840,11 +930,14 @@ main(int argc, char** argv) {
       case 'I': o.show |= SHOW_INTERP; break;
       case 'L': o.show |= SHOW_SONAME; break;
       case 'V': o.show |= SHOW_VERBOSE; break;
+      case 'k': o.show |= SHOW_RECORDS; break;
+      case 'j': o.show |= SHOW_LINES; break;
       case 'o': o.to_addr = unix_optarg; break;
       case 'a': o.to_offset = unix_optarg; break;
       case 'S': o.search = unix_optarg; break;
       case 'R': o.rva = 1; break;
       case 'r': o.radix = str_equal(unix_optarg, "10") ? 10 : 16; break;
+      case 'w': o.range = 1; break;
       case 'P': o.cut_headers = 1; break;
       case 'C': o.cut_section = unix_optarg; break;
       case 'f': o.cut_symbol = unix_optarg; break;

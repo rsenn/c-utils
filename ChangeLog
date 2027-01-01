@@ -1,5 +1,9 @@
 2027-01-01:
 
+- bintool: added -k to list all symbols, load commands or OMF records with
+  their COFF auxiliary entries and OMF names, -j for COFF line numbers and -w
+  for section ranges
+- binfmt: added binfmt_next_record, binfmt_next_aux and binfmt_next_line
 - bintool: added -l segments, -Y dynamic entries, -I interpreter, -L library
   name and -V section type, flags and alignment
 - binfmt: added binfmt_next_segment, binfmt_next_dynamic, binfmt_interp,

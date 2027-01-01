@@ -17,6 +17,8 @@ binfmt_init_omf(binfmt_file* bf, const void* base, size_t size) {
   bf->filesize = size;
   bf->type = OMF;
   bf->bits = B32;
+  bf->next_record = binfmt_omf_records;
+  bf->next_aux = binfmt_omf_aux;
   bf->next_section = binfmt_omf_section;
   bf->next_symbol = binfmt_omf_symbol;
   return 0;

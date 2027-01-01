@@ -29,6 +29,9 @@ binfmt_init_pe(binfmt_file* bf, const void* base, size_t size) {
 
   bf->next_field = binfmt_pe_field;
   bf->next_directory = binfmt_pe_directory;
+  bf->next_record = binfmt_coff_record;
+  bf->next_aux = binfmt_coff_aux;
+  bf->next_line = binfmt_coff_line;
   bf->next_section = binfmt_pe_section;
   bf->next_symbol = binfmt_pe_symbol;
   bf->next_needed = binfmt_pe_needed;
