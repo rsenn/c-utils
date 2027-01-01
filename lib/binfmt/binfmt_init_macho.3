@@ -1,0 +1,23 @@
+.TH BINFMT_INIT_MACHO 3
+.SH NAME
+binfmt_init_macho \- recognize a Mach-O image
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_init_macho(binfmt_file* " bf ", const void* " base ", size_t " size ");"
+.SH DESCRIPTION
+.BR binfmt_init_macho ()
+sets up
+.I bf
+for a 32 or 64 bit Mach-O image of
+.I size
+bytes at
+.IR base ,
+in the byte order of the host.
+Fat files are not handled.
+.SH RETURN VALUE
+0 on success, \-1 with
+.I errno
+EINVAL for anything else, a damaged image included.
+.SH SEE ALSO
+binfmt_open(3), binfmt_next_section(3)

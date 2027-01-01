@@ -66,7 +66,7 @@ int binfmt_open(binfmt_file*, const char* filename);
 void binfmt_close(binfmt_file*);
 
 /* tells the format of an image in memory, 0 on success, -1 (EINVAL) when
-   it is no intact ELF, PE, COFF or OMF and has no Mach-O magic */
+   it is no intact ELF, PE, COFF, OMF or Mach-O */
 int binfmt_init(binfmt_file*, const void* base, size_t size);
 
 /* like binfmt_init() for one format only, links nothing of the others */
@@ -74,6 +74,7 @@ int binfmt_init_elf(binfmt_file*, const void* base, size_t size);
 int binfmt_init_pe(binfmt_file*, const void* base, size_t size);
 int binfmt_init_coff(binfmt_file*, const void* base, size_t size);
 int binfmt_init_omf(binfmt_file*, const void* base, size_t size);
+int binfmt_init_macho(binfmt_file*, const void* base, size_t size);
 
 /* reads the section at *cursor (start with 0) and advances it
    returns 1, 0 at the end, -1 (ENOSYS) for Mach-O */

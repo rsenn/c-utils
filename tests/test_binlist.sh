@@ -189,5 +189,25 @@ EOS
   check ' U ext$' -y "$T/o.obj"
 fi
 
+# Mach-O recognition (task BF8a)
+if command -v clang >/dev/null; then
+  cat > "$T/t.c" <<'EOS'
+int gvar = 1;
+static int svar;
+extern void ext(void);
+int fn(void) { return gvar + svar; }
+void g(void) { ext(); }
+int main(void) { return fn(); }
+EOS
+  clang -target x86_64-apple-darwin -c "$T/t.c" -o "$T/x.o" || exit 2
+  check '^H MACHO 64$' -h "$T/x.o"
+  head -c 64 "$T/x.o" > "$T/cut.o"
+
+  if "$BIN" -h "$T/cut.o" >/dev/null 2>&1; then
+    echo "not ok: truncated Mach-O accepted"
+    failures=$((failures + 1))
+  fi
+fi
+
 [ $failures = 0 ] || exit 1
 exit 0
