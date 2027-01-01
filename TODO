@@ -274,3 +274,9 @@ or leave brotli to bcc102.
 - binfmt-left-out:
   binlist does not read archives, fat Mach-O files, relocations or debug
   information. Each of these would be a further reader in lib/binfmt.
+
+- bincut-omf-data:
+  bincut cannot write a section or function of an OMF object. The data of a
+  segment is spread over LEDATA records, so it has no single place in the
+  file. It would have to be put together first.
+
