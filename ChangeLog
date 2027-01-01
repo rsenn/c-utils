@@ -1,5 +1,7 @@
 2027-01-01:
 
+- added doc/binfmt.md, which describes the binfmt API, what it reads of each
+  format, the tools and the limits
 - bintool: added -k to list all symbols, load commands or OMF records with
   their COFF auxiliary entries and OMF names, -j for COFF line numbers and -w
   for section ranges
