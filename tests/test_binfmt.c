@@ -175,13 +175,12 @@ TEST(test_binfmt_init) {
   ASSERT_EQ(-1, binfmt_init(&bf, x, 20));
   ASSERT_EQ(EINVAL, errno);
 
-  /* an empty 64 bit Mach-O has no section reader yet */
+  /* an empty 64 bit Mach-O has no sections */
   byte_zero(x, IMG);
   *(uint32*)x = 0xfeedfacf;
   ASSERT_EQ(0, binfmt_init(&bf, x, IMG));
   ASSERT_EQ(MACH_O, bf.type);
-  ASSERT_EQ(-1, binfmt_next_section(&bf, &i, &s));
-  ASSERT_EQ(ENOSYS, errno);
+  ASSERT_EQ(0, binfmt_next_section(&bf, &i, &s));
 
   /* the load commands it announces are not there */
   ((uint32*)x)[4] = 1;

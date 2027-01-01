@@ -17,6 +17,8 @@ int binfmt_omf_segment(const binfmt_file*, size_t index, binfmt_section*);
 int binfmt_omf_section(const binfmt_file*, size_t* cursor, binfmt_section*);
 int binfmt_omf_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
+int binfmt_macho_section(const binfmt_file*, size_t* cursor, binfmt_section*);
+
 /* rewrite a "/123" section name into the image's COFF string table */
 void binfmt_coff_name(const binfmt_file*, const uint8*, binfmt_section*);
 

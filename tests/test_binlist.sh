@@ -201,6 +201,10 @@ int main(void) { return fn(); }
 EOS
   clang -target x86_64-apple-darwin -c "$T/t.c" -o "$T/x.o" || exit 2
   check '^H MACHO 64$' -h "$T/x.o"
+
+  # Mach-O sections (task BF8b)
+  check '^S .* r-x- __text$' -s "$T/x.o"
+  check '^S .* rw-b __(bss|common)$' -s "$T/x.o"
   head -c 64 "$T/x.o" > "$T/cut.o"
 
   if "$BIN" -h "$T/cut.o" >/dev/null 2>&1; then

@@ -77,7 +77,7 @@ int binfmt_init_omf(binfmt_file*, const void* base, size_t size);
 int binfmt_init_macho(binfmt_file*, const void* base, size_t size);
 
 /* reads the section at *cursor (start with 0) and advances it
-   returns 1, 0 at the end, -1 (ENOSYS) for Mach-O */
+   returns 1, 0 at the end, -1 (ENOSYS) when there is no reader */
 int binfmt_next_section(const binfmt_file*, size_t* cursor, binfmt_section*);
 
 /* reads the symbol at *cursor (start with 0) and advances it
