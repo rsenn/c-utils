@@ -280,3 +280,21 @@ or leave brotli to bcc102.
   segment is spread over LEDATA records, so it has no single place in the
   file. It would have to be put together first.
 
+- binfmt-object-writer:
+  binfmt shall also write relocatable object files, for a compiler or an
+  assembler that emits code. Converting existing objects between formats is
+  not the goal. Executables and shared libraries are out of scope.
+
+  The caller owns an object that takes sections, their bytes, symbols and
+  relocations, and is then serialized into a stralloc. Relocations use kinds
+  that do not depend on the format and take the addend from the caller.
+
+  Order:
+    the object model and an ELF64 x86-64 writer, checked by linking and
+    running the result with gcc
+    COFF for x86-64, when Windows objects are needed
+    further machines and formats when needed
+
+  Reading relocations (binfmt_next_reloc) is not needed for this; readelf and
+  the linker check the output.
+
