@@ -171,5 +171,19 @@ echo 'int exported(void) { return 1; }' > "$T/l.c"
 $CC -shared -fPIC "$T/l.c" -o "$T/l.so" || exit 2
 check '^E [0-9a-f]{16} exported$' -e "$T/l.so"
 
+# OMF sections (task BF7b)
+if command -v nasm >/dev/null; then
+  cat > "$T/o.asm" <<'EOS'
+global fn
+extern ext
+segment CODE class=CODE
+fn: call far ext
+ retf
+EOS
+  nasm -f obj "$T/o.asm" -o "$T/o.obj" || exit 2
+  check '^H OMF 32$' -h "$T/o.obj"
+  check '^S .* r-x- CODE$' -s "$T/o.obj"
+fi
+
 [ $failures = 0 ] || exit 1
 exit 0

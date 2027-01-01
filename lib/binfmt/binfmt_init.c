@@ -10,7 +10,7 @@ binfmt_init(binfmt_file* bf, const void* base, size_t size) {
   uint32 magic = 0;
 
   if(!binfmt_init_elf(bf, base, size) || !binfmt_init_pe(bf, base, size) ||
-     !binfmt_init_coff(bf, base, size))
+     !binfmt_init_coff(bf, base, size) || !binfmt_init_omf(bf, base, size))
     return 0;
 
   if(size >= 32)

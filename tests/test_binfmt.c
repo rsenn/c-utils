@@ -207,7 +207,36 @@ TEST(test_binfmt_symbols) {
 #endif
 }
 
+/*
+ * int binfmt_init_omf(binfmt_file*, const void*, size_t);
+ */
+TEST(test_binfmt_omf) {
+  /* THEADR "a", LNAMES "CODE" "_BSS" "BSS", SEGDEF of 16 bytes CODE CODE,
+     SEGDEF of 32 bytes _BSS BSS, MODEND */
+  static const unsigned char obj[] = {0x80, 3,   0,   1,   'a', 0,    0x96, 15,   0,   4,   'C', 'O',  'D', 'E', 4,
+                                      '_',  'B', 'S', 'S', 3,   'B',  'S',  'S',  0,   0x98, 7,   0,    0x28, 16, 0,
+                                      1,    1,   1,   0,   0x98, 7,   0,    0x48, 32,  0,    2,   3,    1,   0,   0x8a,
+                                      2,    0,   0,   0};
+  binfmt_file bf;
+  binfmt_section s;
+  size_t i = 0;
+
+  ASSERT_EQ(0, binfmt_init(&bf, obj, sizeof(obj)));
+  ASSERT_EQ(OMF, bf.type);
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(4, s.name.len);
+  ASSERT_EQ(0, byte_diff(s.name.str, 4, "CODE"));
+  ASSERT_EQ(16, s.size);
+  ASSERT_EQ(BINFMT_R | BINFMT_X, s.flags);
+  ASSERT_EQ(1, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(32, s.size);
+  ASSERT_EQ(BINFMT_R | BINFMT_W | BINFMT_BSS, s.flags);
+  ASSERT_EQ(0, binfmt_next_section(&bf, &i, &s));
+  ASSERT_EQ(-1, binfmt_init_omf(&bf, obj, 20));
+}
+
 #define RUN_BINFMT_TESTS() \
+  RUN(test_binfmt_omf); \
   RUN(test_binfmt_open); \
   RUN(test_binfmt_sections_elf); \
   RUN(test_binfmt_sections_pe); \

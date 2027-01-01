@@ -1,5 +1,8 @@
 2027-01-01:
 
+- binfmt: added OMF objects (`binfmt_init_omf()`); `binlist` shows their
+  header and segments
+
 - omf: fixed `omf_record_next()`, which read `PUBDEF` records with several
   names wrong from the second name on
 

@@ -1,0 +1,22 @@
+.TH BINFMT_INIT_OMF 3
+.SH NAME
+binfmt_init_omf \- recognize an OMF object file
+.SH SYNOPSIS
+.B #include <binfmt.h>
+.P
+.BI "int binfmt_init_omf(binfmt_file* " bf ", const void* " base ", size_t " size ");"
+.SH DESCRIPTION
+.BR binfmt_init_omf ()
+sets up
+.I bf
+for an OMF object or library of
+.I size
+bytes at
+.IR base .
+Of a library only the first module is listed.
+.SH RETURN VALUE
+0 on success, \-1 with
+.I errno
+EINVAL for anything else.
+.SH SEE ALSO
+binfmt_open(3), binfmt_next_section(3)
