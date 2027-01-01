@@ -279,7 +279,6 @@ or leave brotli to bcc102.
   Delete a line when its task is done.
 
   Open tasks:
-    BF9a Mach-O symbols
     BF9b Mach-O imports, exports, needed
 
   Left out for now: archives, fat Mach-O, relocations, debug information.

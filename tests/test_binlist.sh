@@ -205,6 +205,10 @@ EOS
   # Mach-O sections (task BF8b)
   check '^S .* r-x- __text$' -s "$T/x.o"
   check '^S .* rw-b __(bss|common)$' -s "$T/x.o"
+
+  # Mach-O symbols (task BF9a)
+  check ' T _fn$' -y "$T/x.o"
+  check ' U _ext$' -y "$T/x.o"
   head -c 64 "$T/x.o" > "$T/cut.o"
 
   if "$BIN" -h "$T/cut.o" >/dev/null 2>&1; then

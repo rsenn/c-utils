@@ -1,5 +1,7 @@
 01/01/2027:
 
+- binlist: `-y` now shows the symbols of Mach-O images
+
 - binlist: `-s` now shows the sections of Mach-O images
 
 - binfmt: added `binfmt_init_macho()`; a damaged Mach-O image is now refused
