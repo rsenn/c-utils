@@ -169,8 +169,7 @@ TEST(test_binfmt_symbols) {
   binfmt_symbol sym;
 
   ASSERT_EQ(0, binfmt_init(&bf, x, n));
-  ASSERT_EQ(-1, binfmt_next_symbol(&bf, &i, &sym));
-  ASSERT_EQ(ENOSYS, errno);
+  ASSERT_EQ(0, binfmt_next_symbol(&bf, &i, &sym));
 
 #ifdef __linux__
   i = 0;

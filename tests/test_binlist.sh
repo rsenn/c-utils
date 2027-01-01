@@ -78,6 +78,22 @@ if command -v $MCC >/dev/null; then
   $MCC -g "$T/t.c" "$T/e.c" -o "$T/t.exe" || exit 2
   check ' \.debug_info$' -s "$T/t.exe"
 
+  # PE symbol checks from task BF4b2
+  if "$BIN" -y "$T/t.exe" 2>/dev/null | grep -Eq '^Y 000000014000[0-9a-f]{4} T fn$'; then
+    echo "ok: PE symbol with image base + section VA"
+  else
+    echo "FAIL: PE symbol with image base + section VA not found" >&2
+    failures=$((failures + 1))
+  fi
+
+  x86_64-w64-mingw32-strip "$T/t.exe" -o "$T/s.exe" 2>/dev/null
+  if "$BIN" -y "$T/s.exe" >/dev/null 2>&1; then
+    echo "ok: stripped PE still parses"
+  else
+    echo "FAIL: stripped PE not parsed" >&2
+    failures=$((failures + 1))
+  fi
+
   if "$BIN" "$T/cut.o" 2>/dev/null; then
     echo "FAIL: binlist accepted a 30-byte COFF image" >&2
     failures=$((failures + 1))

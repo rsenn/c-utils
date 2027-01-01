@@ -77,6 +77,10 @@ int binfmt_next_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
    returns 1, 0 at the end, -1 on error */
 int binfmt_coff_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
 
+/* PE-specific: reads the symbol at *cursor (start with 0) and advances it
+   returns 1, 0 at the end, -1 on error */
+int binfmt_pe_symbol(const binfmt_file*, size_t* cursor, binfmt_symbol*);
+
 #ifdef __cplusplus
 }
 #endif
